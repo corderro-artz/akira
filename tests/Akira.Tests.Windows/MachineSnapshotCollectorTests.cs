@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Vaporsoft.Akira;
 using Vaporsoft.Akira.Windows;
 
@@ -129,6 +130,39 @@ public class MachineSnapshotCollectorTests
         var snapshot = await new MachineSnapshotCollector(ThrowingExecutor()).CollectAsync();
 
         Assert.Null(snapshot.Domain);
+    }
+
+    [Fact]
+    public async Task PollAsync_queries_only_the_selected_types()
+    {
+        var executor = new RecordingExecutor();
+        var collector = new MachineSnapshotCollector(
+            executor, new MachineSnapshotOptions { Types = SnapshotTypes.Network });
+
+        await foreach (var snapshot in collector.PollAsync(TimeSpan.FromHours(1)))
+        {
+            Assert.True(snapshot.NetworkAdapters!.Success);
+            Assert.Null(snapshot.Processes);
+            break;
+        }
+
+        Assert.Equal(
+            ["SELECT * FROM Win32_NetworkAdapter", "SELECT * FROM Win32_NetworkAdapterConfiguration"],
+            executor.Queries.Order());
+    }
+
+    // ---------------------------------------------------------------------------
+    // Helper: fake executor that records every query.
+    // ---------------------------------------------------------------------------
+    private sealed class RecordingExecutor : IWmiQueryExecutor
+    {
+        public ConcurrentQueue<string> Queries { get; } = [];
+
+        public IReadOnlyList<IReadOnlyDictionary<string, object?>> Query(string wmiNamespace, string wqlQuery)
+        {
+            Queries.Enqueue(wqlQuery);
+            return [];
+        }
     }
 
     // ---------------------------------------------------------------------------

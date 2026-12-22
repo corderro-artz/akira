@@ -67,6 +67,20 @@ public class ProviderResultTests
     }
 
     [Fact]
+    public async Task Poll_reports_only_the_selected_types()
+    {
+        var collector = new MachineSnapshotCollector(
+            new FakeLinuxSystem(), new MachineSnapshotOptions { Types = SnapshotTypes.Network });
+
+        await foreach (var snapshot in collector.PollAsync(TimeSpan.FromHours(1)))
+        {
+            Assert.Equal(["NetworkAdapterConfigurations", "NetworkAdapters"], Results(snapshot)
+                .Where(r => r.Value is not null).Select(r => r.Name).Order());
+            break;
+        }
+    }
+
+    [Fact]
     public async Task Collector_applies_the_options()
     {
         var system = new FakeLinuxSystem

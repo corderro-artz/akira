@@ -1,7 +1,7 @@
 namespace Vaporsoft.Akira.MacOS;
 
 /// <summary>
-/// Collects a complete <see cref="MachineSnapshot"/> from the kernel, the drivers and the system
+/// Collects a <see cref="MachineSnapshot"/> from the kernel, the drivers and the system
 /// libraries. Printers, and details of other users, need root.
 /// </summary>
 /// <param name="system">The system to read.</param>

@@ -1,7 +1,7 @@
 namespace Vaporsoft.Akira.Linux;
 
 /// <summary>
-/// Collects a complete <see cref="MachineSnapshot"/> from /proc, /sys and /etc. Serial numbers,
+/// Collects a <see cref="MachineSnapshot"/> from /proc, /sys and /etc. Serial numbers,
 /// memory modules, printers, and details of other users need root.
 /// </summary>
 /// <param name="system">The system to read.</param>

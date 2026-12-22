@@ -2,6 +2,17 @@
 
 Earlier versions are described in the [GitHub releases](https://github.com/corderro-artz/akira/releases).
 
+## Unreleased
+
+### Added
+
+- `IMachineSnapshotCollector.PollAsync`, to collect a snapshot at a regular interval. The platform collectors implement it. Other implementations of the interface throw `NotSupportedException` until they do.
+- `MachineSnapshotOptions.Types` and `SnapshotTypes`, to choose which snapshot types to collect, one by one or by category. The default is every type, as before.
+
+### Changed
+
+- With `RequestElevation`, `CollectAsync` does not ask the user if none of the selected types needs administrator or root rights.
+
 ## 0.4.0-alpha
 
 ### Breaking changes

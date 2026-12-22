@@ -58,11 +58,12 @@ Project and folder names are `Akira.*`, but namespaces and package IDs are `Vapo
 ### Core abstractions (src/Akira/)
 
 - **`ISnapshotProvider<TSnapshot>`** — single async method `GetSnapshotAsync()` that all providers implement.
-- **`IMachineSnapshotCollector`** — what each platform package implements to collect a full `MachineSnapshot`.
+- **`IMachineSnapshotCollector`** — what each platform package implements to collect a `MachineSnapshot`, once (`CollectAsync`) or at an interval (`PollAsync`).
+- **`SnapshotTypes`** — flags for `MachineSnapshotOptions.Types`, which selects what is collected. Each type is named after its `MachineSnapshot` property and is in exactly one category. The numbers are part of the public API, so give a new type the next free bit.
 - **`SnapshotResult<T>`** — immutable result wrapper. Create via factory methods: `Ok(data, source, durationMs, warnings)`, `Fail(source, error, durationMs)`, `Unsupported(source, error, durationMs)`.
 - **`MachineSnapshot`** — sealed aggregate envelope holding one `SnapshotResult<T>` per snapshot type plus machine identification metadata.
-- **`MachineSnapshotCollectorBase`** — runs all providers concurrently, adds the metadata, and merges in what the elevated helper collected. Each platform only lists its providers: all of them in `CreateProviders`, and in `CreateProtectedProviders` those that return more as administrator or root.
-- **`ElevatedHelper`** (internal) — starts the application a second time through UAC, `sudo`, `pkexec` or the macOS password dialog, and receives a `MachineSnapshot` over a named pipe. The helper gets its options from its arguments, so an option that affects a protected provider must be added there. Providers never prompt, and leave values they may not read null instead of looking for them elsewhere.
+- **`MachineSnapshotCollectorBase`** — runs all providers concurrently, adds the metadata, and merges in what the elevated helper collected. It also applies the selection and does the polling, so the platform packages need no code for either. Each platform only lists its providers: all of them in `CreateProviders`, and in `CreateProtectedProviders` those that return more as administrator or root.
+- **`ElevatedHelper`** (internal) — starts the application a second time through UAC, `sudo`, `pkexec` or the macOS password dialog, and receives a `MachineSnapshot` over a named pipe. The helper gets its options from its arguments, so an option that affects a protected provider must be added there, as `Types` is. Polling refuses `RequestElevation`, because every snapshot would show a prompt. Providers never prompt, and leave values they may not read null instead of looking for them elsewhere.
 - **`AkiraJsonContext`** — `System.Text.Json` source-generated context. Every new snapshot type and its `SnapshotResult<T>` wrappers **must** be registered here with `[JsonSerializable]` attributes to maintain AOT compatibility.
 
 All DTOs use `{ get; init; }` properties with full nullable annotations and are intentionally immutable.
@@ -111,10 +112,11 @@ var result = await provider.GetSnapshotAsync();
 1. Add the DTO to `src/Akira/` — immutable, `{ get; init; }`, fully nullable.
 2. Register `[JsonSerializable(typeof(NewSnapshot))]` and `[JsonSerializable(typeof(SnapshotResult<NewSnapshot>))]` in `AkiraJsonContext.cs`.
 3. Add the `SnapshotResult<NewSnapshot>?` property to `MachineSnapshot`.
-4. Implement a provider in `src/Akira.Windows/` by extending `WmiSnapshotProvider<T>` or `WmiCollectionSnapshotProvider<T>`.
-5. Implement the Linux provider in `src/Akira.Linux/` by extending `LinuxSnapshotProvider<T>`, and the macOS provider in `src/Akira.MacOS/` by extending `MacOSSnapshotProvider<T>`.
-6. Add the type to `MachineSnapshotProviders` and `MachineSnapshotCollectorBase`, and the providers to the `MachineSnapshotCollector` of their package.
-7. Add provider tests using `FakeWmiQueryExecutor`, `FakeLinuxSystem` and `FakeMacOSSystem`.
+4. Add the type to `SnapshotTypes`, and to one of its categories.
+5. Implement a provider in `src/Akira.Windows/` by extending `WmiSnapshotProvider<T>` or `WmiCollectionSnapshotProvider<T>`.
+6. Implement the Linux provider in `src/Akira.Linux/` by extending `LinuxSnapshotProvider<T>`, and the macOS provider in `src/Akira.MacOS/` by extending `MacOSSnapshotProvider<T>`.
+7. Add the type to `MachineSnapshotProviders` (the property and `Select`) and `MachineSnapshotCollectorBase`, and the providers to the `MachineSnapshotCollector` of their package.
+8. Add provider tests using `FakeWmiQueryExecutor`, `FakeLinuxSystem` and `FakeMacOSSystem`. `SnapshotTypesTests` and `SnapshotSelectionTests` fail if step 4 or 7 is incomplete.
 
 ## Deployment
 

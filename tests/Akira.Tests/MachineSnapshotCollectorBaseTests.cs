@@ -38,6 +38,15 @@ public class MachineSnapshotCollectorBaseTests
     }
 
     [Fact]
+    public async Task Domain_is_not_read_unless_the_computer_system_is_selected()
+    {
+        var snapshot = await new Collector(new() { Types = SnapshotTypes.BIOS }).CollectAsync();
+
+        Assert.NotNull(snapshot.BIOS);
+        Assert.Null(snapshot.Domain);
+    }
+
+    [Fact]
     public async Task Elevated_results_replace_the_limited_ones()
     {
         var elevated = new MachineSnapshot

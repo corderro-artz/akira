@@ -2,7 +2,8 @@ namespace Vaporsoft.Akira;
 
 /// <summary>
 /// A serializable master snapshot that wraps all individual snapshots together
-/// with machine identification, timestamps, and collection metadata.
+/// with machine identification, timestamps, and collection metadata. A snapshot that was not
+/// selected in <see cref="MachineSnapshotOptions.Types"/> is <c>null</c>.
 /// </summary>
 public sealed class MachineSnapshot
 {
@@ -14,7 +15,10 @@ public sealed class MachineSnapshot
     /// <summary>DNS host name of the machine.</summary>
     public string? DnsHostName { get; init; }
 
-    /// <summary>Domain or workgroup of the machine, or <c>null</c> if it could not be read.</summary>
+    /// <summary>
+    /// Domain or workgroup of the machine, taken from <see cref="ComputerSystem"/>. <c>null</c> if
+    /// that was not selected or could not be read.
+    /// </summary>
     public string? Domain { get; init; }
 
     /// <summary>Operating system description (e.g. "Microsoft Windows 11 Pro").</summary>

@@ -48,6 +48,7 @@ Akira provides 26 snapshot types covering BIOS, CPU, GPU, disks, memory, network
 | `MachineSnapshot` | One envelope object that bundles everything with metadata and timing |
 | `SnapshotResult<T>` | Typed result wrapper with `Ok` / `Fail` / `Unsupported` factory methods |
 | Native AOT | Supported by the core library and the Linux and macOS providers, but not by the Windows providers. See [Native AOT](#native-aot) |
+| Selection and polling | Collect all types, a category or single types, once or at an interval |
 | Multi-platform | Core DTOs are platform-agnostic; providers are shipped per-platform |
 
 ## Requirements
@@ -126,7 +127,7 @@ MachineSnapshot snapshot = await collector.CollectAsync();
 string json = JsonSerializer.Serialize(snapshot, AkiraJsonContext.Default.MachineSnapshot);
 ```
 
-`CollectAsync` runs all 26 providers and populates the metadata fields (machine name, OS, runtime, version) automatically.
+By default, `CollectAsync` runs all 26 providers. It populates the metadata fields (machine name, OS, runtime, version) automatically.
 
 ### Ask for elevated rights
 
@@ -165,19 +166,70 @@ var collector = new MachineSnapshotCollector(new WmiQueryExecutor(), new Machine
 });
 ```
 
-### Build a selective MachineSnapshot
+### Choose what to collect
+
+Set `Types` to collect only some snapshot types. The others are not read, and are `null` in the snapshot. Combine types and categories with `|`:
 
 ```csharp
-var snapshot = new MachineSnapshot
+var collector = new MachineSnapshotCollector(new WmiQueryExecutor(), new MachineSnapshotOptions
 {
-    MachineName    = Environment.MachineName,
-    CollectedAtUtc = DateTimeOffset.UtcNow,
-    Processors     = await new ProcessorSnapshotProvider(wmi).GetSnapshotAsync(),
-    BIOS           = await new BIOSSnapshotProvider(wmi).GetSnapshotAsync(),
-    DiskDrives     = await new DiskDriveSnapshotProvider(wmi).GetSnapshotAsync(),
-    // ... add as many or as few providers as you need
-};
+    Types = SnapshotTypes.Storage | SnapshotTypes.Processors,
+});
+MachineSnapshot snapshot = await collector.CollectAsync();
 ```
+
+Each type has the name of its `MachineSnapshot` property and is in one category:
+
+| Category | Types |
+| --- | --- |
+| `Hardware` | `BIOS`, `BaseBoard`, `ComputerSystem`, `ComputerSystemProduct`, `PhysicalMemory`, `Processors`, `VideoControllers` |
+| `Sensors` | `Batteries`, `Fans`, `ThermalZones` |
+| `Storage` | `DiskDrives`, `DiskPartitions`, `LogicalDisks`, `Volumes` |
+| `Network` | `NetworkAdapters`, `NetworkAdapterConfigurations` |
+| `Peripherals` | `DesktopMonitors`, `Printers`, `SoundDevices` |
+| `Software` | `EnvironmentVariables`, `OperatingSystem`, `Processes`, `Services`, `StartupCommands`, `TimeZone`, `UserAccounts` |
+
+The default is `SnapshotTypes.All`. `MachineSnapshot.Domain` comes from `ComputerSystem`, so it is `null` if that type is not selected.
+
+### Poll at an interval
+
+`PollAsync` collects a snapshot at once, and then one at every interval:
+
+```csharp
+var collector = new MachineSnapshotCollector(new WmiQueryExecutor(), new MachineSnapshotOptions
+{
+    Types = SnapshotTypes.Processes,
+});
+
+await foreach (MachineSnapshot snapshot in collector.PollAsync(TimeSpan.FromSeconds(2), cancellationToken))
+{
+    if (snapshot.Processes is { Success: true } processes)
+        Console.WriteLine($"{processes.CollectedAtUtc:T}  {processes.Data!.Length} processes");
+}
+```
+
+To poll types at different intervals, use one collector for each and run the loops side by side:
+
+```csharp
+var wmi = new WmiQueryExecutor();
+await Task.WhenAll(
+    Poll(SnapshotTypes.Processes, TimeSpan.FromSeconds(2)),
+    Poll(SnapshotTypes.Storage | SnapshotTypes.Network, TimeSpan.FromMinutes(1)));
+
+async Task Poll(SnapshotTypes types, TimeSpan interval)
+{
+    var collector = new MachineSnapshotCollector(wmi, new MachineSnapshotOptions { Types = types });
+    await foreach (var snapshot in collector.PollAsync(interval, cancellationToken))
+        Handle(snapshot); // Your code. Different polls can call it at the same time.
+}
+```
+
+- **Select only what you need.** A complete snapshot is much slower than most single types. On Windows, `Processors` alone takes about a second, because WMI measures the CPU load for that long.
+- **Snapshots of one poll never overlap.** If one takes longer than the interval, the missed ticks become one, and the next snapshot starts at once.
+- **Errors do not end the poll.** A failed or unsupported type is reported in its `SnapshotResult<T>`, as with `CollectAsync`.
+- **Cancelling** the token throws `OperationCanceledException`. Leaving the loop with `break` ends the poll without an exception.
+- **The caller is not blocked.** Collection runs on other threads, so a user interface can consume the poll.
+- **Elevated rights** cannot be requested while polling, because every snapshot would ask the user again. `PollAsync` throws `InvalidOperationException` if `RequestElevation` is set, unless the application already runs as administrator or root.
 
 ## Native AOT
 
@@ -363,15 +415,17 @@ A sealed class that aggregates every `SnapshotResult<T>` into one serializable e
 public interface IMachineSnapshotCollector
 {
     Task<MachineSnapshot> CollectAsync(CancellationToken cancellationToken = default);
+    IAsyncEnumerable<MachineSnapshot> PollAsync(
+        TimeSpan interval, CancellationToken cancellationToken = default);
     Task<bool> TryRunHelperAsync(CancellationToken cancellationToken = default);
 }
 ```
 
-`TryRunHelperAsync` is needed only to [ask for elevated rights](#ask-for-elevated-rights).
+See [Poll at an interval](#poll-at-an-interval) for `PollAsync`. `TryRunHelperAsync` is needed only to [ask for elevated rights](#ask-for-elevated-rights).
 
 ### `MachineSnapshotCollector`
 
-The `IMachineSnapshotCollector` in each platform package. It collects all 26 snapshots and metadata in a single `CollectAsync()` call. Accepts an `IWmiQueryExecutor` on Windows an `ILinuxSystem` on Linux, or an `IMacOSSystem` on macOS, and optional `MachineSnapshotOptions`, and supports `CancellationToken`.
+The `IMachineSnapshotCollector` in each platform package. It collects all 26 snapshots, or the [selected ones](#choose-what-to-collect), and metadata in a single `CollectAsync()` call, or repeatedly with `PollAsync()`. Accepts an `IWmiQueryExecutor` on Windows, an `ILinuxSystem` on Linux, or an `IMacOSSystem` on macOS, and optional `MachineSnapshotOptions`, and supports `CancellationToken`.
 
 ### `AkiraJsonContext`
 
