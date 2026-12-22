@@ -158,8 +158,11 @@ public class MachineSnapshotCollectorTests
 
         await new MachineSnapshotCollector(executor).CollectAsync();
 
-        Assert.Equal(26, executor.Queries.Count);
-        Assert.Distinct(executor.Queries);
+        // The others read the processor counters, which takes two readings.
+        var classes = executor.Queries.Where(query => query.StartsWith("SELECT * ", StringComparison.Ordinal)).ToArray();
+        Assert.Equal(26, classes.Length);
+        Assert.Distinct(classes);
+        Assert.Equal(28, executor.Queries.Count);
     }
 
     // ---------------------------------------------------------------------------

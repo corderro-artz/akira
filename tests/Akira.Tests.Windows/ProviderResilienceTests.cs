@@ -210,7 +210,7 @@ public class ProviderResilienceTests
     {
         public IReadOnlyList<IReadOnlyDictionary<string, object?>> Query(string wmiNamespace, string wqlQuery)
         {
-            using var wmiClass = new ManagementClass(wmiNamespace, wqlQuery["SELECT * FROM ".Length..], null);
+            using var wmiClass = new ManagementClass(wmiNamespace, wqlQuery.Split(" FROM ")[1].Split(' ')[0], null);
             var row = new Dictionary<string, object?>();
             try
             {

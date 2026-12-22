@@ -13,6 +13,10 @@ Earlier versions are described in the [GitHub releases](https://github.com/corde
 
 - With `RequestElevation`, `CollectAsync` does not ask the user if none of the selected types needs administrator or root rights.
 
+### Fixed
+
+- On Windows, `ProcessorSnapshot.LoadPercentage` was often far too high, because WMI reports it that way. It is now the measured average of about a second. On machines with several processors, it is the average of all of them.
+
 ## 0.4.0-alpha
 
 ### Breaking changes

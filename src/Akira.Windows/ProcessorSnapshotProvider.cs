@@ -1,12 +1,13 @@
 namespace Vaporsoft.Akira.Windows;
 
 /// <summary>
-/// WMI provider for <see cref="ProcessorSnapshot"/>. Queries Win32_Processor.
+/// WMI provider for <see cref="ProcessorSnapshot"/>. Queries Win32_Processor, and the processor
+/// counters for the load.
 /// </summary>
 public sealed class ProcessorSnapshotProvider : WmiCollectionSnapshotProvider<ProcessorSnapshot>
 {
     /// <inheritdoc />
-    public ProcessorSnapshotProvider(IWmiQueryExecutor executor) : base(executor) { }
+    public ProcessorSnapshotProvider(IWmiQueryExecutor executor) : base(new ProcessorLoadExecutor(executor)) { }
 
     /// <inheritdoc />
     protected override string WmiClassName => "Win32_Processor";
