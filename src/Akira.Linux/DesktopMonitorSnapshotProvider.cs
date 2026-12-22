@@ -13,7 +13,7 @@ public sealed class DesktopMonitorSnapshotProvider(ILinuxSystem system)
         reader.RequireDirectory(Drm.Path);
         return [.. Drm.ConnectedMonitors(reader).Select(connector =>
         {
-            var (manufacturer, model) = Drm.Identify(reader.Bytes($"{Drm.Path}/{connector}/edid"));
+            var (manufacturer, model) = Edid.Identify(reader.Bytes($"{Drm.Path}/{connector}/edid"));
             var resolution = Drm.Resolution(reader, connector);
             return new DesktopMonitorSnapshot
             {

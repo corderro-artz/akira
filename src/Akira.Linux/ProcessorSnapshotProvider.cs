@@ -16,7 +16,7 @@ public sealed class ProcessorSnapshotProvider(ILinuxSystem system) : LinuxSnapsh
     {
         var packages = CpuInfo.Read(reader);
         if (packages.Count == 0)
-            throw new LinuxSourceMissingException(CpuInfo.Path);
+            throw new SourceMissingException(CpuInfo.Path);
 
         return [.. packages.Select((package, index) => Map(reader, package, index))];
     }

@@ -5,5 +5,6 @@
   <Project Path="src\Akira.MacOS\Akira.MacOS.csproj" />
   <Project Path="tests\Akira.Tests\Akira.Tests.csproj" />
   <Project Path="tests\Akira.Tests.Linux\Akira.Tests.Linux.csproj" />
+  <Project Path="tests\Akira.Tests.MacOS\Akira.Tests.MacOS.csproj" />
   <Project Path="tests\Akira.Tests.Windows\Akira.Tests.Windows.csproj" />
 </Solution>

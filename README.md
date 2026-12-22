@@ -1,4 +1,4 @@
-﻿[![Vaporsoft](https://raw.githubusercontent.com/corderro-artz/akira/main/icons/vaporsoft-logo.svg)](https://www.vaporsoft.dev)
+[![Vaporsoft](https://raw.githubusercontent.com/corderro-artz/akira/main/icons/vaporsoft-logo.svg)](https://www.vaporsoft.dev)
 [![Akira](https://raw.githubusercontent.com/corderro-artz/akira/main/icons/akira-icon.svg)](https://github.com/corderro-artz/akira)
 
 # Akira
@@ -27,6 +27,7 @@ Akira captures a complete, point-in-time snapshot of a machine's hardware and so
 - [Snapshot Classes](#snapshot-classes)
 - [Windows Providers](#windows-providers)
 - [Linux Providers](#linux-providers)
+- [macOS Providers](#macos-providers)
 - [API Reference](#api-reference)
 - [Development](#development)
 - [Deployment](#deployment)
@@ -57,7 +58,7 @@ Akira provides 26 snapshot types covering BIOS, CPU, GPU, disks, memory, network
 | Windows TFM | `net10.0-windows` | Required for `Vaporsoft.Akira.Windows` (WMI / `System.Management`) |
 | System.Management | 10.0.16 | Included transitively by the Windows package |
 
-> The macOS provider package is planned. `Vaporsoft.Akira` has no dependencies, and `Vaporsoft.Akira.Linux` depends only on it.
+> `Vaporsoft.Akira` has no dependencies. `Vaporsoft.Akira.Linux` and `Vaporsoft.Akira.MacOS` depend only on it.
 
 ## Installation
 
@@ -70,6 +71,9 @@ dotnet add package Vaporsoft.Akira.Windows
 
 # Linux providers (/proc and /sys)
 dotnet add package Vaporsoft.Akira.Linux
+
+# macOS providers (IOKit and sysctl)
+dotnet add package Vaporsoft.Akira.MacOS
 ```
 
 ## Quick Start
@@ -100,6 +104,8 @@ using Vaporsoft.Akira.Linux;
 
 MachineSnapshot snapshot = await new MachineSnapshotCollector(new LinuxSystem()).CollectAsync();
 ```
+
+On macOS, use `Vaporsoft.Akira.MacOS` and a `MacOSSystem` in the same way.
 
 ### Serialize to JSON (AOT-safe)
 
@@ -142,8 +148,9 @@ Your application keeps the rights of the user. Only the short-lived helper is el
 | Platform | How the user is asked |
 | --- | --- |
 | Windows | User Account Control |
-| Linux, in a terminal | `sudo` |
+| Linux and macOS, in a terminal | `sudo` |
 | Linux, on a desktop | `pkexec`, from polkit |
+| macOS, without a terminal | The password dialog of the system |
 | No terminal or desktop, such as a service | Not asked. Run the application as administrator or root instead |
 
 ### Control sensitive values
@@ -178,6 +185,7 @@ var snapshot = new MachineSnapshot
 | --- | --- | --- |
 | `Vaporsoft.Akira` | Yes | The snapshot objects, interfaces and JSON serialization use no runtime reflection or code generation |
 | `Vaporsoft.Akira.Linux` | Yes | Reads files in managed code |
+| `Vaporsoft.Akira.MacOS` | Yes | Calls the system libraries through source-generated P/Invoke |
 | `Vaporsoft.Akira.Windows` | No | `System.Management` needs built-in COM, which Native AOT does not have |
 
 A Native AOT application on Windows can still use `Vaporsoft.Akira` to read and write snapshots that another process collected.
@@ -190,10 +198,12 @@ akira/
 │   ├── Akira/                  Core DTOs, interfaces, JSON context  (net10.0)
 │   ├── Akira.Windows/          WMI-based providers                  (net10.0-windows)
 │   ├── Akira.Linux/            procfs / sysfs providers             (net10.0)
-│   └── Akira.MacOS/            IOKit / sysctl providers             (planned)
+│   ├── Akira.MacOS/            IOKit / sysctl providers             (net10.0)
+│   └── Shared/                 Source files used by both Linux and macOS
 ├── tests/
 │   ├── Akira.Tests/            Core DTO and serialization tests
 │   ├── Akira.Tests.Linux/      Linux provider tests
+│   ├── Akira.Tests.MacOS/      macOS provider tests
 │   └── Akira.Tests.Windows/    Windows provider tests
 └── akira.slnx
 ```
@@ -222,40 +232,40 @@ public class BIOSSnapshotProvider : WmiSnapshotProvider<BIOSSnapshot> { ... }
 public class DiskDriveSnapshotProvider : WmiCollectionSnapshotProvider<DiskDriveSnapshot> { ... }
 ```
 
-Both base classes accept an `IWmiQueryExecutor`, making every provider fully unit-testable without touching real WMI. The Linux providers extend `LinuxSnapshotProvider<T>`, which accepts an `ILinuxSystem` for the same reason.
+Both base classes accept an `IWmiQueryExecutor`, making every provider fully unit-testable without touching real WMI. For the same reason, the Linux providers accept an `ILinuxSystem`, and the macOS providers an `IMacOSSystem`.
 
 ## Snapshot Classes
 
 Every snapshot DTO and the native data source used on each platform.
 
-| Snapshot Class | Windows (WMI) | Linux | macOS (planned) |
+| Snapshot Class | Windows (WMI) | Linux | macOS |
 | --- | --- | --- | --- |
-| `BaseBoardSnapshot` | `Win32_BaseBoard` | `/sys/class/dmi/id` | `system_profiler SPHardwareDataType` |
-| `BatterySnapshot` | `Win32_Battery` | `/sys/class/power_supply` | `ioreg -rc AppleSmartBattery` |
-| `BIOSSnapshot` | `Win32_BIOS` | `/sys/class/dmi/id` | `system_profiler SPHardwareDataType` |
-| `ComputerSystemSnapshot` | `Win32_ComputerSystem` | `/sys/class/dmi/id`, `/proc/cpuinfo`, `/proc/meminfo` | `system_profiler SPHardwareDataType` |
-| `ComputerSystemProductSnapshot` | `Win32_ComputerSystemProduct` | `/sys/class/dmi/id` | `system_profiler SPHardwareDataType` |
-| `DesktopMonitorSnapshot` | `Win32_DesktopMonitor` | `/sys/class/drm` (EDID) | `system_profiler SPDisplaysDataType` |
-| `DiskDriveSnapshot` | `Win32_DiskDrive` | `/sys/block`, `/run/udev/data` | `diskutil list -plist` |
-| `DiskPartitionSnapshot` | `Win32_DiskPartition` | `/sys/block`, `/run/udev/data` | `diskutil list -plist` |
-| `EnvironmentSnapshot` | `Win32_Environment` | `/proc/self/environ` | `launchctl getenv` |
-| `FanSnapshot` | `Win32_Fan` | `/sys/class/hwmon` | SMC via IOKit |
-| `LogicalDiskSnapshot` | `Win32_LogicalDisk` | `/proc/self/mounts`, `/dev/disk` | `df`, `mount` |
-| `NetworkAdapterSnapshot` | `Win32_NetworkAdapter` | `/sys/class/net` | `networksetup` |
-| `NetworkAdapterConfigurationSnapshot` | `Win32_NetworkAdapterConfiguration` | `/sys/class/net`, `/proc/net`, `resolv.conf` | `ifconfig`, `scutil` |
-| `OperatingSystemSnapshot` | `Win32_OperatingSystem` | `/etc/os-release`, `/proc` | `sw_vers` |
-| `PhysicalMemorySnapshot` | `Win32_PhysicalMemory` | `/sys/firmware/dmi/tables/DMI` | `system_profiler SPMemoryDataType` |
-| `PrinterSnapshot` | `Win32_Printer` | `/etc/cups/printers.conf` | `lpstat -a` |
-| `ProcessSnapshot` | `Win32_Process` | `/proc/[pid]` | `sysctl kern.proc` |
-| `ProcessorSnapshot` | `Win32_Processor` | `/proc/cpuinfo`, `/sys/devices/system/cpu` | `sysctl hw` |
-| `ServiceSnapshot` | `Win32_Service` | systemd unit files, `/sys/fs/cgroup` | `launchctl list` |
-| `SoundDeviceSnapshot` | `Win32_SoundDevice` | `/proc/asound/cards` | `system_profiler SPAudioDataType` |
-| `StartupCommandSnapshot` | `Win32_StartupCommand` | `/etc/xdg/autostart`, `.config/autostart` of each user | `~/Library/LaunchAgents/` |
-| `ThermalZoneTemperatureSnapshot` | `MSAcpi_ThermalZoneTemperature` | `/sys/class/thermal` | SMC via IOKit |
-| `TimeZoneSnapshot` | `Win32_TimeZone` | `/etc/localtime` | `systemsetup -gettimezone` |
-| `UserAccountSnapshot` | `Win32_UserAccount` | `/etc/passwd` | `dscl . -list /Users` |
-| `VideoControllerSnapshot` | `Win32_VideoController` | `/sys/class/drm`, `pci.ids` | `system_profiler SPDisplaysDataType` |
-| `VolumeSnapshot` | `Win32_Volume` | `/dev/disk`, `/proc/self/mounts` | `diskutil info -all -plist` |
+| `BaseBoardSnapshot` | `Win32_BaseBoard` | `/sys/class/dmi/id` | `IOPlatformExpertDevice` |
+| `BatterySnapshot` | `Win32_Battery` | `/sys/class/power_supply` | `AppleSmartBattery` |
+| `BIOSSnapshot` | `Win32_BIOS` | `/sys/class/dmi/id` | Device tree |
+| `ComputerSystemSnapshot` | `Win32_ComputerSystem` | `/sys/class/dmi/id`, `/proc/cpuinfo`, `/proc/meminfo` | `IOPlatformExpertDevice`, `sysctl` |
+| `ComputerSystemProductSnapshot` | `Win32_ComputerSystemProduct` | `/sys/class/dmi/id` | `IOPlatformExpertDevice` |
+| `DesktopMonitorSnapshot` | `Win32_DesktopMonitor` | `/sys/class/drm` (EDID) | CoreGraphics, `IOMobileFramebuffer`, `IODisplay` |
+| `DiskDriveSnapshot` | `Win32_DiskDrive` | `/sys/block`, `/run/udev/data` | `IOMedia` |
+| `DiskPartitionSnapshot` | `Win32_DiskPartition` | `/sys/block`, `/run/udev/data` | `IOMedia` |
+| `EnvironmentSnapshot` | `Win32_Environment` | `/proc/self/environ` | Variables of the process |
+| `FanSnapshot` | `Win32_Fan` | `/sys/class/hwmon` | `AppleSMC` |
+| `LogicalDiskSnapshot` | `Win32_LogicalDisk` | `/proc/self/mounts`, `/dev/disk` | `getfsstat` |
+| `NetworkAdapterSnapshot` | `Win32_NetworkAdapter` | `/sys/class/net` | `getifaddrs`, SystemConfiguration, `IONetworkInterface` |
+| `NetworkAdapterConfigurationSnapshot` | `Win32_NetworkAdapterConfiguration` | `/sys/class/net`, `/proc/net`, `resolv.conf` | `getifaddrs`, `resolv.conf` |
+| `OperatingSystemSnapshot` | `Win32_OperatingSystem` | `/etc/os-release`, `/proc` | `SystemVersion.plist`, `sysctl` |
+| `PhysicalMemorySnapshot` | `Win32_PhysicalMemory` | `/sys/firmware/dmi/tables/DMI` | `AppleSMBIOS` (Intel) |
+| `PrinterSnapshot` | `Win32_Printer` | `/etc/cups/printers.conf` | `/etc/cups/printers.conf` |
+| `ProcessSnapshot` | `Win32_Process` | `/proc/[pid]` | `sysctl kern.proc`, `libproc` |
+| `ProcessorSnapshot` | `Win32_Processor` | `/proc/cpuinfo`, `/sys/devices/system/cpu` | `sysctl hw`, `machdep.cpu` |
+| `ServiceSnapshot` | `Win32_Service` | systemd unit files, `/sys/fs/cgroup` | `LaunchDaemons` property lists |
+| `SoundDeviceSnapshot` | `Win32_SoundDevice` | `/proc/asound/cards` | CoreAudio |
+| `StartupCommandSnapshot` | `Win32_StartupCommand` | `/etc/xdg/autostart`, `.config/autostart` of each user | `/Library/LaunchAgents`, and those of each user |
+| `ThermalZoneTemperatureSnapshot` | `MSAcpi_ThermalZoneTemperature` | `/sys/class/thermal` | `AppleSMC` |
+| `TimeZoneSnapshot` | `Win32_TimeZone` | `/etc/localtime` | `/etc/localtime` |
+| `UserAccountSnapshot` | `Win32_UserAccount` | `/etc/passwd` | `getpwent` |
+| `VideoControllerSnapshot` | `Win32_VideoController` | `/sys/class/drm`, `pci.ids` | `IOAccelerator` |
+| `VolumeSnapshot` | `Win32_Volume` | `/dev/disk`, `/proc/self/mounts` | `getfsstat`, `IOMedia` |
 
 ## Windows Providers
 
@@ -299,6 +309,17 @@ The 26 Linux providers have the same names as the Windows ones. They read the fi
 - **Missing sources** set `IsSupported` to `false`. Virtual machines and containers often have no firmware tables, and services need systemd.
 - **Startup commands** are listed for all users. Without root, only for the current one.
 - **Network shares** are listed without their size, because asking a server that does not respond would block.
+
+## macOS Providers
+
+The 26 macOS providers have the same names as the Windows ones. They read the sources listed under [Snapshot Classes](#snapshot-classes) through the system libraries, on Intel and Apple silicon, and never run other programs.
+
+- **Units and codes** are the same as on Windows. Properties with no macOS equivalent are `null`.
+- **Root** is needed for printers, and for the command line, memory, times and open files of other users' processes. See [Ask for elevated rights](#ask-for-elevated-rights).
+- **Memory modules** are listed only on Intel. Apple silicon has none: its memory is part of the processor.
+- **Fans and temperatures** come from the system management controller, which Apple does not document. Virtual machines often have none, which sets `IsSupported` to `false`.
+- **Services** are the daemons of launchd. One counts as running if launchd has started a process with its program. `State` is `Unknown` if several services share that program.
+- **Startup commands** are the launch agents in `/Library` and of each user. macOS has no public way to list the login items of other applications.
 
 ## API Reference
 
@@ -354,7 +375,7 @@ public interface IMachineSnapshotCollector
 
 ### `MachineSnapshotCollector`
 
-The `IMachineSnapshotCollector` in each platform package. It collects all 26 snapshots and metadata in a single `CollectAsync()` call. Accepts an `IWmiQueryExecutor` on Windows or an `ILinuxSystem` on Linux, and optional `MachineSnapshotOptions`, and supports `CancellationToken`.
+The `IMachineSnapshotCollector` in each platform package. It collects all 26 snapshots and metadata in a single `CollectAsync()` call. Accepts an `IWmiQueryExecutor` on Windows an `ILinuxSystem` on Linux, or an `IMacOSSystem` on macOS, and optional `MachineSnapshotOptions`, and supports `CancellationToken`.
 
 ### `AkiraJsonContext`
 
@@ -387,6 +408,7 @@ dotnet test --configuration Release --logger trx --results-directory TestResults
 | NuGet — Core | [nuget.org/packages/Vaporsoft.Akira](https://www.nuget.org/packages/Vaporsoft.Akira) |
 | NuGet — Windows | [nuget.org/packages/Vaporsoft.Akira.Windows](https://www.nuget.org/packages/Vaporsoft.Akira.Windows) |
 | NuGet — Linux | [nuget.org/packages/Vaporsoft.Akira.Linux](https://www.nuget.org/packages/Vaporsoft.Akira.Linux) |
+| NuGet — macOS | [nuget.org/packages/Vaporsoft.Akira.MacOS](https://www.nuget.org/packages/Vaporsoft.Akira.MacOS) |
 | GitHub Packages | [github.com/corderro-artz/akira/packages](https://github.com/corderro-artz?tab=packages&repo_name=akira) |
 | Releases | [github.com/corderro-artz/akira/releases](https://github.com/corderro-artz/akira/releases) |
 | Issues | [github.com/corderro-artz/akira/issues](https://github.com/corderro-artz/akira/issues) |

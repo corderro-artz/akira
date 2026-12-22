@@ -3,7 +3,7 @@
 For a new provider or platform, open an issue first to agree on the approach.
 
 1. Fork the repository and create a branch.
-2. Add tests for the change. Provider tests use `FakeWmiQueryExecutor` or `FakeLinuxSystem`, so they need no real machine data.
+2. Add tests for the change. Provider tests use `FakeWmiQueryExecutor`, `FakeLinuxSystem` or `FakeMacOSSystem`, so they need no real machine data.
 3. Run the checks that CI runs:
 
    ```bash
@@ -13,7 +13,7 @@ For a new provider or platform, open an issue first to agree on the approach.
    node docs/diagrams/check.mjs
    ```
 
-   On Linux and macOS, test only `tests/Akira.Tests` and `tests/Akira.Tests.Linux`. The Windows tests need WMI.
+   On Linux and macOS, leave out `tests/Akira.Tests.Windows`, which needs WMI.
 4. Add user-visible changes to `CHANGELOG.md` under **Unreleased**.
 5. Open a pull request.
 
