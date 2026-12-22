@@ -2,7 +2,7 @@
 
 Earlier versions are described in the [GitHub releases](https://github.com/corderro-artz/akira/releases).
 
-## Unreleased
+## 1.0.0-beta
 
 ### Breaking changes
 

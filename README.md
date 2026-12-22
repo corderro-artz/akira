@@ -65,16 +65,16 @@ Akira provides 26 snapshot types covering BIOS, CPU, GPU, disks, memory, network
 
 ```bash
 # Core library (DTOs, interfaces, JSON serialization)
-dotnet add package Vaporsoft.Akira
+dotnet add package Vaporsoft.Akira --prerelease
 
 # Windows providers (WMI-based)
-dotnet add package Vaporsoft.Akira.Windows
+dotnet add package Vaporsoft.Akira.Windows --prerelease
 
 # Linux providers (/proc and /sys)
-dotnet add package Vaporsoft.Akira.Linux
+dotnet add package Vaporsoft.Akira.Linux --prerelease
 
 # macOS providers (IOKit and sysctl)
-dotnet add package Vaporsoft.Akira.MacOS
+dotnet add package Vaporsoft.Akira.MacOS --prerelease
 ```
 
 ## Quick Start
