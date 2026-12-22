@@ -11,7 +11,9 @@ public interface IMachineSnapshotCollector
     /// that fails or is unsupported is reported in its own <see cref="SnapshotResult{T}"/> and
     /// does not stop the others.
     /// </summary>
-    /// <param name="cancellationToken">Cancels the collection.</param>
+    /// <param name="cancellationToken">
+    /// Cancels the collection. A read that is blocked at that moment ends later, in the background.
+    /// </param>
     /// <returns>The snapshot.</returns>
     /// <exception cref="OperationCanceledException">The token was cancelled.</exception>
     /// <exception cref="InvalidOperationException">
@@ -41,9 +43,7 @@ public interface IMachineSnapshotCollector
     /// as administrator or root, so every snapshot would ask the user again.
     /// </exception>
     /// <exception cref="OperationCanceledException">The token was cancelled.</exception>
-    /// <exception cref="NotSupportedException">The collector does not implement polling.</exception>
-    IAsyncEnumerable<MachineSnapshot> PollAsync(TimeSpan interval, CancellationToken cancellationToken = default) =>
-        throw new NotSupportedException($"{GetType()} does not implement {nameof(PollAsync)}.");
+    IAsyncEnumerable<MachineSnapshot> PollAsync(TimeSpan interval, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Lets the application act as its own elevated helper. Applications that set

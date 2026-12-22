@@ -32,10 +32,35 @@ public class SnapshotTypesTests
         Assert.All(Types, type => Assert.Single(Categories, category => category.HasFlag(type)));
     }
 
-    /// <summary>Whoever polls the running programs should not read secrets and accounts each time.</summary>
+    /// <summary>
+    /// Applications contain the numbers, and depend on what a category collects. Only add to these lists.
+    /// </summary>
     [Fact]
-    public void Software_is_only_the_programs() =>
-        Assert.Equal(SnapshotTypes.Processes | SnapshotTypes.Services | SnapshotTypes.StartupCommands, SnapshotTypes.Software);
+    public void Numbers_do_not_change()
+    {
+        string[] byNumber =
+        [
+            "BIOS", "BaseBoard", "Batteries", "ComputerSystem", "ComputerSystemProduct", "DesktopMonitors",
+            "DiskDrives", "DiskPartitions", "EnvironmentVariables", "Fans", "LogicalDisks", "NetworkAdapters",
+            "NetworkAdapterConfigurations", "OperatingSystem", "PhysicalMemory", "Printers", "Processors",
+            "Processes", "Services", "SoundDevices", "StartupCommands", "ThermalZones", "TimeZone",
+            "UserAccounts", "VideoControllers", "Volumes",
+        ];
+
+        Assert.Equal(byNumber, Types.OrderBy(type => type).Select(type => type.ToString()));
+        Assert.Equal(byNumber.Select((_, bit) => 1L << bit), Types.Order().Select(type => (long)type));
+    }
+
+    [Theory]
+    [InlineData(SnapshotTypes.Hardware, "BIOS BaseBoard ComputerSystem ComputerSystemProduct PhysicalMemory Processors VideoControllers")]
+    [InlineData(SnapshotTypes.Sensors, "Batteries Fans ThermalZones")]
+    [InlineData(SnapshotTypes.Storage, "DiskDrives DiskPartitions LogicalDisks Volumes")]
+    [InlineData(SnapshotTypes.Network, "NetworkAdapters NetworkAdapterConfigurations")]
+    [InlineData(SnapshotTypes.Peripherals, "DesktopMonitors Printers SoundDevices")]
+    [InlineData(SnapshotTypes.System, "EnvironmentVariables OperatingSystem TimeZone UserAccounts")]
+    [InlineData(SnapshotTypes.Software, "Processes Services StartupCommands")]
+    public void Categories_keep_their_types(SnapshotTypes category, string types) =>
+        Assert.Equal(types, string.Join(' ', Types.Where(type => category.HasFlag(type)).Order()));
 
     [Fact]
     public void All_is_every_type() =>

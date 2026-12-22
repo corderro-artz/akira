@@ -24,7 +24,7 @@ internal sealed class FakeWmiQueryExecutor : IWmiQueryExecutor
         _exception = exception;
     }
 
-    public IReadOnlyList<IReadOnlyDictionary<string, object?>> Query(string wmiNamespace, string wqlQuery)
+    public IReadOnlyList<IReadOnlyDictionary<string, object?>> Query(string wmiNamespace, string wqlQuery, CancellationToken cancellationToken = default)
     {
         LastNamespace = wmiNamespace;
         LastQuery = wqlQuery;

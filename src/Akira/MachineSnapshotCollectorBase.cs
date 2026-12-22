@@ -114,6 +114,7 @@ public abstract class MachineSnapshotCollectorBase : IMachineSnapshotCollector
         RunAsync(CreateProviders(_options), _options.Types, elevated, cancellationToken);
 
     // Runs on a thread pool thread, and so do the providers, because they block while they read.
+    // A read can block forever, so cancelling does not wait for it.
     private static Task<MachineSnapshot> RunAsync(
         MachineSnapshotProviders available, SnapshotTypes types, MachineSnapshot? collected,
         CancellationToken cancellationToken)
@@ -187,10 +188,10 @@ public abstract class MachineSnapshotCollectorBase : IMachineSnapshotCollector
                 VideoControllers = await videoControllers,
                 Volumes = await volumes,
             };
-        }, cancellationToken);
+        }, cancellationToken).WaitAsync(cancellationToken);
 
         Task<SnapshotResult<T>?> Start<T>(ISnapshotProvider<T>? provider, SnapshotResult<T>? existing) =>
-            provider is null || existing is not null
+            provider is null || existing is { Success: true }
                 ? Task.FromResult(existing)
                 : Task.Run<SnapshotResult<T>?>(
                     async () => await provider.GetSnapshotAsync(cancellationToken), cancellationToken);

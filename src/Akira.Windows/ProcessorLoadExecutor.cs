@@ -15,12 +15,8 @@ internal sealed class ProcessorLoadExecutor(IWmiQueryExecutor executor) : IWmiQu
         "SELECT PercentProcessorTime, Timestamp_Sys100NS FROM Win32_PerfRawData_Counters_ProcessorInformation WHERE Name = '_Total'";
 
     /// <inheritdoc />
-    public IReadOnlyList<IReadOnlyDictionary<string, object?>> Query(string wmiNamespace, string wqlQuery) =>
-        Query(wmiNamespace, wqlQuery, CancellationToken.None);
-
-    /// <inheritdoc />
     public IReadOnlyList<IReadOnlyDictionary<string, object?>> Query(
-        string wmiNamespace, string wqlQuery, CancellationToken cancellationToken)
+        string wmiNamespace, string wqlQuery, CancellationToken cancellationToken = default)
     {
         var before = ReadCounters(wmiNamespace, cancellationToken);
         var rows = executor.Query(wmiNamespace, wqlQuery, cancellationToken);

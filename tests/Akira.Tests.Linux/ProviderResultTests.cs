@@ -93,13 +93,13 @@ public class ProviderResultTests
         var defaults = await new MachineSnapshotCollector(system).CollectAsync();
         var changed = await new MachineSnapshotCollector(system, new MachineSnapshotOptions
         {
-            IncludeEnvironmentValues = false,
+            IncludeEnvironmentValues = true,
             IncludeProcessCommandLines = true,
         }).CollectAsync();
 
-        Assert.Equal("secret", defaults.EnvironmentVariables!.Data![0].VariableValue);
+        Assert.Null(defaults.EnvironmentVariables!.Data![0].VariableValue);
         Assert.Null(defaults.Processes!.Data![0].CommandLine);
-        Assert.Null(changed.EnvironmentVariables!.Data![0].VariableValue);
+        Assert.Equal("secret", changed.EnvironmentVariables!.Data![0].VariableValue);
         Assert.Equal("app secret", changed.Processes!.Data![0].CommandLine);
     }
 

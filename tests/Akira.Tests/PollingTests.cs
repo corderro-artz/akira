@@ -171,10 +171,6 @@ public class PollingTests
         Assert.Equal(0, collector.Prompts);
     }
 
-    [Fact]
-    public void Collector_without_polling_says_so() =>
-        Assert.Throws<NotSupportedException>(() => { ((IMachineSnapshotCollector)new OtherCollector()).PollAsync(Interval); });
-
     private IAsyncEnumerator<MachineSnapshot> Poll(
         FakeCollector collector, TimeSpan? interval = null, CancellationToken cancellationToken = default) =>
         collector.PollAsync(interval ?? Interval, _time, cancellationToken).GetAsyncEnumerator(CancellationToken.None);
@@ -182,13 +178,4 @@ public class PollingTests
     /// <summary>The limit only stops a broken poll from blocking the test run.</summary>
     private static Task<bool> Next(IAsyncEnumerator<MachineSnapshot> poll) =>
         poll.MoveNextAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(30));
-
-    /// <summary>Implements only what the interface requires.</summary>
-    private sealed class OtherCollector : IMachineSnapshotCollector
-    {
-        public Task<MachineSnapshot> CollectAsync(CancellationToken cancellationToken = default) =>
-            Task.FromResult(new MachineSnapshot());
-
-        public Task<bool> TryRunHelperAsync(CancellationToken cancellationToken = default) => Task.FromResult(false);
-    }
 }

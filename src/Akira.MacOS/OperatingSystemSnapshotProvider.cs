@@ -24,6 +24,8 @@ public sealed class OperatingSystemSnapshotProvider(IMacOSSystem system)
         var swap = reader.KernelNumbers("vm.swapusage") is [var size, var available, ..]
             ? (Total: size / 1024, Free: available / 1024)
             : ((ulong Total, ulong Free)?)null;
+        // The table alone is enough for the number, without the details of each process.
+        var processes = reader.System.ReadKernelValue(Processes.Table) is { } table ? Processes.ParseTable(table) : null;
         return new OperatingSystemSnapshot
         {
             BootDevice = reader.System.GetMounts().FirstOrDefault(m => m.Path == "/")?.Device,
@@ -43,7 +45,7 @@ public sealed class OperatingSystemSnapshotProvider(IMacOSSystem system)
             Manufacturer = "Apple Inc.",
             MaxNumberOfProcesses = Parse.UInt(reader.KernelNumber("kern.maxproc")),
             Name = name,
-            NumberOfProcesses = (uint)reader.System.GetProcesses(includeArguments: false).Count,
+            NumberOfProcesses = (uint?)processes?.Count,
             OSArchitecture = RuntimeInformation.OSArchitecture.ToString(),
             OSType = 2, // macOS
             Primary = true,

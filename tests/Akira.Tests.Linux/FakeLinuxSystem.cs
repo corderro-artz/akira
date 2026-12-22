@@ -42,6 +42,8 @@ internal sealed class FakeLinuxSystem : ILinuxSystem, IEnumerable<string>
 
     public string? ReadText(string path) => ReadBytes(path) is { } bytes ? Encoding.UTF8.GetString(bytes) : null;
 
+    public string? ReadUserText(string path) => ReadText(path);
+
     public IReadOnlyList<string>? List(string directory)
     {
         Check(directory);

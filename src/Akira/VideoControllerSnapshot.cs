@@ -14,8 +14,8 @@ public sealed class VideoControllerSnapshot
     /// <summary>DAC type (e.g. "Integrated RAMDAC").</summary>
     public string? AdapterDACType { get; init; }
 
-    /// <summary>Memory size of the video adapter in bytes.</summary>
-    public uint? AdapterRAM { get; init; }
+    /// <summary>Memory size of the video adapter in bytes. Windows reports at most 4 GB.</summary>
+    public ulong? AdapterRAM { get; init; }
 
     /// <summary>Availability and status of the device.</summary>
     public ushort? Availability { get; init; }

@@ -85,11 +85,13 @@ Behavior to know: an empty WMI result is `Fail` for singleton providers but `Ok`
 
 Providers extend **`LinuxSnapshotProvider<TSnapshot>`** and implement `Read(LinuxReader)`. They read `/proc`, `/sys` and `/etc` directly; do not start other programs. All access goes through `ILinuxSystem`, so tests use `FakeLinuxSystem`.
 
-`LinuxReader` returns null for a missing file and turns a denied one into a warning (`IsPartial`). If the main source is denied, let the `UnauthorizedAccessException` escape, and the base class returns `Fail`. Call `RequireDirectory` on the main source so that a machine without it reports `IsSupported = false`. Keep Win32 units and codes, and leave properties with no Linux equivalent null. Do not query the size of a network mount: it can block forever.
+`LinuxReader` returns null for a missing file and turns a denied one into a warning (`IsPartial`). If the main source is denied, let the `UnauthorizedAccessException` escape, and the base class returns `Fail`. Call `RequireDirectory` on the main source so that a machine without it reports `IsSupported = false`. Keep Win32 units and codes, and leave properties with no Linux equivalent null. Do not query the size of a network mount: it can block forever. Read files that a user can replace, such as those in a home directory, with `ReadUserText`: a pipe or a link to `/dev/zero` never ends.
 
 ### macOS provider pattern (src/Akira.MacOS/)
 
 Providers extend **`MacOSSnapshotProvider<TSnapshot>`** and implement `Read(MacOSReader)`, with the same rules for missing and denied sources as on Linux. All access goes through `IMacOSSystem`, so tests use `FakeMacOSSystem`. Do not start other programs.
+
+`ReadPropertyList` skips files that never end or are larger than 1 MB, because users can replace some of them.
 
 `MacOSSystem` is the only class that calls the system: `NativeMethods` holds the P/Invoke declarations, and `Registry`, `Kernel`, `Processes`, `Sensors` and `CoreFoundation` each wrap one source. Structures are read by offset from byte buffers. The two architectures differ: `getfsstat` needs the `$INODE64` entry point on Intel, and Apple silicon has no SMBIOS table, board ID or CPU vendor. Release what functions with `Create` or `Copy` in their name return (`CoreFoundation.Take` does). Unit tests cannot find mistakes in native code, so check changes on a real Mac.
 

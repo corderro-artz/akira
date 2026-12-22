@@ -14,9 +14,9 @@ public sealed class MachineSnapshotOptions
 
     /// <summary>
     /// Whether to include the values of environment variables. Names are always included.
-    /// Default: <c>true</c>.
+    /// Default: <c>false</c>.
     /// </summary>
-    public bool IncludeEnvironmentValues { get; init; } = true;
+    public bool IncludeEnvironmentValues { get; init; }
 
     /// <summary>
     /// Whether to include the full command line of each process. Default: <c>false</c>.

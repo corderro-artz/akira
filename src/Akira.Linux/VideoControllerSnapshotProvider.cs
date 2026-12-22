@@ -26,8 +26,8 @@ public sealed class VideoControllerSnapshotProvider(ILinuxSystem system)
         return new VideoControllerSnapshot
         {
             AdapterCompatibility = vendor,
-            // Only amdgpu reports this. The property holds at most 4 GB, as on Windows.
-            AdapterRAM = Parse.UInt(reader.Number($"{device}/mem_info_vram_total")),
+            // Only amdgpu reports this.
+            AdapterRAM = reader.Number($"{device}/mem_info_vram_total"),
             Caption = name ?? driver,
             CurrentHorizontalResolution = resolution?.Width,
             CurrentVerticalResolution = resolution?.Height,

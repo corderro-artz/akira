@@ -57,7 +57,7 @@ public class ProcessorLoadTests
 
     private sealed class Executor(Queue<Dictionary<string, object?>?> counters) : IWmiQueryExecutor
     {
-        public IReadOnlyList<IReadOnlyDictionary<string, object?>> Query(string wmiNamespace, string wqlQuery) =>
+        public IReadOnlyList<IReadOnlyDictionary<string, object?>> Query(string wmiNamespace, string wqlQuery, CancellationToken cancellationToken = default) =>
             wqlQuery == "SELECT * FROM Win32_Processor"
                 ? [new Dictionary<string, object?> { ["Name"] = "cpu", ["LoadPercentage"] = (ushort)84 }]
                 : [counters.Dequeue() ?? throw new ManagementException("Invalid class")];

@@ -6,6 +6,7 @@ namespace Vaporsoft.Akira.Linux;
 /// The parts of a Linux system that the providers read. Behind an interface so tests can
 /// supply files without a real machine.
 /// </summary>
+/// <remarks>A new version can add members, so an implementation may need changes to update.</remarks>
 public interface ILinuxSystem
 {
     /// <summary>Returns the text of a file, or <c>null</c> if it does not exist or has no value.</summary>
@@ -13,6 +14,15 @@ public interface ILinuxSystem
     /// <returns>The text.</returns>
     /// <exception cref="UnauthorizedAccessException">The current user may not read the file.</exception>
     string? ReadText(string path);
+
+    /// <summary>
+    /// Returns the text of a file that any user can replace, or <c>null</c> if it does not exist, is
+    /// empty or larger than 1 MB, or is not a normal file.
+    /// </summary>
+    /// <param name="path">Full path of the file.</param>
+    /// <returns>The text.</returns>
+    /// <exception cref="UnauthorizedAccessException">The current user may not read the file.</exception>
+    string? ReadUserText(string path);
 
     /// <summary>Returns the bytes of a file, or <c>null</c> if it does not exist or has no value.</summary>
     /// <param name="path">Full path of the file.</param>

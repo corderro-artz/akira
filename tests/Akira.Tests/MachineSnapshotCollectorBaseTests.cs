@@ -62,6 +62,46 @@ public class MachineSnapshotCollectorBaseTests
         Assert.Equal(Environment.MachineName, snapshot.MachineName);
     }
 
+    [Fact]
+    public async Task Failed_elevated_result_does_not_replace_the_limited_one()
+    {
+        var elevated = new MachineSnapshot
+        {
+            Processes = SnapshotResult<ProcessSnapshot[]>.Fail("test", "failed", 0),
+        };
+
+        var snapshot = await new Collector().CollectAsync(elevated, CancellationToken.None);
+
+        Assert.Equal("limited", snapshot.Processes!.Data![0].Name);
+    }
+
+    /// <summary>A file on an unreachable server, for example, can block a read forever.</summary>
+    [Fact]
+    public async Task Cancelling_does_not_wait_for_a_blocked_read()
+    {
+        using var finish = new ManualResetEventSlim();
+        using var reading = new ManualResetEventSlim();
+        using var stop = new CancellationTokenSource();
+        var collector = new FakeCollector(new() { Types = SnapshotTypes.Processes }, () =>
+        {
+            reading.Set();
+            finish.Wait(TimeSpan.FromSeconds(30));
+        });
+        var snapshot = collector.CollectAsync(stop.Token);
+        Assert.True(reading.Wait(TimeSpan.FromSeconds(10)));
+
+        await stop.CancelAsync();
+
+        try
+        {
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => snapshot.WaitAsync(TimeSpan.FromSeconds(5)));
+        }
+        finally
+        {
+            finish.Set();
+        }
+    }
+
     [Theory]
     [InlineData(false, "full")]
     [InlineData(true, "with command line")]
@@ -92,11 +132,12 @@ public class MachineSnapshotCollectorBaseTests
         if (Environment.IsPrivilegedProcess)
             return; // Nothing to ask for.
 
-        var collector = new Collector(new MachineSnapshotOptions { RequestElevation = true });
+        var collector = new FakeCollector(new MachineSnapshotOptions { RequestElevation = true });
 
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() => collector.CollectAsync());
 
         Assert.Contains(nameof(IMachineSnapshotCollector.TryRunHelperAsync), error.Message);
+        Assert.Equal(0, collector.Prompts);
     }
 
     [Fact]

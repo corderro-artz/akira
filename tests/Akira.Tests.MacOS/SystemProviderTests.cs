@@ -34,9 +34,9 @@ public class SystemProviderTests
                 ["vm.swapusage"] = Numbers(2048 * 1024, 1024 * 1024, 1024 * 1024),
                 ["kern.boottime"] = Numbers(1_797_963_604, 0),
                 ["kern.maxproc"] = 3132,
+                [Processes.Table] = new byte[Processes.EntrySize * 2],
             },
             Mounts = [new("/dev/disk1s5s1", "/", "apfs")],
-            Processes = [new(1, 0, "launchd"), new(83, 1, "logd")],
         };
 
         var os = await Data(new OperatingSystemSnapshotProvider(system));
@@ -236,7 +236,7 @@ public class SystemProviderTests
     {
         var system = new FakeMacOSSystem { Environment = new() { ["TOKEN"] = "secret", ["USER"] = "ann" } };
 
-        var variable = (await Data(new EnvironmentSnapshotProvider(system, includeValues: false)))[0];
+        var variable = (await Data(new EnvironmentSnapshotProvider(system)))[0];
 
         Assert.Equal(("TOKEN", null, "ann"), (variable.Name, variable.VariableValue, variable.UserName));
     }

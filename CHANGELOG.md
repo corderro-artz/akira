@@ -4,18 +4,31 @@ Earlier versions are described in the [GitHub releases](https://github.com/corde
 
 ## Unreleased
 
+### Breaking changes
+
+- `MachineSnapshotOptions.IncludeEnvironmentValues` is `false` by default, because the values often contain secrets. The `includeValues` parameter of `EnvironmentSnapshotProvider` is too.
+- `VideoControllerSnapshot.AdapterRAM` is `ulong?` instead of `uint?`, so Linux and macOS report more than 4 GB. Windows still reports at most 4 GB, the limit of WMI.
+- Classes that implement `IMachineSnapshotCollector` must add `PollAsync`. Those derived from `MachineSnapshotCollectorBase` have it already.
+- `IWmiQueryExecutor` has one `Query` method, with an optional cancellation token. Classes that implement it must add the parameter.
+- Classes that implement `ILinuxSystem` must add `ReadUserText`.
+
 ### Added
 
-- `IMachineSnapshotCollector.PollAsync`, to collect a snapshot at a regular interval. The platform collectors implement it. Other implementations of the interface throw `NotSupportedException` until they do.
+- `IMachineSnapshotCollector.PollAsync`, to collect a snapshot at a regular interval.
 - `MachineSnapshotOptions.Types` and `SnapshotTypes`, to choose which snapshot types to collect, one by one or by category. The default is every type, as before.
 
 ### Changed
 
 - With `RequestElevation`, `CollectAsync` does not ask the user if none of the selected types needs administrator or root rights.
+- On Linux, the PCI ID database is read once for each device instead of at every snapshot.
+- On macOS, the operating system snapshot counts the processes without reading the details of each one, and the sensors are listed only once.
 
 ### Fixed
 
 - On Windows, `ProcessorSnapshot.LoadPercentage` was often far too high, because WMI reports it that way. It is now the measured average of about a second. On machines with several processors, it is the average of all of them.
+- On Linux and macOS, a user could stop a snapshot from finishing, or use up its memory, with a startup entry that is a pipe or a link to a device. Such files are now skipped, and so are those larger than 1 MB.
+- Cancelling a collection did not end it while a read was blocked.
+- If the elevated helper failed to read a type, its error replaced the result that is available without elevation.
 
 ## 0.4.0-alpha
 

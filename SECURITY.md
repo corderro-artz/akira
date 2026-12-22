@@ -6,4 +6,4 @@ To report a vulnerability, [open an issue](https://github.com/corderro-artz/akir
 
 ## Sensitive data in snapshots
 
-A snapshot describes a machine in detail: user accounts, serial numbers, network configuration, running processes and, by default, environment variable values. Treat it as confidential. `MachineSnapshotOptions` controls whether environment variable values and process command lines are included.
+A snapshot describes a machine in detail: user accounts, serial numbers, network configuration, running processes and the names of environment variables. Treat it as confidential. Environment variable values and process command lines, which often contain secrets, are included only if `MachineSnapshotOptions` asks for them.

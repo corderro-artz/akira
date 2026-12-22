@@ -156,12 +156,12 @@ Your application keeps the rights of the user. Only the short-lived helper is el
 
 ### Control sensitive values
 
-Environment variables and command lines often contain passwords or tokens. By default, a snapshot includes environment variable values and leaves out process command lines. Use `MachineSnapshotOptions` to change either one:
+Environment variables and command lines often contain passwords or tokens. By default, a snapshot contains the names of environment variables without their values, and processes without their command lines. Use `MachineSnapshotOptions` to include either one:
 
 ```csharp
 var collector = new MachineSnapshotCollector(new WmiQueryExecutor(), new MachineSnapshotOptions
 {
-    IncludeEnvironmentValues   = false,
+    IncludeEnvironmentValues   = true,
     IncludeProcessCommandLines = true,
 });
 ```
@@ -228,8 +228,9 @@ async Task Poll(SnapshotTypes types, TimeSpan interval)
 - **Select only what you need.** A complete snapshot is much slower than most single types. On Windows, `Processors` alone takes about a second, because WMI measures the CPU load for that long.
 - **Snapshots of one poll never overlap.** If one takes longer than the interval, the missed ticks become one, and the next snapshot starts at once.
 - **Errors do not end the poll.** A failed or unsupported type is reported in its `SnapshotResult<T>`, as with `CollectAsync`.
-- **Cancelling** the token throws `OperationCanceledException`. Leaving the loop with `break` ends the poll without an exception.
+- **Cancelling** the token throws `OperationCanceledException`. Leaving the loop with `break` ends the poll without an exception. A read that is blocked at that moment ends later, in the background.
 - **The caller is not blocked.** Collection runs on other threads, so a user interface can consume the poll.
+- **Time zone changes** are not seen by .NET until the application calls `TimeZoneInfo.ClearCachedData()`. This affects the local time zone on Linux and macOS.
 - **Elevated rights** cannot be requested while polling, because every snapshot would ask the user again. `PollAsync` throws `InvalidOperationException` if `RequestElevation` is set, unless the application already runs as administrator or root.
 
 ## Native AOT

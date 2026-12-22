@@ -186,7 +186,7 @@ public class CollectionProviderMapTests
             ["SystemVariable"] = true,
             ["InstallDate"] = "20240101000000.000000+000",
         };
-        var provider = new EnvironmentSnapshotProvider(FakeWmiQueryExecutor.WithSingleRow(row));
+        var provider = new EnvironmentSnapshotProvider(FakeWmiQueryExecutor.WithSingleRow(row), includeValues: true);
         var result = await provider.GetSnapshotAsync();
         Assert.True(result.Success);
         var d = result.Data![0];

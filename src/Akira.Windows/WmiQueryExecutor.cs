@@ -8,16 +8,12 @@ namespace Vaporsoft.Akira.Windows;
 public sealed class WmiQueryExecutor : IWmiQueryExecutor
 {
     /// <inheritdoc />
-    public IReadOnlyList<IReadOnlyDictionary<string, object?>> Query(string wmiNamespace, string wqlQuery) =>
-        Query(wmiNamespace, wqlQuery, CancellationToken.None);
-
-    /// <inheritdoc />
     /// <remarks>
     /// The token is checked between results. WMI itself cannot be interrupted while it
     /// produces the next one.
     /// </remarks>
     public IReadOnlyList<IReadOnlyDictionary<string, object?>> Query(
-        string wmiNamespace, string wqlQuery, CancellationToken cancellationToken)
+        string wmiNamespace, string wqlQuery, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
 

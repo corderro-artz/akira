@@ -6,7 +6,7 @@ namespace Vaporsoft.Akira.Linux;
 /// </summary>
 /// <param name="system">The system to read.</param>
 /// <param name="includeValues">Whether to include variable values, which can contain secrets.</param>
-public sealed class EnvironmentSnapshotProvider(ILinuxSystem system, bool includeValues = true)
+public sealed class EnvironmentSnapshotProvider(ILinuxSystem system, bool includeValues = false)
     : LinuxSnapshotProvider<EnvironmentSnapshot[]>(system)
 {
     /// <inheritdoc />

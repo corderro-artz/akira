@@ -41,12 +41,27 @@ public class SnapshotSelectionTests
     }
 
     [Fact]
-    public async Task Helper_collects_only_the_selected_types()
+    public void Values_that_can_hold_secrets_are_left_out_by_default()
+    {
+        var options = new MachineSnapshotOptions();
+
+        Assert.False(options.IncludeEnvironmentValues);
+        Assert.False(options.IncludeProcessCommandLines);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Helper_collects_only_the_selected_types(bool commandLines)
     {
         var pipe = ElevatedHelper.NewPipeName();
         var receive = ElevatedHelper.ReceiveAsync(
             new("dotnet", ["--version"]) { RedirectStandardOutput = true }, pipe, CancellationToken.None);
-        var options = new MachineSnapshotOptions { Types = SnapshotTypes.Sensors };
+        var options = new MachineSnapshotOptions
+        {
+            Types = SnapshotTypes.Sensors,
+            IncludeProcessCommandLines = commandLines,
+        };
         var helper = new FakeCollector();
 
         await helper.TryRunHelperAsync(["tool.dll", .. ElevatedHelper.Arguments(pipe, options)], CancellationToken.None);

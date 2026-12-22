@@ -172,7 +172,7 @@ public class MachineSnapshotCollectorTests
     {
         public ConcurrentQueue<string> Queries { get; } = [];
 
-        public IReadOnlyList<IReadOnlyDictionary<string, object?>> Query(string wmiNamespace, string wqlQuery)
+        public IReadOnlyList<IReadOnlyDictionary<string, object?>> Query(string wmiNamespace, string wqlQuery, CancellationToken cancellationToken = default)
         {
             Queries.Enqueue(wqlQuery);
             return [];
@@ -189,7 +189,7 @@ public class MachineSnapshotCollectorTests
         public SelectiveThrowingExecutor(string failQuery) => _failQuery = failQuery;
 
         public IReadOnlyList<IReadOnlyDictionary<string, object?>> Query(
-            string wmiNamespace, string wqlQuery)
+            string wmiNamespace, string wqlQuery, CancellationToken cancellationToken = default)
         {
             if (wqlQuery == _failQuery)
                 throw new InvalidOperationException($"Simulated failure for: {wqlQuery}");
