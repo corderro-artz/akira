@@ -71,6 +71,8 @@ jobs:
     permissions:
       contents: write
       packages: write
+      # Proves to NuGet.org that this workflow is running, instead of a stored API key.
+      id-token: write
     steps:
       - uses: actions/checkout@v7
 
@@ -103,8 +105,15 @@ jobs:
             artifacts/*.nupkg
             artifacts/*.snupkg
 
+      # Needs the trusted publishing policy for ci.yml on nuget.org. The key is valid for one hour.
+      - name: Log in to NuGet.org
+        id: nuget
+        uses: NuGet/login@v1
+        with:
+          user: Vaporsoft
+
       - name: Push to NuGet.org (nupkg + snupkg)
-        run: dotnet nuget push "artifacts\*.nupkg" --api-key ${{ secrets.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
+        run: dotnet nuget push "artifacts\*.nupkg" --api-key ${{ steps.nuget.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
 
       - name: Push to GitHub Packages
         run: dotnet nuget push "artifacts\*.nupkg" --api-key ${{ secrets.GITHUB_TOKEN }} --source "https://nuget.pkg.github.com/corderro-artz/index.json" --skip-duplicate
