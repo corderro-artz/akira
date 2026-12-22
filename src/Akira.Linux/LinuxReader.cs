@@ -8,6 +8,9 @@ internal sealed class LinuxReader(ILinuxSystem system, CancellationToken cancell
 
     public string? HostName => Text("/proc/sys/kernel/hostname");
 
+    public TimeZoneInfo TimeZone =>
+        TimeZones.Current(system.ReadLink("/etc/localtime"), Environment.GetEnvironmentVariable("TZ"));
+
     public byte[]? Bytes(string path) =>
         Allowed(path, () => system.ReadBytes(path)) is { Length: > 0 } bytes ? bytes : null;
 

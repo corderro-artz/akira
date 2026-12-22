@@ -230,7 +230,7 @@ async Task Poll(SnapshotTypes types, TimeSpan interval)
 - **Errors do not end the poll.** A failed or unsupported type is reported in its `SnapshotResult<T>`, as with `CollectAsync`.
 - **Cancelling** the token throws `OperationCanceledException`. Leaving the loop with `break` ends the poll without an exception. A read that is blocked at that moment ends later, in the background.
 - **The caller is not blocked.** Collection runs on other threads, so a user interface can consume the poll.
-- **Time zone changes** are not seen by .NET until the application calls `TimeZoneInfo.ClearCachedData()`. This affects the local time zone on Linux and macOS.
+- **Time zone changes** appear in the next snapshot. The `DateTime` values stay in the local time of the application, which .NET updates only after `TimeZoneInfo.ClearCachedData()`.
 - **Elevated rights** cannot be requested while polling, because every snapshot would ask the user again. `PollAsync` throws `InvalidOperationException` if `RequestElevation` is set, unless the application already runs as administrator or root.
 
 ## Native AOT
@@ -314,7 +314,7 @@ Every snapshot DTO and the native data source used on each platform.
 | `ThermalZoneTemperatureSnapshot` | `MSAcpi_ThermalZoneTemperature` | `/sys/class/thermal` | `AppleSMC` |
 | `TimeZoneSnapshot` | `Win32_TimeZone` | `/etc/localtime` | `/etc/localtime` |
 | `UserAccountSnapshot` | `Win32_UserAccount` | `/etc/passwd` | `getpwent` |
-| `VideoControllerSnapshot` | `Win32_VideoController` | `/sys/class/drm`, `pci.ids` | `IOAccelerator` |
+| `VideoControllerSnapshot` | `Win32_VideoController`, driver registry key | `/sys/class/drm`, `pci.ids` | `IOAccelerator` |
 | `VolumeSnapshot` | `Win32_Volume` | `/dev/disk`, `/proc/self/mounts` | `getfsstat`, `IOMedia` |
 
 ## Windows Providers

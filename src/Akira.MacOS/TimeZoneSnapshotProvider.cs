@@ -8,5 +8,5 @@ public sealed class TimeZoneSnapshotProvider(IMacOSSystem system)
     /// <inheritdoc />
     protected override string SourceName => "/etc/localtime";
 
-    private protected override TimeZoneSnapshot Read(MacOSReader reader) => TimeZones.Describe(TimeZoneInfo.Local);
+    private protected override TimeZoneSnapshot Read(MacOSReader reader) => TimeZones.Describe(reader.TimeZone);
 }

@@ -17,7 +17,7 @@ public sealed class ComputerSystemSnapshotProvider(IMacOSSystem system)
         return new ComputerSystemSnapshot
         {
             Caption = host,
-            CurrentTimeZone = (short)TimeZoneInfo.Local.GetUtcOffset(DateTime.UtcNow).TotalMinutes,
+            CurrentTimeZone = (short)reader.TimeZone.GetUtcOffset(DateTime.UtcNow).TotalMinutes,
             DNSHostName = host,
             HypervisorPresent = reader.KernelNumber("kern.hv_vmm_present") is { } present ? present != 0 : null,
             Manufacturer = platform.Text("manufacturer"),

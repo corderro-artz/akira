@@ -327,6 +327,17 @@ public class SystemProviderTests
     public async Task Time_zone_is_mapped() =>
         Assert.Equal(TimeZoneInfo.Local.Id, (await Data(new TimeZoneSnapshotProvider(new FakeMacOSSystem()))).SettingID);
 
+    [Fact]
+    public async Task Time_zone_is_the_one_linked_now()
+    {
+        if (Environment.GetEnvironmentVariable("TZ") is not null)
+            return;
+
+        var system = new FakeMacOSSystem { Links = { ["/etc/localtime"] = "/var/db/timezone/zoneinfo/Asia/Tokyo" } };
+
+        Assert.Equal(540, (await Data(new TimeZoneSnapshotProvider(system))).Bias);
+    }
+
     private static ProcessInfo Shell => new(500, 1, "zsh")
     {
         Started = DateTimeOffset.FromUnixTimeSeconds(1_797_963_700),

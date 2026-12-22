@@ -10,5 +10,5 @@ public sealed class TimeZoneSnapshotProvider(ILinuxSystem system, TimeZoneInfo? 
     protected override string SourceName => "/etc/localtime";
 
     private protected override TimeZoneSnapshot Read(LinuxReader reader) =>
-        TimeZones.Describe(timeZone ?? TimeZoneInfo.Local);
+        TimeZones.Describe(timeZone ?? reader.TimeZone);
 }

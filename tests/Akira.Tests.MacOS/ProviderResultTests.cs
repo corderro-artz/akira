@@ -65,6 +65,7 @@ public class ProviderResultTests
         });
 
         Assert.StartsWith("macOS", snapshot.OperatingSystem!.Data!.Caption);
+        Assert.Equal((int)TimeZoneInfo.Local.BaseUtcOffset.TotalMinutes, snapshot.TimeZone!.Data!.Bias);
         Assert.False(string.IsNullOrEmpty(snapshot.ComputerSystemProduct!.Data!.IdentifyingNumber));
         Assert.True(snapshot.ComputerSystem!.Data!.TotalPhysicalMemory > 1UL << 30);
         Assert.NotEmpty(snapshot.DiskDrives!.Data!);

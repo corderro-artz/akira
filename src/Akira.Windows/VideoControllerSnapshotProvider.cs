@@ -1,12 +1,20 @@
 namespace Vaporsoft.Akira.Windows;
 
 /// <summary>
-/// WMI provider for <see cref="VideoControllerSnapshot"/>. Queries Win32_VideoController.
+/// WMI provider for <see cref="VideoControllerSnapshot"/>. Queries Win32_VideoController, and
+/// the registry for the memory size.
 /// </summary>
 public sealed class VideoControllerSnapshotProvider : WmiCollectionSnapshotProvider<VideoControllerSnapshot>
 {
+    private readonly Func<string, ulong?> _readMemory;
+
     /// <inheritdoc />
-    public VideoControllerSnapshotProvider(IWmiQueryExecutor executor) : base(executor) { }
+    public VideoControllerSnapshotProvider(IWmiQueryExecutor executor) : this(executor, VideoMemory.Read) { }
+
+    internal VideoControllerSnapshotProvider(IWmiQueryExecutor executor, Func<string, ulong?> readMemory) : base(executor)
+    {
+        _readMemory = readMemory;
+    }
 
     /// <inheritdoc />
     protected override string WmiClassName => "Win32_VideoController";
@@ -17,7 +25,8 @@ public sealed class VideoControllerSnapshotProvider : WmiCollectionSnapshotProvi
         AcceleratorCapabilities = WmiValueConverter.AsUInt16Array(p.GetValueOrDefault("AcceleratorCapabilities")),
         AdapterCompatibility = WmiValueConverter.AsString(p.GetValueOrDefault("AdapterCompatibility")),
         AdapterDACType = WmiValueConverter.AsString(p.GetValueOrDefault("AdapterDACType")),
-        AdapterRAM = WmiValueConverter.AsUInt32(p.GetValueOrDefault("AdapterRAM")),
+        AdapterRAM = (WmiValueConverter.AsString(p.GetValueOrDefault("PNPDeviceID")) is { } device ? _readMemory(device) : null)
+            ?? VideoMemory.BelowLimit(WmiValueConverter.AsUInt32(p.GetValueOrDefault("AdapterRAM"))),
         Availability = WmiValueConverter.AsUInt16(p.GetValueOrDefault("Availability")),
         CapabilityDescriptions = WmiValueConverter.AsStringArray(p.GetValueOrDefault("CapabilityDescriptions")),
         Caption = WmiValueConverter.AsString(p.GetValueOrDefault("Caption")),

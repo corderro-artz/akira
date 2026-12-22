@@ -11,6 +11,9 @@ internal sealed class MacOSReader(IMacOSSystem system, CancellationToken cancell
 
     public string? HostName => KernelText("kern.hostname");
 
+    public TimeZoneInfo TimeZone =>
+        TimeZones.Current(system.ResolvePath("/etc/localtime"), Environment.GetEnvironmentVariable("TZ"));
+
     /// <summary>The device that stands for the machine itself.</summary>
     public RegistryEntry Platform => system.GetRegistryEntries("IOPlatformExpertDevice") is [var platform, ..]
         ? platform

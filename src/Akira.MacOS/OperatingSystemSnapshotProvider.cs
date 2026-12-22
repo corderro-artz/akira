@@ -32,7 +32,7 @@ public sealed class OperatingSystemSnapshotProvider(IMacOSSystem system)
             BuildNumber = release.Text("ProductBuildVersion"),
             Caption = name,
             CSName = reader.HostName,
-            CurrentTimeZone = (short)TimeZoneInfo.Local.GetUtcOffset(DateTime.UtcNow).TotalMinutes,
+            CurrentTimeZone = (short)reader.TimeZone.GetUtcOffset(DateTime.UtcNow).TotalMinutes,
             Description = reader.KernelText("kern.version"),
             FreePhysicalMemory = free,
             FreeSpaceInPagingFiles = swap?.Free,

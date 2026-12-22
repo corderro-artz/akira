@@ -81,11 +81,13 @@ Both accept `IWmiQueryExecutor`, which enables unit testing without touching rea
 
 Behavior to know: an empty WMI result is `Fail` for singleton providers but `Ok` with an empty array for collection providers. Only cancellation escapes a provider; other exceptions become `Fail`, and a WMI class missing on the machine becomes `IsSupported = false`. A property that fails conversion is left null and reported in `Warnings` with `IsPartial`; finding it relies on `Map()` converting each property independently. Match each `WmiValueConverter` call to the property's real CIM type (check with `Get-CimClass`); `FakeWmiQueryExecutor` accepts any type, so only the schema test in `ProviderResilienceTests` catches a wrong converter.
 
+Two values do not come from the WMI class of their provider, because WMI reports them wrongly: the CPU load (`ProcessorLoadExecutor`) and video memory of 4 GB or more (`VideoMemory`, from the registry).
+
 ### Linux provider pattern (src/Akira.Linux/)
 
 Providers extend **`LinuxSnapshotProvider<TSnapshot>`** and implement `Read(LinuxReader)`. They read `/proc`, `/sys` and `/etc` directly; do not start other programs. All access goes through `ILinuxSystem`, so tests use `FakeLinuxSystem`.
 
-`LinuxReader` returns null for a missing file and turns a denied one into a warning (`IsPartial`). If the main source is denied, let the `UnauthorizedAccessException` escape, and the base class returns `Fail`. Call `RequireDirectory` on the main source so that a machine without it reports `IsSupported = false`. Keep Win32 units and codes, and leave properties with no Linux equivalent null. Do not query the size of a network mount: it can block forever. Read files that a user can replace, such as those in a home directory, with `ReadUserText`: a pipe or a link to `/dev/zero` never ends.
+`LinuxReader` returns null for a missing file and turns a denied one into a warning (`IsPartial`). If the main source is denied, let the `UnauthorizedAccessException` escape, and the base class returns `Fail`. Call `RequireDirectory` on the main source so that a machine without it reports `IsSupported = false`. Keep Win32 units and codes, and leave properties with no Linux equivalent null. Use `reader.TimeZone` instead of `TimeZoneInfo.Local`, which does not follow changes; never call `TimeZoneInfo.ClearCachedData()`, because it breaks conversions in the application. Do not query the size of a network mount: it can block forever. Read files that a user can replace, such as those in a home directory, with `ReadUserText`: a pipe or a link to `/dev/zero` never ends.
 
 ### macOS provider pattern (src/Akira.MacOS/)
 

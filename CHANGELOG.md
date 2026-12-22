@@ -7,7 +7,7 @@ Earlier versions are described in the [GitHub releases](https://github.com/corde
 ### Breaking changes
 
 - `MachineSnapshotOptions.IncludeEnvironmentValues` is `false` by default, because the values often contain secrets. The `includeValues` parameter of `EnvironmentSnapshotProvider` is too.
-- `VideoControllerSnapshot.AdapterRAM` is `ulong?` instead of `uint?`, so Linux and macOS report more than 4 GB. Windows still reports at most 4 GB, the limit of WMI.
+- `VideoControllerSnapshot.AdapterRAM` is `ulong?` instead of `uint?`, so it can hold more than 4 GB.
 - Classes that implement `IMachineSnapshotCollector` must add `PollAsync`. Those derived from `MachineSnapshotCollectorBase` have it already.
 - `IWmiQueryExecutor` has one `Query` method, with an optional cancellation token. Classes that implement it must add the parameter.
 - Classes that implement `ILinuxSystem` must add `ReadUserText`.
@@ -27,6 +27,8 @@ Earlier versions are described in the [GitHub releases](https://github.com/corde
 
 - On Windows, `ProcessorSnapshot.LoadPercentage` was often far too high, because WMI reports it that way. It is now the measured average of about a second. On machines with several processors, it is the average of all of them.
 - On Linux and macOS, a user could stop a snapshot from finishing, or use up its memory, with a startup entry that is a pipe or a link to a device. Such files are now skipped, and so are those larger than 1 MB.
+- `VideoControllerSnapshot.AdapterRAM` was never more than 4 GB. On Windows, where WMI has this limit, it now comes from the graphics driver. It is `null` if the driver does not store it and WMI only reports the limit.
+- On Linux and macOS, a time zone change did not appear in snapshots until the application restarted.
 - Cancelling a collection did not end it while a read was blocked.
 - If the elevated helper failed to read a type, its error replaced the result that is available without elevation.
 
