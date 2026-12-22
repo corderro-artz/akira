@@ -1,8 +1,8 @@
 # Diagrams
 
 The `.mmd` files here are the source. The SVGs beside them are generated, and
-the README embeds the SVGs through a `<picture>` so the reader gets the variant
-that matches their colour scheme.
+the README embeds the dark one. It cannot offer both, because NuGet.org shows the
+same README and does not render HTML such as `<picture>`.
 
 ```bash
 node docs/diagrams/build.mjs    # re-render every diagram (needs network: npx mermaid-cli)

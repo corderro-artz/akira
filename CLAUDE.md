@@ -121,3 +121,5 @@ var result = await provider.GetSnapshotAsync();
 NuGet packages are published automatically when a GitHub Release is created. The CI workflow builds, tests, packs, and pushes to both NuGet.org and GitHub Packages. Do not manually push packages.
 
 All packages share `<Version>` in `src/Directory.Build.props`. CI refuses to publish if the release tag is not `v<Version>`. Record user-visible changes in `CHANGELOG.md`.
+
+`README.md` is also the package page on NuGet.org, which does not render HTML or relative paths. Use only Markdown, with full URLs for images and links.
