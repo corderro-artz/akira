@@ -187,7 +187,8 @@ Each type has the name of its `MachineSnapshot` property and is in one category:
 | `Storage` | `DiskDrives`, `DiskPartitions`, `LogicalDisks`, `Volumes` |
 | `Network` | `NetworkAdapters`, `NetworkAdapterConfigurations` |
 | `Peripherals` | `DesktopMonitors`, `Printers`, `SoundDevices` |
-| `Software` | `EnvironmentVariables`, `OperatingSystem`, `Processes`, `Services`, `StartupCommands`, `TimeZone`, `UserAccounts` |
+| `System` | `EnvironmentVariables`, `OperatingSystem`, `TimeZone`, `UserAccounts` |
+| `Software` | `Processes`, `Services`, `StartupCommands` |
 
 The default is `SnapshotTypes.All`. `MachineSnapshot.Domain` comes from `ComputerSystem`, so it is `null` if that type is not selected.
 

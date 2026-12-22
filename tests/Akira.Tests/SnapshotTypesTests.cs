@@ -32,6 +32,11 @@ public class SnapshotTypesTests
         Assert.All(Types, type => Assert.Single(Categories, category => category.HasFlag(type)));
     }
 
+    /// <summary>Whoever polls the running programs should not read secrets and accounts each time.</summary>
+    [Fact]
+    public void Software_is_only_the_programs() =>
+        Assert.Equal(SnapshotTypes.Processes | SnapshotTypes.Services | SnapshotTypes.StartupCommands, SnapshotTypes.Software);
+
     [Fact]
     public void All_is_every_type() =>
         Assert.Equal(SnapshotTypes.All, Types.Aggregate((all, type) => all | type));

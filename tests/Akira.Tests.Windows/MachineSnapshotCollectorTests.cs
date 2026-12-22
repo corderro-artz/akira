@@ -151,6 +151,17 @@ public class MachineSnapshotCollectorTests
             executor.Queries.Order());
     }
 
+    [Fact]
+    public async Task CollectAsync_queries_every_class_once()
+    {
+        var executor = new RecordingExecutor();
+
+        await new MachineSnapshotCollector(executor).CollectAsync();
+
+        Assert.Equal(26, executor.Queries.Count);
+        Assert.Distinct(executor.Queries);
+    }
+
     // ---------------------------------------------------------------------------
     // Helper: fake executor that records every query.
     // ---------------------------------------------------------------------------

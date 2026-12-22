@@ -109,10 +109,12 @@ public enum SnapshotTypes : long
     /// <summary>Monitors, printers and sound devices.</summary>
     Peripherals = DesktopMonitors | Printers | SoundDevices,
 
-    /// <summary>The operating system, its settings, and the programs that run on it.</summary>
-    Software = EnvironmentVariables | OperatingSystem | Processes | Services
-        | StartupCommands | TimeZone | UserAccounts,
+    /// <summary>The operating system, its settings and its user accounts.</summary>
+    System = EnvironmentVariables | OperatingSystem | TimeZone | UserAccounts,
+
+    /// <summary>Running programs, services, and programs that start with the system.</summary>
+    Software = Processes | Services | StartupCommands,
 
     /// <summary>Every type.</summary>
-    All = Hardware | Sensors | Storage | Network | Peripherals | Software,
+    All = Hardware | Sensors | Storage | Network | Peripherals | System | Software,
 }
