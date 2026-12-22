@@ -1,0 +1,31 @@
+# Changelog
+
+Earlier versions are described in the [GitHub releases](https://github.com/corderro-artz/akira/releases).
+
+## Unreleased
+
+### Breaking changes
+
+- `ThermalZoneTemperatureSnapshot.ActiveTripPoint` is `uint[]?` instead of `uint?`.
+- `BIOSSnapshot.ReleaseDate` is `DateOnly?` instead of `string?`.
+- `PrinterSnapshot.TimeOfLastReset` is `DateTime?` instead of `string?`.
+- Providers throw `OperationCanceledException` when the token is cancelled, instead of returning a result.
+- `MachineSnapshot.Domain` is the machine's domain or workgroup instead of the current user's domain. It is `null` if it could not be read.
+
+### Added
+
+- `IMachineSnapshotCollector`, for each platform package to implement.
+- `MachineSnapshotOptions`, to leave out environment variable values or include process command lines.
+- 17 properties on the battery, computer system, logical disk, network adapter configuration, printer, process and volume snapshots.
+- A cancellable `IWmiQueryExecutor.Query` overload.
+
+### Fixed
+
+- Thermal zone collection failed on machines that report active trip points.
+- One value that could not be converted discarded the whole result. It is now left `null` and reported in `Warnings`, with `IsPartial` set.
+- `IsSupported` was `true` when WMI did not have the class.
+
+### Changed
+
+- `Vaporsoft.Akira.Windows` is no longer marked as compatible with Native AOT. It never worked there, because `System.Management` needs built-in COM.
+- `System.Management` is updated to 10.0.16.

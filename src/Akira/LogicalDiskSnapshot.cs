@@ -116,6 +116,9 @@ public sealed class LogicalDiskSnapshot
     /// <summary>Name of the scoping system.</summary>
     public string? SystemName { get; init; }
 
+    /// <summary>Whether the disk needs a chkdsk run at the next restart.</summary>
+    public bool? VolumeDirty { get; init; }
+
     /// <summary>Volume name of the logical disk.</summary>
     public string? VolumeName { get; init; }
 

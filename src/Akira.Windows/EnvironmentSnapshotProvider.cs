@@ -7,8 +7,15 @@ namespace Vaporsoft.Akira.Windows;
 /// </summary>
 public sealed class EnvironmentSnapshotProvider : WmiCollectionSnapshotProvider<EnvironmentSnapshot>
 {
-    /// <inheritdoc />
-    public EnvironmentSnapshotProvider(IWmiQueryExecutor executor) : base(executor) { }
+    private readonly bool _includeValues;
+
+    /// <summary>Initializes a new instance.</summary>
+    /// <param name="executor">Runs the WMI query.</param>
+    /// <param name="includeValues">Whether to include variable values, which can contain secrets.</param>
+    public EnvironmentSnapshotProvider(IWmiQueryExecutor executor, bool includeValues = true) : base(executor)
+    {
+        _includeValues = includeValues;
+    }
 
     /// <inheritdoc />
     protected override string WmiClassName => "Win32_Environment";
@@ -23,6 +30,6 @@ public sealed class EnvironmentSnapshotProvider : WmiCollectionSnapshotProvider<
         Status = WmiValueConverter.AsString(p.GetValueOrDefault("Status")),
         SystemVariable = WmiValueConverter.AsBool(p.GetValueOrDefault("SystemVariable")),
         UserName = WmiValueConverter.AsString(p.GetValueOrDefault("UserName")),
-        VariableValue = WmiValueConverter.AsString(p.GetValueOrDefault("VariableValue")),
+        VariableValue = _includeValues ? WmiValueConverter.AsString(p.GetValueOrDefault("VariableValue")) : null,
     };
 }

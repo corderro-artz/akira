@@ -197,6 +197,9 @@ public sealed class PrinterSnapshot
     /// <summary>Array of paper names the printer supports.</summary>
     public string[]? PrinterPaperNames { get; init; }
 
+    /// <summary>Current state of the printer.</summary>
+    public uint? PrinterState { get; init; }
+
     /// <summary>Overall status of the printer (0 = Idle, 1 = Paused, 2 = Error, etc.).</summary>
     public ushort? PrinterStatus { get; init; }
 
@@ -230,7 +233,10 @@ public sealed class PrinterSnapshot
     /// <summary>Share name of the printer.</summary>
     public string? ShareName { get; init; }
 
-    /// <summary>Earliest time the printer is available (minutes from midnight UTC).</summary>
+    /// <summary>Whether spooling is enabled for the printer.</summary>
+    public bool? SpoolEnabled { get; init; }
+
+    /// <summary>Earliest time the printer is available, as a WMI datetime string that holds only a time of day.</summary>
     public string? StartTime { get; init; }
 
     /// <summary>Current status of the printer.</summary>
@@ -246,9 +252,9 @@ public sealed class PrinterSnapshot
     public string? SystemName { get; init; }
 
     /// <summary>Date and time the printer was last reset.</summary>
-    public string? TimeOfLastReset { get; init; }
+    public DateTime? TimeOfLastReset { get; init; }
 
-    /// <summary>Latest time the printer is available (minutes from midnight UTC).</summary>
+    /// <summary>Latest time the printer is available, as a WMI datetime string that holds only a time of day.</summary>
     public string? UntilTime { get; init; }
 
     /// <summary>Vertical resolution of the printer in pixels per inch.</summary>

@@ -5,7 +5,7 @@
 
 **A cross-platform .NET system state snapshot library.**
 
-Akira captures a complete, point-in-time snapshot of a machine's hardware and software state and returns it as a single, serializable .NET object. Every property is strongly typed, every DTO is immutable, and the entire pipeline is compatible with Native AOT via `System.Text.Json` source generation. Use it for fleet inventory, diagnostics dashboards, change detection, compliance auditing, or anywhere you need a structured view of what a machine looks like right now.
+Akira captures a complete, point-in-time snapshot of a machine's hardware and software state and returns it as a single, serializable .NET object. Every property is strongly typed, every DTO is immutable, and JSON serialization is source-generated, so the core library works with Native AOT. Use it for fleet inventory, diagnostics dashboards, change detection, compliance auditing, or anywhere you need a structured view of what a machine looks like right now.
 
 [![CI](https://github.com/corderro-artz/akira/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/corderro-artz/akira/actions/workflows/ci.yml)
 
@@ -33,18 +33,18 @@ Akira captures a complete, point-in-time snapshot of a machine's hardware and so
 
 ## Overview
 
-Akira provides 26 snapshot types covering BIOS, CPU, GPU, disks, memory, network adapters, services, processes, and more — totaling over 1,000 strongly-typed properties with full nullable annotations. Platform-specific providers implement a shared `ISnapshotProvider<T>` interface, and a single `MachineSnapshotCollector` aggregates everything into one envelope object with machine identification and collection metadata.
+Akira provides 26 snapshot types covering BIOS, CPU, GPU, disks, memory, network adapters, services, processes, and more — totaling over 950 strongly-typed properties with full nullable annotations. Platform-specific providers implement a shared `ISnapshotProvider<T>` interface, and a single `MachineSnapshotCollector` aggregates everything into one envelope object with machine identification and collection metadata.
 
 ### Capabilities
 
 | Capability | Details |
 | --- | --- |
 | 26 snapshot types | BIOS, CPU, GPU, disks, memory, network, services, processes, and more |
-| 1,000+ properties | Full parity with Win32/WMI class definitions |
+| 950+ properties | Modeled on the Win32/WMI class definitions |
 | Immutable DTOs | Every property is `{ get; init; }` with full nullable annotations |
 | `MachineSnapshot` | One envelope object that bundles everything with metadata and timing |
 | `SnapshotResult<T>` | Typed result wrapper with `Ok` / `Fail` / `Unsupported` factory methods |
-| AOT-ready | Source-generated `System.Text.Json` serialization — zero reflection |
+| AOT-ready core | Source-generated `System.Text.Json` serialization. The Windows providers do not support Native AOT, because `System.Management` needs built-in COM |
 | Multi-platform | Core DTOs are platform-agnostic; providers are shipped per-platform |
 
 ## Requirements
@@ -53,7 +53,7 @@ Akira provides 26 snapshot types covering BIOS, CPU, GPU, disks, memory, network
 | --- | --- | --- |
 | .NET | 10.0 or later | SDK and runtime |
 | Windows TFM | `net10.0-windows` | Required for `Vaporsoft.Akira.Windows` (WMI / `System.Management`) |
-| System.Management | 9.0.3 | Included transitively by the Windows package |
+| System.Management | 10.0.16 | Included transitively by the Windows package |
 
 > Linux and macOS provider packages are planned. The core `Vaporsoft.Akira` package has zero additional dependencies.
 
@@ -106,7 +106,19 @@ MachineSnapshot snapshot = await collector.CollectAsync();
 string json = JsonSerializer.Serialize(snapshot, AkiraJsonContext.Default.MachineSnapshot);
 ```
 
-`CollectAsync` runs all 26 providers and populates every metadata field (machine name, OS, runtime, version) automatically.
+`CollectAsync` runs all 26 providers and populates the metadata fields (machine name, OS, runtime, version) automatically.
+
+### Control sensitive values
+
+Environment variables and command lines often contain passwords or tokens. By default, a snapshot includes environment variable values and leaves out process command lines. Use `MachineSnapshotOptions` to change either one:
+
+```csharp
+var collector = new MachineSnapshotCollector(new WmiQueryExecutor(), new MachineSnapshotOptions
+{
+    IncludeEnvironmentValues   = false,
+    IncludeProcessCommandLines = true,
+});
+```
 
 ### Build a selective MachineSnapshot
 
@@ -167,9 +179,9 @@ Both base classes accept an `IWmiQueryExecutor`, making every provider fully uni
 
 Every snapshot DTO and the native data source used on each platform.
 
-| Snapshot Class | Windows (WMI) | Linux | macOS |
+| Snapshot Class | Windows (WMI) | Linux (planned) | macOS (planned) |
 | --- | --- | --- | --- |
-| `BaseboardSnapshot` | `Win32_BaseBoard` | `/sys/class/dmi/id/*` | `system_profiler SPHardwareDataType` |
+| `BaseBoardSnapshot` | `Win32_BaseBoard` | `/sys/class/dmi/id/*` | `system_profiler SPHardwareDataType` |
 | `BatterySnapshot` | `Win32_Battery` | `/sys/class/power_supply/*` | `ioreg -rc AppleSmartBattery` |
 | `BIOSSnapshot` | `Win32_BIOS` | `/sys/class/dmi/id/*` | `system_profiler SPHardwareDataType` |
 | `ComputerSystemSnapshot` | `Win32_ComputerSystem` | `hostnamectl` | `system_profiler SPHardwareDataType` |
@@ -202,7 +214,7 @@ All 26 Windows providers use WMI via `System.Management`. Most query `root\CIMV2
 
 | Provider | WMI Class | Type |
 | --- | --- | --- |
-| `BaseboardSnapshotProvider` | `Win32_BaseBoard` | Singleton |
+| `BaseBoardSnapshotProvider` | `Win32_BaseBoard` | Singleton |
 | `BIOSSnapshotProvider` | `Win32_BIOS` | Singleton |
 | `ComputerSystemSnapshotProvider` | `Win32_ComputerSystem` | Singleton |
 | `ComputerSystemProductSnapshotProvider` | `Win32_ComputerSystemProduct` | Singleton |
@@ -280,7 +292,7 @@ public interface IMachineSnapshotCollector
 
 ### `MachineSnapshotCollector`
 
-The `IMachineSnapshotCollector` in `Vaporsoft.Akira.Windows`. It collects all 26 snapshots and metadata in a single `CollectAsync()` call. Accepts an `IWmiQueryExecutor` and supports `CancellationToken`.
+The `IMachineSnapshotCollector` in `Vaporsoft.Akira.Windows`. It collects all 26 snapshots and metadata in a single `CollectAsync()` call. Accepts an `IWmiQueryExecutor` and optional `MachineSnapshotOptions`, and supports `CancellationToken`.
 
 ### `AkiraJsonContext`
 
@@ -320,12 +332,7 @@ dotnet test --configuration Release --logger trx --results-directory TestResults
 
 ## Contributing
 
-Contributions are welcome. If you'd like to add Linux or macOS providers, open an issue first to discuss the approach.
-
-1. Fork the repository
-2. Create a feature branch
-3. Write tests for any new providers
-4. Submit a pull request
+Contributions are welcome. See [CONTRIBUTING.md](https://github.com/corderro-artz/akira/blob/main/CONTRIBUTING.md) for how to build, test and submit a change.
 
 ---
 

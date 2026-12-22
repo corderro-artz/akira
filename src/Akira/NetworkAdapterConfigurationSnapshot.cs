@@ -95,6 +95,15 @@ public sealed class NetworkAdapterConfigurationSnapshot
     /// <summary>Whether IP port security is enabled for this adapter.</summary>
     public bool? IPPortSecurityEnabled { get; init; }
 
+    /// <summary>IP protocols permitted to run over IP.</summary>
+    public string[]? IPSecPermitIPProtocols { get; init; }
+
+    /// <summary>TCP ports granted access permission.</summary>
+    public string[]? IPSecPermitTCPPorts { get; init; }
+
+    /// <summary>UDP ports granted access permission.</summary>
+    public string[]? IPSecPermitUDPPorts { get; init; }
+
     /// <summary>Array of IP subnet masks.</summary>
     public string[]? IPSubnet { get; init; }
 

@@ -7,8 +7,15 @@ namespace Vaporsoft.Akira.Windows;
 /// </summary>
 public sealed class ProcessSnapshotProvider : WmiCollectionSnapshotProvider<ProcessSnapshot>
 {
-    /// <inheritdoc />
-    public ProcessSnapshotProvider(IWmiQueryExecutor executor) : base(executor) { }
+    private readonly bool _includeCommandLine;
+
+    /// <summary>Initializes a new instance.</summary>
+    /// <param name="executor">Runs the WMI query.</param>
+    /// <param name="includeCommandLine">Whether to include command lines, which can contain secrets.</param>
+    public ProcessSnapshotProvider(IWmiQueryExecutor executor, bool includeCommandLine = false) : base(executor)
+    {
+        _includeCommandLine = includeCommandLine;
+    }
 
     /// <inheritdoc />
     protected override string WmiClassName => "Win32_Process";
@@ -17,7 +24,10 @@ public sealed class ProcessSnapshotProvider : WmiCollectionSnapshotProvider<Proc
     protected override ProcessSnapshot Map(IReadOnlyDictionary<string, object?> p) => new()
     {
         Caption = WmiValueConverter.AsString(p.GetValueOrDefault("Caption")),
+        CommandLine = _includeCommandLine ? WmiValueConverter.AsString(p.GetValueOrDefault("CommandLine")) : null,
         CreationClassName = WmiValueConverter.AsString(p.GetValueOrDefault("CreationClassName")),
+        CreationDate = WmiValueConverter.AsDateTime(p.GetValueOrDefault("CreationDate")),
+        CSName = WmiValueConverter.AsString(p.GetValueOrDefault("CSName")),
         Description = WmiValueConverter.AsString(p.GetValueOrDefault("Description")),
         ExecutablePath = WmiValueConverter.AsString(p.GetValueOrDefault("ExecutablePath")),
         ExecutionState = WmiValueConverter.AsUInt32(p.GetValueOrDefault("ExecutionState")),

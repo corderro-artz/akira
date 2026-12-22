@@ -20,6 +20,7 @@ public sealed class VolumeSnapshotProvider : WmiCollectionSnapshotProvider<Volum
         Automount = WmiValueConverter.AsBool(p.GetValueOrDefault("Automount")),
         Availability = WmiValueConverter.AsUInt16(p.GetValueOrDefault("Availability")),
         BlockSize = WmiValueConverter.AsUInt64(p.GetValueOrDefault("BlockSize")),
+        BootVolume = WmiValueConverter.AsBool(p.GetValueOrDefault("BootVolume")),
         Capacity = WmiValueConverter.AsUInt64(p.GetValueOrDefault("Capacity")),
         Caption = WmiValueConverter.AsString(p.GetValueOrDefault("Caption")),
         Compressed = WmiValueConverter.AsBool(p.GetValueOrDefault("Compressed")),
@@ -43,6 +44,7 @@ public sealed class VolumeSnapshotProvider : WmiCollectionSnapshotProvider<Volum
         MaximumFileNameLength = WmiValueConverter.AsUInt32(p.GetValueOrDefault("MaximumFileNameLength")),
         Name = WmiValueConverter.AsString(p.GetValueOrDefault("Name")),
         NumberOfBlocks = WmiValueConverter.AsUInt64(p.GetValueOrDefault("NumberOfBlocks")),
+        PageFilePresent = WmiValueConverter.AsBool(p.GetValueOrDefault("PageFilePresent")),
         PNPDeviceID = WmiValueConverter.AsString(p.GetValueOrDefault("PNPDeviceID")),
         PowerManagementCapabilities = WmiValueConverter.AsUInt16Array(p.GetValueOrDefault("PowerManagementCapabilities")),
         PowerManagementSupported = WmiValueConverter.AsBool(p.GetValueOrDefault("PowerManagementSupported")),
@@ -57,5 +59,6 @@ public sealed class VolumeSnapshotProvider : WmiCollectionSnapshotProvider<Volum
         SupportsFileBasedCompression = WmiValueConverter.AsBool(p.GetValueOrDefault("SupportsFileBasedCompression")),
         SystemCreationClassName = WmiValueConverter.AsString(p.GetValueOrDefault("SystemCreationClassName")),
         SystemName = WmiValueConverter.AsString(p.GetValueOrDefault("SystemName")),
+        SystemVolume = WmiValueConverter.AsBool(p.GetValueOrDefault("SystemVolume")),
     };
 }

@@ -8,6 +8,9 @@ public sealed class BatterySnapshot
     /// <summary>Availability and status of the device.</summary>
     public ushort? Availability { get; init; }
 
+    /// <summary>Time needed to fully charge the battery, in minutes.</summary>
+    public uint? BatteryRechargeTime { get; init; }
+
     /// <summary>Status of the battery (1 = Discharging, 2 = AC, 3 = Fully Charged, etc.).</summary>
     public ushort? BatteryStatus { get; init; }
 
@@ -49,6 +52,9 @@ public sealed class BatterySnapshot
 
     /// <summary>Estimated time in minutes to complete charging or remaining battery life.</summary>
     public uint? EstimatedRunTime { get; init; }
+
+    /// <summary>Expected lifetime of a fully charged battery, in minutes.</summary>
+    public uint? ExpectedBatteryLife { get; init; }
 
     /// <summary>Expected life of the battery in minutes when fully charged.</summary>
     public uint? ExpectedLife { get; init; }
