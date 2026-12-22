@@ -23,9 +23,12 @@ dotnet test tests/Akira.Tests.Windows --configuration Release --filter "DisplayN
 
 # Pack NuGet packages
 dotnet pack --configuration Release --no-build --output artifacts
+
+# Verify README diagrams (runs in CI); edit docs/diagrams/*.mmd, never the SVGs, then run build.mjs
+node docs/diagrams/check.mjs
 ```
 
-> `Akira.Tests.Windows` requires Windows (targets `net10.0-windows`). `Akira.Tests` is cross-platform (`net10.0`).
+> The whole solution builds on any OS, but running `Akira.Tests.Windows` requires Windows (it uses WMI). `Akira.Tests` is cross-platform (`net10.0`).
 
 ## Architecture
 
@@ -42,9 +45,12 @@ tests/
   Akira.Tests.Windows/      Windows provider tests using FakeWmiQueryExecutor  (net10.0-windows)
 ```
 
+Project and folder names are `Akira.*`, but namespaces and package IDs are `Vaporsoft.Akira.*`.
+
 ### Core abstractions (src/Akira/)
 
 - **`ISnapshotProvider<TSnapshot>`** — single async method `GetSnapshotAsync()` that all providers implement.
+- **`IMachineSnapshotCollector`** — what each platform package implements to collect a full `MachineSnapshot`.
 - **`SnapshotResult<T>`** — immutable result wrapper. Create via factory methods: `Ok(data, source, durationMs)`, `Fail(source, error, durationMs)`, `Unsupported(source)`.
 - **`MachineSnapshot`** — sealed aggregate envelope holding one `SnapshotResult<T>` per snapshot type plus machine identification metadata.
 - **`AkiraJsonContext`** — `System.Text.Json` source-generated context. Every new snapshot type and its `SnapshotResult<T>` wrappers **must** be registered here with `[JsonSerializable]` attributes to maintain AOT compatibility.
@@ -63,6 +69,8 @@ Both accept `IWmiQueryExecutor`, which enables unit testing without touching rea
 **`WmiValueConverter`** — static helpers (`AsString`, `AsBool`, `AsUInt32`, `AsDateTime`, etc.) for converting raw `object?` WMI property values to typed CLR values. Use these in every `Map()` implementation.
 
 **`MachineSnapshotCollector`** — convenience class that runs all 26 providers concurrently and populates `MachineSnapshot` metadata in a single `CollectAsync()` call.
+
+Behavior to know: an empty WMI result is `Fail` for singleton providers but `Ok` with an empty array for collection providers. Only cancellation escapes a provider; other exceptions become `Fail`, and a WMI class missing on the machine becomes `IsSupported = false`. A property that fails conversion is left null and reported in `Warnings` with `IsPartial`; finding it relies on `Map()` converting each property independently. Match each `WmiValueConverter` call to the property's real CIM type (check with `Get-CimClass`); `FakeWmiQueryExecutor` accepts any type, so only the schema test in `ProviderResilienceTests` catches a wrong converter.
 
 ### Testing Windows providers
 
@@ -90,3 +98,5 @@ var result = await provider.GetSnapshotAsync();
 ## Deployment
 
 NuGet packages are published automatically when a GitHub Release is created. The CI workflow builds, tests, packs, and pushes to both NuGet.org and GitHub Packages. Do not manually push packages.
+
+The version is set separately in `src/Akira/Akira.csproj` and `src/Akira.Windows/Akira.Windows.csproj`; bump both together before a release. Nothing checks that the release tag matches.

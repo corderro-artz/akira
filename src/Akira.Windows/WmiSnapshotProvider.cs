@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Vaporsoft.Akira;
 
 namespace Vaporsoft.Akira.Windows;
@@ -32,25 +31,17 @@ public abstract class WmiSnapshotProvider<TSnapshot> : ISnapshotProvider<TSnapsh
     protected abstract TSnapshot Map(IReadOnlyDictionary<string, object?> properties);
 
     /// <inheritdoc />
-    public Task<SnapshotResult<TSnapshot>> GetSnapshotAsync(CancellationToken cancellationToken = default)
-    {
-        var sw = Stopwatch.StartNew();
-        try
-        {
-            var rows = _executor.Query(WmiNamespace, $"SELECT * FROM {WmiClassName}");
-            if (rows.Count == 0)
-            {
-                return Task.FromResult(SnapshotResult<TSnapshot>.Fail(
-                    SourceName, $"No instances returned from {WmiClassName}.", sw.Elapsed.TotalMilliseconds));
-            }
+    public Task<SnapshotResult<TSnapshot>> GetSnapshotAsync(CancellationToken cancellationToken = default) =>
+        WmiProviderRunner.RunAsync(
+            _executor, WmiNamespace, WmiClassName, SourceName, MapFirstRow, cancellationToken);
 
-            var snapshot = Map(rows[0]);
-            return Task.FromResult(SnapshotResult<TSnapshot>.Ok(snapshot, SourceName, sw.Elapsed.TotalMilliseconds));
-        }
-        catch (Exception ex)
-        {
-            return Task.FromResult(SnapshotResult<TSnapshot>.Fail(
-                SourceName, ex.Message, sw.Elapsed.TotalMilliseconds));
-        }
+    private TSnapshot MapFirstRow(IReadOnlyList<IReadOnlyDictionary<string, object?>> rows, List<string> warnings)
+    {
+        if (rows.Count == 0)
+            throw new InvalidOperationException($"No instances returned from {WmiClassName}.");
+
+        return WmiProviderRunner.TryMapRow(rows[0], 0, Map, warnings, out var snapshot)
+            ? snapshot
+            : throw new InvalidOperationException(warnings[^1]);
     }
 }

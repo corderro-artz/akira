@@ -111,6 +111,26 @@ public class MachineSnapshotCollectorTests
             () => new MachineSnapshotCollector(EmptyExecutor()).CollectAsync(cts.Token));
     }
 
+    [Fact]
+    public async Task CollectAsync_domain_is_the_machines_domain()
+    {
+        var executor = FakeWmiQueryExecutor.WithSingleRow(
+            new Dictionary<string, object?> { ["Domain"] = "corp.example.test" });
+        IMachineSnapshotCollector collector = new MachineSnapshotCollector(executor);
+
+        var snapshot = await collector.CollectAsync();
+
+        Assert.Equal("corp.example.test", snapshot.Domain);
+    }
+
+    [Fact]
+    public async Task CollectAsync_domain_is_null_when_computer_system_is_unavailable()
+    {
+        var snapshot = await new MachineSnapshotCollector(ThrowingExecutor()).CollectAsync();
+
+        Assert.Null(snapshot.Domain);
+    }
+
     // ---------------------------------------------------------------------------
     // Helper: fake executor that throws only for a specific WQL query string.
     // ---------------------------------------------------------------------------
