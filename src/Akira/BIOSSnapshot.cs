@@ -59,8 +59,8 @@ public sealed class BIOSSnapshot
     /// <summary>Whether this is the primary BIOS of the computer system.</summary>
     public bool? PrimaryBIOS { get; init; }
 
-    /// <summary>Release date of the BIOS in UTC.</summary>
-    public string? ReleaseDate { get; init; }
+    /// <summary>Release date of the BIOS.</summary>
+    public DateOnly? ReleaseDate { get; init; }
 
     /// <summary>Assigned serial number of the BIOS.</summary>
     public string? SerialNumber { get; init; }

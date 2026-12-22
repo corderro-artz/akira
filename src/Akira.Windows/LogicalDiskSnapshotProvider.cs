@@ -53,6 +53,7 @@ public sealed class LogicalDiskSnapshotProvider : WmiCollectionSnapshotProvider<
         SupportsFileBasedCompression = WmiValueConverter.AsBool(p.GetValueOrDefault("SupportsFileBasedCompression")),
         SystemCreationClassName = WmiValueConverter.AsString(p.GetValueOrDefault("SystemCreationClassName")),
         SystemName = WmiValueConverter.AsString(p.GetValueOrDefault("SystemName")),
+        VolumeDirty = WmiValueConverter.AsBool(p.GetValueOrDefault("VolumeDirty")),
         VolumeName = WmiValueConverter.AsString(p.GetValueOrDefault("VolumeName")),
         VolumeSerialNumber = WmiValueConverter.AsString(p.GetValueOrDefault("VolumeSerialNumber")),
     };

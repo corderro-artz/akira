@@ -170,6 +170,15 @@ public sealed class ComputerSystemSnapshot
     /// <summary>System SKU number.</summary>
     public string? SystemSKUNumber { get; init; }
 
+    /// <summary>Time to delay before starting the operating system, in seconds.</summary>
+    public ushort? SystemStartupDelay { get; init; }
+
+    /// <summary>Options for starting up the computer system.</summary>
+    public string[]? SystemStartupOptions { get; init; }
+
+    /// <summary>Index of the default start profile.</summary>
+    public byte? SystemStartupSetting { get; init; }
+
     /// <summary>System architecture type (e.g. "x64-based PC").</summary>
     public string? SystemType { get; init; }
 

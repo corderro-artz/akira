@@ -17,6 +17,9 @@ public sealed class VolumeSnapshot
     /// <summary>Size in bytes of the blocks that form the storage extent.</summary>
     public ulong? BlockSize { get; init; }
 
+    /// <summary>Whether the volume contains the running operating system files.</summary>
+    public bool? BootVolume { get; init; }
+
     /// <summary>Total capacity of the volume in bytes.</summary>
     public ulong? Capacity { get; init; }
 
@@ -86,6 +89,9 @@ public sealed class VolumeSnapshot
     /// <summary>Total number of consecutive blocks that form the storage extent.</summary>
     public ulong? NumberOfBlocks { get; init; }
 
+    /// <summary>Whether the volume has a paging file.</summary>
+    public bool? PageFilePresent { get; init; }
+
     /// <summary>Windows Plug and Play device identifier.</summary>
     public string? PNPDeviceID { get; init; }
 
@@ -127,4 +133,7 @@ public sealed class VolumeSnapshot
 
     /// <summary>Name of the scoping system.</summary>
     public string? SystemName { get; init; }
+
+    /// <summary>Whether the volume contains the files needed to start the operating system.</summary>
+    public bool? SystemVolume { get; init; }
 }

@@ -61,6 +61,17 @@ public static class WmiValueConverter
         return ManagementDateTimeConverter.ToDateTime(s);
     }
 
+    /// <summary>
+    /// Returns the date part of a WMI DMTF datetime string, for values that are calendar dates.
+    /// Unlike <see cref="AsDateTime"/>, it does not convert to local time, which could change the day.
+    /// </summary>
+    public static DateOnly? AsDateOnly(object? value)
+    {
+        var s = value?.ToString();
+        if (string.IsNullOrWhiteSpace(s)) return null;
+        return DateOnly.ParseExact(s.AsSpan(0, Math.Min(8, s.Length)), "yyyyMMdd", CultureInfo.InvariantCulture);
+    }
+
     /// <summary>Returns the value as a <see cref="string"/> array, or <c>null</c>.</summary>
     public static string[]? AsStringArray(object? value) =>
         value as string[];
