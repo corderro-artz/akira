@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Net;
-using System.Net.Sockets;
 
 namespace Vaporsoft.Akira.Linux;
 
@@ -23,8 +22,8 @@ public sealed class NetworkAdapterConfigurationSnapshotProvider(ILinuxSystem sys
         var resolver = reader.Lines("/run/systemd/resolve/resolv.conf");
         if (resolver.Length == 0)
             resolver = reader.Lines("/etc/resolv.conf");
-        var servers = Values(resolver, "nameserver");
-        var search = Values(resolver, "search");
+        var servers = IpSettings.Resolver(resolver, "nameserver");
+        var search = IpSettings.Resolver(resolver, "search");
         var ttl = reader.Number("/proc/sys/net/ipv4/ip_default_ttl");
         var host = reader.HostName;
 
@@ -48,36 +47,14 @@ public sealed class NetworkAdapterConfigurationSnapshotProvider(ILinuxSystem sys
                 GatewayCostMetric = routes.Length == 0 ? null : [.. routes.Select(r => r.Metric)],
                 Index = index,
                 InterfaceIndex = index,
-                // Without the scope, such as %eth0, that .NET adds to link-local addresses.
-                IPAddress = own.Length == 0 ? null : [.. own.Select(a => a.Address.ToString().Split('%')[0])],
+                IPAddress = own.Length == 0 ? null : [.. own.Select(a => IpSettings.Format(a.Address))],
                 IPEnabled = own.Length > 0,
-                IPSubnet = own.Length == 0 ? null : [.. own.Select(Subnet)],
+                IPSubnet = own.Length == 0 ? null : [.. own.Select(a => IpSettings.Subnet(a.Address, a.PrefixLength))],
                 MACAddress = Network.MacAddress(reader, name),
                 MTU = Parse.UInt(reader.Number($"{Network.Path}/{name}/mtu")),
                 ServiceName = reader.LinkName($"{Network.Path}/{name}/device/driver"),
             };
         })];
-    }
-
-    private static string[]? Values(string[] resolver, string key)
-    {
-        var values = resolver
-            .Select(line => line.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
-            .Where(parts => parts.Length > 1 && parts[0] == key)
-            .SelectMany(parts => parts.Skip(1))
-            .Where(value => value != ".")
-            .ToArray();
-        return values.Length == 0 ? null : values;
-    }
-
-    // As on Windows: a mask for IPv4, and the prefix length for IPv6.
-    private static string Subnet(InterfaceAddress address)
-    {
-        if (address.Address.AddressFamily != AddressFamily.InterNetwork)
-            return address.PrefixLength.ToString(CultureInfo.InvariantCulture);
-
-        var mask = address.PrefixLength == 0 ? 0 : uint.MaxValue << (32 - address.PrefixLength);
-        return new IPAddress([(byte)(mask >> 24), (byte)(mask >> 16), (byte)(mask >> 8), (byte)mask]).ToString();
     }
 
     private static IEnumerable<(string Interface, string Address, ushort Metric)> Gateways(LinuxReader reader)

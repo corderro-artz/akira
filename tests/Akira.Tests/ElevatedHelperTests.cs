@@ -33,6 +33,17 @@ public class ElevatedHelperTests
         Assert.Equal(["/opt/tool", .. HelperArguments], start.ArgumentList);
     }
 
+    /// <summary>The dialog runs a shell command, so spaces and quotes in the path must not split it.</summary>
+    [Fact]
+    public void MacOS_starts_the_helper_through_the_dialog_of_the_system()
+    {
+        var start = ElevatedHelper.StartInfo("osascript", "/Apps/Ann's tool", "/Apps/Ann's tool", ["--a", "b"], "/opt/net");
+
+        Assert.Equal("osascript", start.FileName);
+        Assert.Contains("do shell script (item 1 of argv) with administrator privileges", start.ArgumentList);
+        Assert.Equal(@"'env' 'DOTNET_ROOT=/opt/net' '/Apps/Ann'\''s tool' '--a' 'b'", start.ArgumentList[^1]);
+    }
+
     [Fact]
     public void Application_started_with_the_dotnet_command_keeps_its_dll()
     {

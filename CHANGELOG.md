@@ -15,6 +15,7 @@ Earlier versions are described in the [GitHub releases](https://github.com/corde
 ### Added
 
 - `Vaporsoft.Akira.Linux`, with all 26 providers and a collector. It reads `/proc`, `/sys` and `/etc` directly and supports Native AOT.
+- `Vaporsoft.Akira.MacOS`, with all 26 providers and a collector, for Intel and Apple silicon. It calls the system libraries directly and supports Native AOT.
 - `MachineSnapshotOptions.RequestElevation`, to ask the user for administrator or root rights. A separate helper process uses them to read protected values.
 - `MachineSnapshotCollectorBase` and `MachineSnapshotProviders`, shared by the collectors of all platforms.
 - Optional `warnings` for `SnapshotResult<T>.Ok`, and `error` and `durationMs` for `Unsupported`.

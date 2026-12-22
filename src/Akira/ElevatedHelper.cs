@@ -17,6 +17,9 @@ internal static class ElevatedHelper
     /// <summary>Follows the pipe name if process command lines are wanted.</summary>
     private const string CommandLinesArgument = "--command-lines";
 
+    /// <summary>Shows the password dialog of macOS.</summary>
+    private const string MacOSPrompt = "osascript";
+
     /// <summary>
     /// Asks the user for elevated rights and returns what the helper collected, or <c>null</c>
     /// if the user declined or there is nobody to ask.
@@ -91,7 +94,21 @@ internal static class ElevatedHelper
 
         // The prompts clear the environment, and the application may need this to find its runtime.
         string[] environment = dotnetRoot is null ? [] : ["env", $"DOTNET_ROOT={dotnetRoot}"];
-        return new ProcessStartInfo(prompt, [.. environment, processPath, .. arguments]);
+        string[] command = [.. environment, processPath, .. arguments];
+        if (prompt == MacOSPrompt)
+        {
+            // The dialog takes one shell command, so every part is quoted.
+            var quoted = command.Select(part => $"'{part.Replace("'", @"'\''")}'");
+            command =
+            [
+                "-e", "on run argv",
+                "-e", "do shell script (item 1 of argv) with administrator privileges",
+                "-e", "end run",
+                string.Join(' ', quoted),
+            ];
+        }
+
+        return new ProcessStartInfo(prompt, command);
     }
 
     /// <summary>
@@ -155,6 +172,8 @@ internal static class ElevatedHelper
             return null;
         if (!Console.IsInputRedirected)
             return "sudo";
+        if (OperatingSystem.IsMacOS())
+            return MacOSPrompt;
 
         var desktop = Environment.GetEnvironmentVariable("WAYLAND_DISPLAY")
             ?? Environment.GetEnvironmentVariable("DISPLAY");

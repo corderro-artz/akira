@@ -4,13 +4,20 @@
     <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>Vaporsoft.Akira.MacOS</RootNamespace>
     <IsAotCompatible>true</IsAotCompatible>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <PropertyGroup>
-    <IsPackable>false</IsPackable>
+    <PackageId>Vaporsoft.Akira.MacOS</PackageId>
+    <Description>macOS snapshot providers for the Akira system state library. Calls the system libraries directly, without running other programs.</Description>
+    <PackageTags>akira;macos;iokit;sysctl;system;snapshot;hardware;diagnostics</PackageTags>
+    <IsPackable>true</IsPackable>
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="Akira.Tests.MacOS" />
+    <Compile Include="..\Shared\*.cs" LinkBase="Shared" />
+    <Using Include="Vaporsoft.Akira.Shared" />
     <ProjectReference Include="..\Akira\Akira.csproj" />
   </ItemGroup>
 
