@@ -17,6 +17,7 @@ public sealed class BatterySnapshotProvider : WmiCollectionSnapshotProvider<Batt
     protected override BatterySnapshot Map(IReadOnlyDictionary<string, object?> p) => new()
     {
         Availability = WmiValueConverter.AsUInt16(p.GetValueOrDefault("Availability")),
+        BatteryRechargeTime = WmiValueConverter.AsUInt32(p.GetValueOrDefault("BatteryRechargeTime")),
         BatteryStatus = WmiValueConverter.AsUInt16(p.GetValueOrDefault("BatteryStatus")),
         Caption = WmiValueConverter.AsString(p.GetValueOrDefault("Caption")),
         Chemistry = WmiValueConverter.AsUInt16(p.GetValueOrDefault("Chemistry")),
@@ -31,6 +32,7 @@ public sealed class BatterySnapshotProvider : WmiCollectionSnapshotProvider<Batt
         ErrorDescription = WmiValueConverter.AsString(p.GetValueOrDefault("ErrorDescription")),
         EstimatedChargeRemaining = WmiValueConverter.AsUInt16(p.GetValueOrDefault("EstimatedChargeRemaining")),
         EstimatedRunTime = WmiValueConverter.AsUInt32(p.GetValueOrDefault("EstimatedRunTime")),
+        ExpectedBatteryLife = WmiValueConverter.AsUInt32(p.GetValueOrDefault("ExpectedBatteryLife")),
         ExpectedLife = WmiValueConverter.AsUInt32(p.GetValueOrDefault("ExpectedLife")),
         FullChargeCapacity = WmiValueConverter.AsUInt32(p.GetValueOrDefault("FullChargeCapacity")),
         InstallDate = WmiValueConverter.AsDateTime(p.GetValueOrDefault("InstallDate")),

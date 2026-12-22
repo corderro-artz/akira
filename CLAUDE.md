@@ -24,6 +24,9 @@ dotnet test tests/Akira.Tests.Windows --configuration Release --filter "DisplayN
 # Pack NuGet packages
 dotnet pack --configuration Release --no-build --output artifacts
 
+# Check formatting (runs in CI)
+dotnet format --verify-no-changes
+
 # Verify README diagrams (runs in CI); edit docs/diagrams/*.mmd, never the SVGs, then run build.mjs
 node docs/diagrams/check.mjs
 ```
@@ -99,4 +102,4 @@ var result = await provider.GetSnapshotAsync();
 
 NuGet packages are published automatically when a GitHub Release is created. The CI workflow builds, tests, packs, and pushes to both NuGet.org and GitHub Packages. Do not manually push packages.
 
-The version is set separately in `src/Akira/Akira.csproj` and `src/Akira.Windows/Akira.Windows.csproj`; bump both together before a release. Nothing checks that the release tag matches.
+All packages share `<Version>` in `src/Directory.Build.props`. CI refuses to publish if the release tag is not `v<Version>`. Record user-visible changes in `CHANGELOG.md`.

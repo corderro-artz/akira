@@ -34,7 +34,7 @@ public sealed class BIOSSnapshotProvider : WmiSnapshotProvider<BIOSSnapshot>
         Name = WmiValueConverter.AsString(p.GetValueOrDefault("Name")),
         OtherTargetOS = WmiValueConverter.AsString(p.GetValueOrDefault("OtherTargetOS")),
         PrimaryBIOS = WmiValueConverter.AsBool(p.GetValueOrDefault("PrimaryBIOS")),
-        ReleaseDate = WmiValueConverter.AsString(p.GetValueOrDefault("ReleaseDate")),
+        ReleaseDate = WmiValueConverter.AsDateOnly(p.GetValueOrDefault("ReleaseDate")),
         SerialNumber = WmiValueConverter.AsString(p.GetValueOrDefault("SerialNumber")),
         SMBIOSBIOSVersion = WmiValueConverter.AsString(p.GetValueOrDefault("SMBIOSBIOSVersion")),
         SMBIOSMajorVersion = WmiValueConverter.AsUInt16(p.GetValueOrDefault("SMBIOSMajorVersion")),

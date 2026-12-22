@@ -8,8 +8,17 @@ public sealed class ProcessSnapshot
     /// <summary>Short description of the process.</summary>
     public string? Caption { get; init; }
 
+    /// <summary>Command line used to start the process. It can contain secrets, so it is <c>null</c> unless requested.</summary>
+    public string? CommandLine { get; init; }
+
     /// <summary>Name of the first concrete class in the inheritance chain.</summary>
     public string? CreationClassName { get; init; }
+
+    /// <summary>Date and time the process started.</summary>
+    public DateTime? CreationDate { get; init; }
+
+    /// <summary>Name of the computer running the process.</summary>
+    public string? CSName { get; init; }
 
     /// <summary>Description of the process.</summary>
     public string? Description { get; init; }
