@@ -76,4 +76,33 @@ public class SnapshotResultTests
         Assert.True(result.IsPartial);
         Assert.Equal(2, result.Warnings!.Length);
     }
+
+    [Fact]
+    public void Ok_WithWarnings_IsPartial()
+    {
+        var result = SnapshotResult<BIOSSnapshot>.Ok(new BIOSSnapshot(), "source", 1, ["not readable"]);
+
+        Assert.True(result.Success);
+        Assert.True(result.IsPartial);
+        Assert.Equal(["not readable"], result.Warnings!);
+    }
+
+    [Fact]
+    public void Ok_WithEmptyWarnings_IsComplete()
+    {
+        var result = SnapshotResult<BIOSSnapshot>.Ok(new BIOSSnapshot(), "source", 1, []);
+
+        Assert.False(result.IsPartial);
+        Assert.Null(result.Warnings);
+    }
+
+    [Fact]
+    public void Unsupported_KeepsTheReason()
+    {
+        var result = SnapshotResult<BIOSSnapshot>.Unsupported("source", "no such class", 2);
+
+        Assert.False(result.IsSupported);
+        Assert.Equal("no such class", result.Error);
+        Assert.Equal(2, result.DurationMs);
+    }
 }

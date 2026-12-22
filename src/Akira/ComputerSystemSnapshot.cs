@@ -38,7 +38,7 @@ public sealed class ComputerSystemSnapshot
     /// <summary>Bootup state of the system chassis.</summary>
     public ushort? ChassisBootupState { get; init; }
 
-    /// <summary>Chassis SKU number.</summary>
+    /// <summary>Stock-keeping unit number of the chassis.</summary>
     public string? ChassisSKUNumber { get; init; }
 
     /// <summary>Name of the first concrete class in the inheritance chain.</summary>
@@ -167,7 +167,7 @@ public sealed class ComputerSystemSnapshot
     /// <summary>Family the computer belongs to, set by the manufacturer.</summary>
     public string? SystemFamily { get; init; }
 
-    /// <summary>System SKU number.</summary>
+    /// <summary>Stock-keeping unit number of the computer, which identifies its configuration for sale.</summary>
     public string? SystemSKUNumber { get; init; }
 
     /// <summary>Time to delay before starting the operating system, in seconds.</summary>

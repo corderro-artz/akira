@@ -128,7 +128,7 @@ public sealed class VideoControllerSnapshot
     /// <summary>Current number of color planes.</summary>
     public ushort? NumberOfColorPlanes { get; init; }
 
-    /// <summary>Number of video pages.</summary>
+    /// <summary>Number of video pages the current resolution and available memory allow.</summary>
     public uint? NumberOfVideoPages { get; init; }
 
     /// <summary>Windows Plug and Play device identifier.</summary>

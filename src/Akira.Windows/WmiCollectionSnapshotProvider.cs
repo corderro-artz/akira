@@ -1,5 +1,3 @@
-using Vaporsoft.Akira;
-
 namespace Vaporsoft.Akira.Windows;
 
 /// <summary>
@@ -13,6 +11,7 @@ public abstract class WmiCollectionSnapshotProvider<TSnapshot> : ISnapshotProvid
     private readonly IWmiQueryExecutor _executor;
 
     /// <summary>Initializes a new instance with the specified WMI query executor.</summary>
+    /// <param name="executor">Runs the WMI query.</param>
     protected WmiCollectionSnapshotProvider(IWmiQueryExecutor executor)
     {
         _executor = executor;
@@ -28,6 +27,8 @@ public abstract class WmiCollectionSnapshotProvider<TSnapshot> : ISnapshotProvid
     protected virtual string SourceName => $"WMI:{WmiClassName}";
 
     /// <summary>Maps a WMI property dictionary to a snapshot DTO instance.</summary>
+    /// <param name="properties">The properties of one WMI object, by name.</param>
+    /// <returns>The snapshot. Each property must be converted independently of the others.</returns>
     protected abstract TSnapshot Map(IReadOnlyDictionary<string, object?> properties);
 
     /// <inheritdoc />

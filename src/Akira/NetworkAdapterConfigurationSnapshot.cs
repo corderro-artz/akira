@@ -119,7 +119,7 @@ public sealed class NetworkAdapterConfigurationSnapshot
     /// <summary>IPX frame types.</summary>
     public uint[]? IPXFrameType { get; init; }
 
-    /// <summary>IPX media type.</summary>
+    /// <summary>Type of Ethernet frame that IPX uses.</summary>
     public uint? IPXMediaType { get; init; }
 
     /// <summary>IPX network numbers.</summary>

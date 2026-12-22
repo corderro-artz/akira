@@ -44,7 +44,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        # macos-latest is Apple silicon, which GitHub often has no free runner for.
+        os: [ubuntu-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -56,9 +57,12 @@ jobs:
       - name: Build
         run: dotnet build --configuration Release -warnaserror
 
-      # Akira.Tests.Windows needs WMI, so only the core tests run here.
-      - name: Test
+      # Akira.Tests.Windows needs WMI, so only the other tests run here.
+      - name: Test core
         run: dotnet test tests/Akira.Tests --configuration Release --no-build
+
+      - name: Test Linux providers
+        run: dotnet test tests/Akira.Tests.Linux --configuration Release --no-build
 
   pack-and-publish:
     needs: [build-and-test, cross-platform]

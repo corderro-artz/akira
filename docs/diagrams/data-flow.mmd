@@ -5,7 +5,7 @@ flowchart LR
     subgraph PLATFORM ["platform packages"]
         direction TB
         WIN["Windows<br/>WMI"]
-        LIN["Linux<br/>/proc, /sys<br/>planned"]
+        LIN["Linux<br/>/proc, /sys"]
         MAC["macOS<br/>IOKit, sysctl<br/>planned"]
         %% The three providers are parallel, not sequential, so there is no edge
         %% to order them and `direction TB` has nothing to act on — they land in

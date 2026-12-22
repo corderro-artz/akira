@@ -1,5 +1,3 @@
-using Vaporsoft.Akira;
-
 namespace Vaporsoft.Akira.Windows;
 
 /// <summary>

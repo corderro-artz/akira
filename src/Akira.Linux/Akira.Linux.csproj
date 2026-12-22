@@ -7,7 +7,10 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <IsPackable>false</IsPackable>
+    <PackageId>Vaporsoft.Akira.Linux</PackageId>
+    <Description>Linux snapshot providers for the Akira system state library. Reads /proc, /sys and /etc directly, without running other programs.</Description>
+    <PackageTags>akira;linux;procfs;sysfs;system;snapshot;hardware;diagnostics</PackageTags>
+    <IsPackable>true</IsPackable>
   </PropertyGroup>
 
   <ItemGroup>

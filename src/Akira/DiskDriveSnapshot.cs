@@ -116,7 +116,7 @@ public sealed class DiskDriveSnapshot
     /// <summary>SCSI port number.</summary>
     public ushort? SCSIPort { get; init; }
 
-    /// <summary>SCSI target ID.</summary>
+    /// <summary>Number of the disk drive on its SCSI bus.</summary>
     public ushort? SCSITargetId { get; init; }
 
     /// <summary>Number of sectors in each track.</summary>
