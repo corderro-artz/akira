@@ -23,6 +23,8 @@ public sealed class ServiceSnapshotProvider(IMacOSSystem system)
         var disabled = reader.PropertyList("/var/db/com.apple.xpc.launchd/disabled.plist");
         var running = reader.System.GetProcesses(includeArguments: false)
             .Where(p => p is { ParentId: LaunchdId, Path: not null, UserId: null or < FirstPersonalUserId })
+            // launchd starts more copies of some programs for other accounts, after the service itself.
+            .OrderBy(p => p.Started)
             .ToLookup(p => p.Path);
         var host = reader.HostName;
         return [.. LaunchJobs.Read(reader, "/System/Library/LaunchDaemons")

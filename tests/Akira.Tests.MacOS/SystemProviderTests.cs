@@ -152,6 +152,24 @@ public class SystemProviderTests
         Assert.Equal(("Running", 70u, "/link/a --serve"), (service.State, service.ProcessId, service.PathName));
     }
 
+    /// <summary>launchd can run more copies for other accounts, but it starts the service itself first.</summary>
+    [Fact]
+    public async Task Process_of_a_service_is_the_first_one_started()
+    {
+        var start = DateTimeOffset.FromUnixTimeSeconds(1_797_963_604);
+        var system = new FakeMacOSSystem
+        {
+            PropertyLists = new() { ["/Library/LaunchDaemons/a.plist"] = new() { ["Label"] = "a", ["Program"] = "/bin/a" } },
+            Processes =
+            [
+                new(243, 1, "a") { Path = "/bin/a", UserId = 88, Started = start.AddSeconds(9) },
+                new(151, 1, "a") { Path = "/bin/a", UserId = 0, Started = start },
+            ],
+        };
+
+        Assert.Equal(151u, Assert.Single(await Data(new ServiceSnapshotProvider(system))).ProcessId);
+    }
+
     [Fact]
     public async Task Service_is_not_running_if_only_a_user_runs_its_program()
     {
