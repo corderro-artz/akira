@@ -444,4 +444,17 @@ public class HardwareProviderTests
             return new(name, "IOMedia", properties, parent);
         }
     }
+
+    /// <summary>Everything is below the machine in the registry, and that has a model too.</summary>
+    [Fact]
+    public async Task Video_controller_is_not_named_after_the_machine()
+    {
+        var machine = Entry("Mac", new() { ["model"] = "VirtualMac2,1" }) with { ClassName = "IOPlatformExpertDevice" };
+        var system = new FakeMacOSSystem
+        {
+            Registry = new() { ["IOAccelerator"] = [Entry("AppleParavirtGPU", []) with { Parent = machine }] },
+        };
+
+        Assert.Equal("AppleParavirtGPU", Assert.Single(await Data(new VideoControllerSnapshotProvider(system))).Name);
+    }
 }

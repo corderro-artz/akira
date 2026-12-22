@@ -21,8 +21,9 @@ public sealed class VideoControllerSnapshotProvider(IMacOSSystem system)
     private static VideoControllerSnapshot Map(RegistryEntry card, DisplayInfo? display, string? host)
     {
         // The driver has these itself on Apple silicon. On Intel, the device it drives has them.
-        var name = card.WithParents().Select(e => e.Properties.Text("model")).FirstOrDefault(m => m is not null) ?? card.Name;
-        var vendor = card.WithParents().Select(e => e.Properties.GetValueOrDefault("vendor-id")).OfType<byte[]>().FirstOrDefault();
+        var devices = card.WithParents().TakeWhile(e => e.ClassName != "IOPlatformExpertDevice").ToArray();
+        var name = devices.Select(e => e.Properties.Text("model")).FirstOrDefault(m => m is not null) ?? card.Name;
+        var vendor = devices.Select(e => e.Properties.GetValueOrDefault("vendor-id")).OfType<byte[]>().FirstOrDefault();
         var driver = card.Properties.Text("CFBundleIdentifier");
         return new VideoControllerSnapshot
         {
