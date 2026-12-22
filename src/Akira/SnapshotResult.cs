@@ -6,10 +6,10 @@ namespace Vaporsoft.Akira;
 /// <typeparam name="T">The snapshot data type.</typeparam>
 public sealed class SnapshotResult<T>
 {
-    /// <summary>The collected snapshot data, or <c>default</c> if collection failed.</summary>
+    /// <summary>The collected snapshot data, or <c>null</c> if collection failed.</summary>
     public T? Data { get; init; }
 
-    /// <summary>Whether the snapshot type is supported on the current platform.</summary>
+    /// <summary>Whether the platform and machine support the snapshot type.</summary>
     public bool IsSupported { get; init; } = true;
 
     /// <summary>Whether the collection completed successfully.</summary>
@@ -21,7 +21,7 @@ public sealed class SnapshotResult<T>
     /// <summary>Non-fatal warnings encountered during collection.</summary>
     public string[]? Warnings { get; init; }
 
-    /// <summary>Name identifying the provider that produced this result.</summary>
+    /// <summary>Name identifying the provider, such as <c>WMI:Win32_BIOS</c> or <c>/proc/cpuinfo</c>.</summary>
     public string? Source { get; init; }
 
     /// <summary>UTC timestamp when the snapshot was collected.</summary>
@@ -30,36 +30,52 @@ public sealed class SnapshotResult<T>
     /// <summary>Time taken to collect the snapshot, in milliseconds.</summary>
     public double DurationMs { get; init; }
 
-    /// <summary>Whether only partial data was returned.</summary>
+    /// <summary>Whether some values could not be read. <see cref="Warnings"/> says which.</summary>
     public bool IsPartial { get; init; }
 
-    /// <summary>Creates a successful result.</summary>
-    public static SnapshotResult<T> Ok(T data, string source, double durationMs) => new()
-    {
-        Data = data,
-        Success = true,
-        Source = source,
-        CollectedAtUtc = DateTimeOffset.UtcNow,
-        DurationMs = durationMs,
-    };
+    /// <summary>Creates a successful result, which is partial if there are warnings.</summary>
+    /// <param name="data">The collected data.</param>
+    /// <param name="source">Name identifying the provider.</param>
+    /// <param name="durationMs">Time taken, in milliseconds.</param>
+    /// <param name="warnings">Why some values could not be read, if any.</param>
+    /// <returns>The result.</returns>
+    public static SnapshotResult<T> Ok(
+        T data, string source, double durationMs, IReadOnlyCollection<string>? warnings = null) => new()
+        {
+            Data = data,
+            Success = true,
+            Source = source,
+            CollectedAtUtc = DateTimeOffset.UtcNow,
+            DurationMs = durationMs,
+            IsPartial = warnings is { Count: > 0 },
+            Warnings = warnings is { Count: > 0 } ? [.. warnings] : null,
+        };
 
     /// <summary>Creates a failed result.</summary>
+    /// <param name="source">Name identifying the provider.</param>
+    /// <param name="error">Why the collection failed.</param>
+    /// <param name="durationMs">Time taken, in milliseconds.</param>
+    /// <returns>The result.</returns>
     public static SnapshotResult<T> Fail(string source, string error, double durationMs) => new()
     {
-        Success = false,
         Source = source,
         Error = error,
         CollectedAtUtc = DateTimeOffset.UtcNow,
         DurationMs = durationMs,
     };
 
-    /// <summary>Creates a result indicating the snapshot type is not supported on this platform.</summary>
-    public static SnapshotResult<T> Unsupported(string source) => new()
-    {
-        IsSupported = false,
-        Success = false,
-        Source = source,
-        Error = "Not supported on the current platform.",
-        CollectedAtUtc = DateTimeOffset.UtcNow,
-    };
+    /// <summary>Creates a result for a snapshot type that the platform or machine does not support.</summary>
+    /// <param name="source">Name identifying the provider.</param>
+    /// <param name="error">What is missing.</param>
+    /// <param name="durationMs">Time taken, in milliseconds.</param>
+    /// <returns>The result.</returns>
+    public static SnapshotResult<T> Unsupported(
+        string source, string error = "Not supported on the current platform.", double durationMs = 0) => new()
+        {
+            IsSupported = false,
+            Source = source,
+            Error = error,
+            CollectedAtUtc = DateTimeOffset.UtcNow,
+            DurationMs = durationMs,
+        };
 }

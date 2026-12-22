@@ -32,16 +32,7 @@ internal static class WmiProviderRunner
 
             var warnings = new List<string>();
             var data = mapRows(rows, warnings);
-            return Task.FromResult(new SnapshotResult<T>
-            {
-                Data = data,
-                Success = true,
-                Source = source,
-                CollectedAtUtc = DateTimeOffset.UtcNow,
-                DurationMs = sw.Elapsed.TotalMilliseconds,
-                IsPartial = warnings.Count > 0,
-                Warnings = warnings.Count > 0 ? warnings.ToArray() : null,
-            });
+            return Task.FromResult(SnapshotResult<T>.Ok(data, source, sw.Elapsed.TotalMilliseconds, warnings));
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -50,16 +41,7 @@ internal static class WmiProviderRunner
         catch (ManagementException ex) when (ex.ErrorCode is ManagementStatus.InvalidClass
             or ManagementStatus.InvalidNamespace or ManagementStatus.NotSupported)
         {
-            // Built by hand rather than with Unsupported() to keep the WMI message,
-            // so a mistyped class name can still be told apart from missing hardware.
-            return Task.FromResult(new SnapshotResult<T>
-            {
-                IsSupported = false,
-                Source = source,
-                Error = ex.Message,
-                CollectedAtUtc = DateTimeOffset.UtcNow,
-                DurationMs = sw.Elapsed.TotalMilliseconds,
-            });
+            return Task.FromResult(SnapshotResult<T>.Unsupported(source, ex.Message, sw.Elapsed.TotalMilliseconds));
         }
         catch (Exception ex)
         {

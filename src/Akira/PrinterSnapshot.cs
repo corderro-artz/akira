@@ -116,10 +116,10 @@ public sealed class PrinterSnapshot
     /// <summary>Array of additional error information.</summary>
     public string[]? ErrorInformation { get; init; }
 
-    /// <summary>Extended detected error state.</summary>
+    /// <summary>Error the printer reports, with more values than <see cref="DetectedErrorState"/>.</summary>
     public ushort? ExtendedDetectedErrorState { get; init; }
 
-    /// <summary>Extended printer status.</summary>
+    /// <summary>Status of the printer, with more values than <see cref="PrinterStatus"/>.</summary>
     public ushort? ExtendedPrinterStatus { get; init; }
 
     /// <summary>Whether the printer is hidden from network users.</summary>

@@ -5,7 +5,7 @@
 
 **A cross-platform .NET system state snapshot library.**
 
-Akira captures a complete, point-in-time snapshot of a machine's hardware and software state and returns it as a single, serializable .NET object. Every property is strongly typed, every DTO is immutable, and JSON serialization is source-generated, so the core library works with Native AOT. Use it for fleet inventory, diagnostics dashboards, change detection, compliance auditing, or anywhere you need a structured view of what a machine looks like right now.
+Akira captures a complete, point-in-time snapshot of a machine's hardware and software state and returns it as a single, serializable .NET object. Every property is strongly typed, every DTO is immutable, and JSON serialization is source-generated, so the core library and the Linux providers work with [Native AOT](#native-aot). Use it for fleet inventory, diagnostics dashboards, change detection, compliance auditing, or anywhere you need a structured view of what a machine looks like right now.
 
 [![CI](https://github.com/corderro-artz/akira/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/corderro-artz/akira/actions/workflows/ci.yml)
 
@@ -22,9 +22,11 @@ Akira captures a complete, point-in-time snapshot of a machine's hardware and so
 - [Requirements](#requirements)
 - [Installation](#installation)
 - [Quick Start](#quick-start)
+- [Native AOT](#native-aot)
 - [Architecture](#architecture)
 - [Snapshot Classes](#snapshot-classes)
 - [Windows Providers](#windows-providers)
+- [Linux Providers](#linux-providers)
 - [API Reference](#api-reference)
 - [Development](#development)
 - [Deployment](#deployment)
@@ -44,7 +46,7 @@ Akira provides 26 snapshot types covering BIOS, CPU, GPU, disks, memory, network
 | Immutable DTOs | Every property is `{ get; init; }` with full nullable annotations |
 | `MachineSnapshot` | One envelope object that bundles everything with metadata and timing |
 | `SnapshotResult<T>` | Typed result wrapper with `Ok` / `Fail` / `Unsupported` factory methods |
-| AOT-ready core | Source-generated `System.Text.Json` serialization. The Windows providers do not support Native AOT, because `System.Management` needs built-in COM |
+| Native AOT | Supported by the core library and the Linux providers, but not by the Windows providers. See [Native AOT](#native-aot) |
 | Multi-platform | Core DTOs are platform-agnostic; providers are shipped per-platform |
 
 ## Requirements
@@ -55,7 +57,7 @@ Akira provides 26 snapshot types covering BIOS, CPU, GPU, disks, memory, network
 | Windows TFM | `net10.0-windows` | Required for `Vaporsoft.Akira.Windows` (WMI / `System.Management`) |
 | System.Management | 10.0.16 | Included transitively by the Windows package |
 
-> Linux and macOS provider packages are planned. The core `Vaporsoft.Akira` package has zero additional dependencies.
+> The macOS provider package is planned. `Vaporsoft.Akira` has no dependencies, and `Vaporsoft.Akira.Linux` depends only on it.
 
 ## Installation
 
@@ -65,6 +67,9 @@ dotnet add package Vaporsoft.Akira
 
 # Windows providers (WMI-based)
 dotnet add package Vaporsoft.Akira.Windows
+
+# Linux providers (/proc and /sys)
+dotnet add package Vaporsoft.Akira.Linux
 ```
 
 ## Quick Start
@@ -87,6 +92,15 @@ if (result.Success)
 }
 ```
 
+On Linux, use `Vaporsoft.Akira.Linux` and pass a `LinuxSystem` instead of the `WmiQueryExecutor`. The providers and the collector have the same names:
+
+```csharp
+using Vaporsoft.Akira;
+using Vaporsoft.Akira.Linux;
+
+MachineSnapshot snapshot = await new MachineSnapshotCollector(new LinuxSystem()).CollectAsync();
+```
+
 ### Serialize to JSON (AOT-safe)
 
 ```csharp
@@ -107,6 +121,30 @@ string json = JsonSerializer.Serialize(snapshot, AkiraJsonContext.Default.Machin
 ```
 
 `CollectAsync` runs all 26 providers and populates the metadata fields (machine name, OS, runtime, version) automatically.
+
+### Ask for elevated rights
+
+Some values need administrator or root rights, such as serial numbers and memory modules on Linux, and the path of other users' processes. Akira can ask the user for them:
+
+```csharp
+var collector = new MachineSnapshotCollector(
+    new LinuxSystem(), new MachineSnapshotOptions { RequestElevation = true });
+
+// Must come first: the application is started a second time as the elevated helper.
+if (await collector.TryRunHelperAsync())
+    return;
+
+MachineSnapshot snapshot = await collector.CollectAsync();
+```
+
+Your application keeps the rights of the user. Only the short-lived helper is elevated. It reads the protected values, sends them back, and exits. If the user declines, those values are `null`.
+
+| Platform | How the user is asked |
+| --- | --- |
+| Windows | User Account Control |
+| Linux, in a terminal | `sudo` |
+| Linux, on a desktop | `pkexec`, from polkit |
+| No terminal or desktop, such as a service | Not asked. Run the application as administrator or root instead |
 
 ### Control sensitive values
 
@@ -134,6 +172,16 @@ var snapshot = new MachineSnapshot
 };
 ```
 
+## Native AOT
+
+| Package | Native AOT | Why |
+| --- | --- | --- |
+| `Vaporsoft.Akira` | Yes | The snapshot objects, interfaces and JSON serialization use no runtime reflection or code generation |
+| `Vaporsoft.Akira.Linux` | Yes | Reads files in managed code |
+| `Vaporsoft.Akira.Windows` | No | `System.Management` needs built-in COM, which Native AOT does not have |
+
+A Native AOT application on Windows can still use `Vaporsoft.Akira` to read and write snapshots that another process collected.
+
 ## Architecture
 
 ```text
@@ -141,10 +189,11 @@ akira/
 ├── src/
 │   ├── Akira/                  Core DTOs, interfaces, JSON context  (net10.0)
 │   ├── Akira.Windows/          WMI-based providers                  (net10.0-windows)
-│   ├── Akira.Linux/            procfs / sysfs providers             (planned)
+│   ├── Akira.Linux/            procfs / sysfs providers             (net10.0)
 │   └── Akira.MacOS/            IOKit / sysctl providers             (planned)
 ├── tests/
 │   ├── Akira.Tests/            Core DTO and serialization tests
+│   ├── Akira.Tests.Linux/      Linux provider tests
 │   └── Akira.Tests.Windows/    Windows provider tests
 └── akira.slnx
 ```
@@ -173,40 +222,40 @@ public class BIOSSnapshotProvider : WmiSnapshotProvider<BIOSSnapshot> { ... }
 public class DiskDriveSnapshotProvider : WmiCollectionSnapshotProvider<DiskDriveSnapshot> { ... }
 ```
 
-Both base classes accept an `IWmiQueryExecutor`, making every provider fully unit-testable without touching real WMI.
+Both base classes accept an `IWmiQueryExecutor`, making every provider fully unit-testable without touching real WMI. The Linux providers extend `LinuxSnapshotProvider<T>`, which accepts an `ILinuxSystem` for the same reason.
 
 ## Snapshot Classes
 
 Every snapshot DTO and the native data source used on each platform.
 
-| Snapshot Class | Windows (WMI) | Linux (planned) | macOS (planned) |
+| Snapshot Class | Windows (WMI) | Linux | macOS (planned) |
 | --- | --- | --- | --- |
-| `BaseBoardSnapshot` | `Win32_BaseBoard` | `/sys/class/dmi/id/*` | `system_profiler SPHardwareDataType` |
-| `BatterySnapshot` | `Win32_Battery` | `/sys/class/power_supply/*` | `ioreg -rc AppleSmartBattery` |
-| `BIOSSnapshot` | `Win32_BIOS` | `/sys/class/dmi/id/*` | `system_profiler SPHardwareDataType` |
-| `ComputerSystemSnapshot` | `Win32_ComputerSystem` | `hostnamectl` | `system_profiler SPHardwareDataType` |
-| `ComputerSystemProductSnapshot` | `Win32_ComputerSystemProduct` | `dmidecode` | `system_profiler SPHardwareDataType` |
-| `DesktopMonitorSnapshot` | `Win32_DesktopMonitor` | `xrandr` | `system_profiler SPDisplaysDataType` |
-| `DiskDriveSnapshot` | `Win32_DiskDrive` | `lsblk -J` | `diskutil list -plist` |
-| `DiskPartitionSnapshot` | `Win32_DiskPartition` | `lsblk -Jp` | `diskutil list -plist` |
+| `BaseBoardSnapshot` | `Win32_BaseBoard` | `/sys/class/dmi/id` | `system_profiler SPHardwareDataType` |
+| `BatterySnapshot` | `Win32_Battery` | `/sys/class/power_supply` | `ioreg -rc AppleSmartBattery` |
+| `BIOSSnapshot` | `Win32_BIOS` | `/sys/class/dmi/id` | `system_profiler SPHardwareDataType` |
+| `ComputerSystemSnapshot` | `Win32_ComputerSystem` | `/sys/class/dmi/id`, `/proc/cpuinfo`, `/proc/meminfo` | `system_profiler SPHardwareDataType` |
+| `ComputerSystemProductSnapshot` | `Win32_ComputerSystemProduct` | `/sys/class/dmi/id` | `system_profiler SPHardwareDataType` |
+| `DesktopMonitorSnapshot` | `Win32_DesktopMonitor` | `/sys/class/drm` (EDID) | `system_profiler SPDisplaysDataType` |
+| `DiskDriveSnapshot` | `Win32_DiskDrive` | `/sys/block`, `/run/udev/data` | `diskutil list -plist` |
+| `DiskPartitionSnapshot` | `Win32_DiskPartition` | `/sys/block`, `/run/udev/data` | `diskutil list -plist` |
 | `EnvironmentSnapshot` | `Win32_Environment` | `/proc/self/environ` | `launchctl getenv` |
-| `FanSnapshot` | `Win32_Fan` | `/sys/class/hwmon/*/fan*` | SMC via IOKit |
-| `LogicalDiskSnapshot` | `Win32_LogicalDisk` | `df`, `/proc/mounts` | `df`, `mount` |
-| `NetworkAdapterSnapshot` | `Win32_NetworkAdapter` | `ip link` | `networksetup` |
-| `NetworkAdapterConfigurationSnapshot` | `Win32_NetworkAdapterConfiguration` | `ip addr` | `ifconfig`, `scutil` |
-| `OperatingSystemSnapshot` | `Win32_OperatingSystem` | `/etc/os-release` | `sw_vers` |
-| `PhysicalMemorySnapshot` | `Win32_PhysicalMemory` | `dmidecode -t memory` | `system_profiler SPMemoryDataType` |
-| `PrinterSnapshot` | `Win32_Printer` | `lpstat -a` | `lpstat -a` |
-| `ProcessSnapshot` | `Win32_Process` | `/proc/[pid]/*` | `sysctl kern.proc` |
-| `ProcessorSnapshot` | `Win32_Processor` | `/proc/cpuinfo` | `sysctl hw` |
-| `ServiceSnapshot` | `Win32_Service` | `systemctl list-units` | `launchctl list` |
-| `SoundDeviceSnapshot` | `Win32_SoundDevice` | `aplay -l` | `system_profiler SPAudioDataType` |
-| `StartupCommandSnapshot` | `Win32_StartupCommand` | `systemd-analyze` | `~/Library/LaunchAgents/` |
-| `ThermalZoneTemperatureSnapshot` | `MSAcpi_ThermalZoneTemperature` | `/sys/class/thermal/*/temp` | SMC via IOKit |
-| `TimeZoneSnapshot` | `Win32_TimeZone` | `timedatectl` | `systemsetup -gettimezone` |
+| `FanSnapshot` | `Win32_Fan` | `/sys/class/hwmon` | SMC via IOKit |
+| `LogicalDiskSnapshot` | `Win32_LogicalDisk` | `/proc/self/mounts`, `/dev/disk` | `df`, `mount` |
+| `NetworkAdapterSnapshot` | `Win32_NetworkAdapter` | `/sys/class/net` | `networksetup` |
+| `NetworkAdapterConfigurationSnapshot` | `Win32_NetworkAdapterConfiguration` | `/sys/class/net`, `/proc/net`, `resolv.conf` | `ifconfig`, `scutil` |
+| `OperatingSystemSnapshot` | `Win32_OperatingSystem` | `/etc/os-release`, `/proc` | `sw_vers` |
+| `PhysicalMemorySnapshot` | `Win32_PhysicalMemory` | `/sys/firmware/dmi/tables/DMI` | `system_profiler SPMemoryDataType` |
+| `PrinterSnapshot` | `Win32_Printer` | `/etc/cups/printers.conf` | `lpstat -a` |
+| `ProcessSnapshot` | `Win32_Process` | `/proc/[pid]` | `sysctl kern.proc` |
+| `ProcessorSnapshot` | `Win32_Processor` | `/proc/cpuinfo`, `/sys/devices/system/cpu` | `sysctl hw` |
+| `ServiceSnapshot` | `Win32_Service` | systemd unit files, `/sys/fs/cgroup` | `launchctl list` |
+| `SoundDeviceSnapshot` | `Win32_SoundDevice` | `/proc/asound/cards` | `system_profiler SPAudioDataType` |
+| `StartupCommandSnapshot` | `Win32_StartupCommand` | `/etc/xdg/autostart`, `.config/autostart` of each user | `~/Library/LaunchAgents/` |
+| `ThermalZoneTemperatureSnapshot` | `MSAcpi_ThermalZoneTemperature` | `/sys/class/thermal` | SMC via IOKit |
+| `TimeZoneSnapshot` | `Win32_TimeZone` | `/etc/localtime` | `systemsetup -gettimezone` |
 | `UserAccountSnapshot` | `Win32_UserAccount` | `/etc/passwd` | `dscl . -list /Users` |
-| `VideoControllerSnapshot` | `Win32_VideoController` | `lspci` | `system_profiler SPDisplaysDataType` |
-| `VolumeSnapshot` | `Win32_Volume` | `lsblk -f` | `diskutil info -all -plist` |
+| `VideoControllerSnapshot` | `Win32_VideoController` | `/sys/class/drm`, `pci.ids` | `system_profiler SPDisplaysDataType` |
+| `VolumeSnapshot` | `Win32_Volume` | `/dev/disk`, `/proc/self/mounts` | `diskutil info -all -plist` |
 
 ## Windows Providers
 
@@ -241,6 +290,16 @@ All 26 Windows providers use WMI via `System.Management`. Most query `root\CIMV2
 | `VideoControllerSnapshotProvider` | `Win32_VideoController` | Collection |
 | `VolumeSnapshotProvider` | `Win32_Volume` | Collection |
 
+## Linux Providers
+
+The 26 Linux providers have the same names as the Windows ones. They read the files listed under [Snapshot Classes](#snapshot-classes) and never run other programs.
+
+- **Units and codes** are the same as on Windows. For example, `DriveType` is `3` for a local disk. Properties with no Linux equivalent are `null`.
+- **Root** is needed for serial numbers, memory modules, printers, and the handle count, I/O and executable path of other users' processes. Without it, those values are `null`, and `Warnings` or `Error` gives the reason. See [Ask for elevated rights](#ask-for-elevated-rights).
+- **Missing sources** set `IsSupported` to `false`. Virtual machines and containers often have no firmware tables, and services need systemd.
+- **Startup commands** are listed for all users. Without root, only for the current one.
+- **Network shares** are listed without their size, because asking a server that does not respond would block.
+
 ## API Reference
 
 ### `ISnapshotProvider<TSnapshot>`
@@ -270,12 +329,12 @@ public interface ISnapshotProvider<TSnapshot>
 Factory methods:
 
 ```csharp
-SnapshotResult<T>.Ok(data, source, durationMs)
+SnapshotResult<T>.Ok(data, source, durationMs, warnings)
 SnapshotResult<T>.Fail(source, error, durationMs)
-SnapshotResult<T>.Unsupported(source)
+SnapshotResult<T>.Unsupported(source, error, durationMs)
 ```
 
-If the Windows providers cannot read a property, they leave it `null`, add a warning, and set `IsPartial`. If WMI does not have the class on this machine, `IsSupported` is `false`. Cancelling the token throws `OperationCanceledException`; every other error is returned in the result.
+If a provider cannot read a property, it leaves it `null`, adds a warning, and sets `IsPartial`. If the machine does not have the WMI class or Linux files that a provider reads, `IsSupported` is `false`. Cancelling the token throws `OperationCanceledException`; every other error is returned in the result.
 
 ### `MachineSnapshot`
 
@@ -287,12 +346,15 @@ A sealed class that aggregates every `SnapshotResult<T>` into one serializable e
 public interface IMachineSnapshotCollector
 {
     Task<MachineSnapshot> CollectAsync(CancellationToken cancellationToken = default);
+    Task<bool> TryRunHelperAsync(CancellationToken cancellationToken = default);
 }
 ```
 
+`TryRunHelperAsync` is needed only to [ask for elevated rights](#ask-for-elevated-rights).
+
 ### `MachineSnapshotCollector`
 
-The `IMachineSnapshotCollector` in `Vaporsoft.Akira.Windows`. It collects all 26 snapshots and metadata in a single `CollectAsync()` call. Accepts an `IWmiQueryExecutor` and optional `MachineSnapshotOptions`, and supports `CancellationToken`.
+The `IMachineSnapshotCollector` in each platform package. It collects all 26 snapshots and metadata in a single `CollectAsync()` call. Accepts an `IWmiQueryExecutor` on Windows or an `ILinuxSystem` on Linux, and optional `MachineSnapshotOptions`, and supports `CancellationToken`.
 
 ### `AkiraJsonContext`
 
@@ -324,6 +386,7 @@ dotnet test --configuration Release --logger trx --results-directory TestResults
 | Repository | [github.com/corderro-artz/akira](https://github.com/corderro-artz/akira) |
 | NuGet — Core | [nuget.org/packages/Vaporsoft.Akira](https://www.nuget.org/packages/Vaporsoft.Akira) |
 | NuGet — Windows | [nuget.org/packages/Vaporsoft.Akira.Windows](https://www.nuget.org/packages/Vaporsoft.Akira.Windows) |
+| NuGet — Linux | [nuget.org/packages/Vaporsoft.Akira.Linux](https://www.nuget.org/packages/Vaporsoft.Akira.Linux) |
 | GitHub Packages | [github.com/corderro-artz/akira/packages](https://github.com/corderro-artz?tab=packages&repo_name=akira) |
 | Releases | [github.com/corderro-artz/akira/releases](https://github.com/corderro-artz/akira/releases) |
 | Issues | [github.com/corderro-artz/akira/issues](https://github.com/corderro-artz/akira/issues) |

@@ -13,4 +13,8 @@
     <IsPackable>true</IsPackable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Akira.Tests" />
+  </ItemGroup>
+
 </Project>

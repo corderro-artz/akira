@@ -23,7 +23,7 @@ public sealed class EnvironmentSnapshot
     /// <summary>Whether the variable is a system variable (true) or user variable (false).</summary>
     public bool? SystemVariable { get; init; }
 
-    /// <summary>Placeholder for the user or system that owns this variable.</summary>
+    /// <summary>User that the variable belongs to.</summary>
     public string? UserName { get; init; }
 
     /// <summary>Value of the environment variable.</summary>
