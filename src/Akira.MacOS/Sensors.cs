@@ -25,6 +25,9 @@ internal static unsafe class Sensors
     private const int Index = 44;
     private const int Data = 48;
 
+    // The machine always has the same keys, and finding them takes one call for each.
+    private static uint[]? _keys;
+
     /// <summary>Returns the numeric values whose key starts with a letter, or <c>null</c> without a controller.</summary>
     public static IReadOnlyDictionary<string, double>? Read(char prefix)
     {
@@ -39,20 +42,13 @@ internal static unsafe class Sensors
 
         try
         {
-            if (ReadKey(connection, Number("#KEY")) is not { } count)
+            _keys ??= ReadKeys(connection);
+            if (_keys is not { } keys)
                 return null;
 
             var values = new Dictionary<string, double>(StringComparer.Ordinal);
-            Span<byte> message = stackalloc byte[Size];
-            for (var i = 0u; i < count; i++)
+            foreach (var key in keys)
             {
-                message.Clear();
-                message[Command] = ReadKeyAtIndex;
-                BinaryPrimitives.WriteUInt32LittleEndian(message[Index..], i);
-                if (!Call(connection, message))
-                    continue;
-
-                var key = BinaryPrimitives.ReadUInt32LittleEndian(message);
                 if (key >> 24 == prefix && ReadKey(connection, key) is { } value)
                     values[Text(key)] = value;
             }
@@ -76,6 +72,25 @@ internal static unsafe class Sensors
         ("ui32", 4) => BinaryPrimitives.ReadUInt32BigEndian(bytes),
         _ => null,
     };
+
+    private static uint[]? ReadKeys(uint connection)
+    {
+        if (ReadKey(connection, Number("#KEY")) is not { } count)
+            return null;
+
+        var keys = new List<uint>();
+        Span<byte> message = stackalloc byte[Size];
+        for (var i = 0u; i < count; i++)
+        {
+            message.Clear();
+            message[Command] = ReadKeyAtIndex;
+            BinaryPrimitives.WriteUInt32LittleEndian(message[Index..], i);
+            if (Call(connection, message))
+                keys.Add(BinaryPrimitives.ReadUInt32LittleEndian(message));
+        }
+
+        return [.. keys];
+    }
 
     private static double? ReadKey(uint connection, uint key)
     {

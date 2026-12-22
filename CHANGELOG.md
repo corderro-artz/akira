@@ -2,6 +2,36 @@
 
 Earlier versions are described in the [GitHub releases](https://github.com/corderro-artz/akira/releases).
 
+## 1.0.0-beta
+
+### Breaking changes
+
+- `MachineSnapshotOptions.IncludeEnvironmentValues` is `false` by default, because the values often contain secrets. The `includeValues` parameter of `EnvironmentSnapshotProvider` is too.
+- `VideoControllerSnapshot.AdapterRAM` is `ulong?` instead of `uint?`, so it can hold more than 4 GB.
+- Classes that implement `IMachineSnapshotCollector` must add `PollAsync`. Those derived from `MachineSnapshotCollectorBase` have it already.
+- `IWmiQueryExecutor` has one `Query` method, with an optional cancellation token. Classes that implement it must add the parameter.
+- Classes that implement `ILinuxSystem` must add `ReadUserText`.
+
+### Added
+
+- `IMachineSnapshotCollector.PollAsync`, to collect a snapshot at a regular interval.
+- `MachineSnapshotOptions.Types` and `SnapshotTypes`, to choose which snapshot types to collect, one by one or by category. The default is every type, as before.
+
+### Changed
+
+- With `RequestElevation`, `CollectAsync` does not ask the user if none of the selected types needs administrator or root rights.
+- On Linux, the PCI ID database is read once for each device instead of at every snapshot.
+- On macOS, the operating system snapshot counts the processes without reading the details of each one, and the sensors are listed only once.
+
+### Fixed
+
+- On Windows, `ProcessorSnapshot.LoadPercentage` was often far too high, because WMI reports it that way. It is now the measured average of about a second. On machines with several processors, it is the average of all of them.
+- On Linux and macOS, a user could stop a snapshot from finishing, or use up its memory, with a startup entry that is a pipe or a link to a device. Such files are now skipped, and so are those larger than 1 MB.
+- `VideoControllerSnapshot.AdapterRAM` was never more than 4 GB. On Windows, where WMI has this limit, it now comes from the graphics driver. It is `null` if the driver does not store it and WMI only reports the limit.
+- On Linux and macOS, a time zone change did not appear in snapshots until the application restarted.
+- Cancelling a collection did not end it while a read was blocked.
+- If the elevated helper failed to read a type, its error replaced the result that is available without elevation.
+
 ## 0.4.0-alpha
 
 ### Breaking changes

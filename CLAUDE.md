@@ -58,11 +58,12 @@ Project and folder names are `Akira.*`, but namespaces and package IDs are `Vapo
 ### Core abstractions (src/Akira/)
 
 - **`ISnapshotProvider<TSnapshot>`** — single async method `GetSnapshotAsync()` that all providers implement.
-- **`IMachineSnapshotCollector`** — what each platform package implements to collect a full `MachineSnapshot`.
+- **`IMachineSnapshotCollector`** — what each platform package implements to collect a `MachineSnapshot`, once (`CollectAsync`) or at an interval (`PollAsync`).
+- **`SnapshotTypes`** — flags for `MachineSnapshotOptions.Types`, which selects what is collected. Each type is named after its `MachineSnapshot` property and is in exactly one category, grouped by subject and not by how often it changes. Moving a type to another category silently changes what applications collect, so treat it as a breaking change. The numbers are part of the public API, so give a new type the next free bit.
 - **`SnapshotResult<T>`** — immutable result wrapper. Create via factory methods: `Ok(data, source, durationMs, warnings)`, `Fail(source, error, durationMs)`, `Unsupported(source, error, durationMs)`.
 - **`MachineSnapshot`** — sealed aggregate envelope holding one `SnapshotResult<T>` per snapshot type plus machine identification metadata.
-- **`MachineSnapshotCollectorBase`** — runs all providers concurrently, adds the metadata, and merges in what the elevated helper collected. Each platform only lists its providers: all of them in `CreateProviders`, and in `CreateProtectedProviders` those that return more as administrator or root.
-- **`ElevatedHelper`** (internal) — starts the application a second time through UAC, `sudo`, `pkexec` or the macOS password dialog, and receives a `MachineSnapshot` over a named pipe. The helper gets its options from its arguments, so an option that affects a protected provider must be added there. Providers never prompt, and leave values they may not read null instead of looking for them elsewhere.
+- **`MachineSnapshotCollectorBase`** — runs all providers concurrently, adds the metadata, and merges in what the elevated helper collected. It also applies the selection and does the polling, so the platform packages need no code for either. Each platform only lists its providers: all of them in `CreateProviders`, and in `CreateProtectedProviders` those that return more as administrator or root.
+- **`ElevatedHelper`** (internal) — starts the application a second time through UAC, `sudo`, `pkexec` or the macOS password dialog, and receives a `MachineSnapshot` over a named pipe. The helper gets its options from its arguments, so an option that affects a protected provider must be added there, as `Types` is. Polling refuses `RequestElevation`, because every snapshot would show a prompt. Providers never prompt, and leave values they may not read null instead of looking for them elsewhere.
 - **`AkiraJsonContext`** — `System.Text.Json` source-generated context. Every new snapshot type and its `SnapshotResult<T>` wrappers **must** be registered here with `[JsonSerializable]` attributes to maintain AOT compatibility.
 
 All DTOs use `{ get; init; }` properties with full nullable annotations and are intentionally immutable.
@@ -80,15 +81,19 @@ Both accept `IWmiQueryExecutor`, which enables unit testing without touching rea
 
 Behavior to know: an empty WMI result is `Fail` for singleton providers but `Ok` with an empty array for collection providers. Only cancellation escapes a provider; other exceptions become `Fail`, and a WMI class missing on the machine becomes `IsSupported = false`. A property that fails conversion is left null and reported in `Warnings` with `IsPartial`; finding it relies on `Map()` converting each property independently. Match each `WmiValueConverter` call to the property's real CIM type (check with `Get-CimClass`); `FakeWmiQueryExecutor` accepts any type, so only the schema test in `ProviderResilienceTests` catches a wrong converter.
 
+Two values do not come from the WMI class of their provider, because WMI reports them wrongly: the CPU load (`ProcessorLoadExecutor`) and video memory of 4 GB or more (`VideoMemory`, from the registry).
+
 ### Linux provider pattern (src/Akira.Linux/)
 
 Providers extend **`LinuxSnapshotProvider<TSnapshot>`** and implement `Read(LinuxReader)`. They read `/proc`, `/sys` and `/etc` directly; do not start other programs. All access goes through `ILinuxSystem`, so tests use `FakeLinuxSystem`.
 
-`LinuxReader` returns null for a missing file and turns a denied one into a warning (`IsPartial`). If the main source is denied, let the `UnauthorizedAccessException` escape, and the base class returns `Fail`. Call `RequireDirectory` on the main source so that a machine without it reports `IsSupported = false`. Keep Win32 units and codes, and leave properties with no Linux equivalent null. Do not query the size of a network mount: it can block forever.
+`LinuxReader` returns null for a missing file and turns a denied one into a warning (`IsPartial`). If the main source is denied, let the `UnauthorizedAccessException` escape, and the base class returns `Fail`. Call `RequireDirectory` on the main source so that a machine without it reports `IsSupported = false`. Keep Win32 units and codes, and leave properties with no Linux equivalent null. Use `reader.TimeZone` instead of `TimeZoneInfo.Local`, which does not follow changes; never call `TimeZoneInfo.ClearCachedData()`, because it breaks conversions in the application. Do not query the size of a network mount: it can block forever. Read files that a user can replace, such as those in a home directory, with `ReadUserText`: a pipe or a link to `/dev/zero` never ends.
 
 ### macOS provider pattern (src/Akira.MacOS/)
 
 Providers extend **`MacOSSnapshotProvider<TSnapshot>`** and implement `Read(MacOSReader)`, with the same rules for missing and denied sources as on Linux. All access goes through `IMacOSSystem`, so tests use `FakeMacOSSystem`. Do not start other programs.
+
+`ReadPropertyList` skips files that never end or are larger than 1 MB, because users can replace some of them.
 
 `MacOSSystem` is the only class that calls the system: `NativeMethods` holds the P/Invoke declarations, and `Registry`, `Kernel`, `Processes`, `Sensors` and `CoreFoundation` each wrap one source. Structures are read by offset from byte buffers. The two architectures differ: `getfsstat` needs the `$INODE64` entry point on Intel, and Apple silicon has no SMBIOS table, board ID or CPU vendor. Release what functions with `Create` or `Copy` in their name return (`CoreFoundation.Take` does). Unit tests cannot find mistakes in native code, so check changes on a real Mac.
 
@@ -111,10 +116,11 @@ var result = await provider.GetSnapshotAsync();
 1. Add the DTO to `src/Akira/` — immutable, `{ get; init; }`, fully nullable.
 2. Register `[JsonSerializable(typeof(NewSnapshot))]` and `[JsonSerializable(typeof(SnapshotResult<NewSnapshot>))]` in `AkiraJsonContext.cs`.
 3. Add the `SnapshotResult<NewSnapshot>?` property to `MachineSnapshot`.
-4. Implement a provider in `src/Akira.Windows/` by extending `WmiSnapshotProvider<T>` or `WmiCollectionSnapshotProvider<T>`.
-5. Implement the Linux provider in `src/Akira.Linux/` by extending `LinuxSnapshotProvider<T>`, and the macOS provider in `src/Akira.MacOS/` by extending `MacOSSnapshotProvider<T>`.
-6. Add the type to `MachineSnapshotProviders` and `MachineSnapshotCollectorBase`, and the providers to the `MachineSnapshotCollector` of their package.
-7. Add provider tests using `FakeWmiQueryExecutor`, `FakeLinuxSystem` and `FakeMacOSSystem`.
+4. Add the type to `SnapshotTypes`, and to one of its categories.
+5. Implement a provider in `src/Akira.Windows/` by extending `WmiSnapshotProvider<T>` or `WmiCollectionSnapshotProvider<T>`.
+6. Implement the Linux provider in `src/Akira.Linux/` by extending `LinuxSnapshotProvider<T>`, and the macOS provider in `src/Akira.MacOS/` by extending `MacOSSnapshotProvider<T>`.
+7. Add the type to `MachineSnapshotProviders` (the property and `Select`) and `MachineSnapshotCollectorBase`, and the providers to the `MachineSnapshotCollector` of their package.
+8. Add provider tests using `FakeWmiQueryExecutor`, `FakeLinuxSystem` and `FakeMacOSSystem`. `SnapshotTypesTests` and `SnapshotSelectionTests` fail if step 4 or 7 is incomplete.
 
 ## Deployment
 

@@ -3,7 +3,7 @@ namespace Vaporsoft.Akira.MacOS;
 /// <summary>Reads <see cref="EnvironmentSnapshot"/>: the variables of this process.</summary>
 /// <param name="system">The system to read.</param>
 /// <param name="includeValues">Whether to include variable values, which can contain secrets.</param>
-public sealed class EnvironmentSnapshotProvider(IMacOSSystem system, bool includeValues = true)
+public sealed class EnvironmentSnapshotProvider(IMacOSSystem system, bool includeValues = false)
     : MacOSSnapshotProvider<EnvironmentSnapshot[]>(system)
 {
     /// <inheritdoc />

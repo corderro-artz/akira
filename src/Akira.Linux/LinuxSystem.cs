@@ -1,4 +1,5 @@
 using System.Net.NetworkInformation;
+using System.Text;
 
 namespace Vaporsoft.Akira.Linux;
 
@@ -7,6 +8,10 @@ public sealed class LinuxSystem : ILinuxSystem
 {
     /// <inheritdoc />
     public string? ReadText(string path) => Files.IgnoreMissing(() => File.ReadAllText(path));
+
+    /// <inheritdoc />
+    public string? ReadUserText(string path) =>
+        Files.ReadUserFile(path) is { } content ? Encoding.UTF8.GetString(content) : null;
 
     /// <inheritdoc />
     public byte[]? ReadBytes(string path) => Files.IgnoreMissing(() =>

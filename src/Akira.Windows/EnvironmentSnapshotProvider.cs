@@ -10,7 +10,7 @@ public sealed class EnvironmentSnapshotProvider : WmiCollectionSnapshotProvider<
     /// <summary>Initializes a new instance.</summary>
     /// <param name="executor">Runs the WMI query.</param>
     /// <param name="includeValues">Whether to include variable values, which can contain secrets.</param>
-    public EnvironmentSnapshotProvider(IWmiQueryExecutor executor, bool includeValues = true) : base(executor)
+    public EnvironmentSnapshotProvider(IWmiQueryExecutor executor, bool includeValues = false) : base(executor)
     {
         _includeValues = includeValues;
     }

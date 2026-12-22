@@ -2,6 +2,22 @@ namespace Vaporsoft.Akira.Shared;
 
 internal static class TimeZones
 {
+    /// <summary>
+    /// Returns the zone that /etc/localtime links to now. <see cref="TimeZoneInfo.Local"/> stays the
+    /// same while the application runs, and updating it can break conversions in the application.
+    /// </summary>
+    /// <param name="link">Target of /etc/localtime, or <c>null</c> if it is not a link.</param>
+    /// <param name="variable">The TZ environment variable, which takes precedence if it is set.</param>
+    public static TimeZoneInfo Current(string? link, string? variable)
+    {
+        const string folder = "/zoneinfo/";
+        return variable is null
+            && link?.LastIndexOf(folder, StringComparison.Ordinal) is >= 0 and var start
+            && TimeZoneInfo.TryFindSystemTimeZoneById(link[(start + folder.Length)..], out var zone)
+                ? zone
+                : TimeZoneInfo.Local;
+    }
+
     /// <summary>Describes a time zone, with the rules for daylight saving time as Windows reports them.</summary>
     public static TimeZoneSnapshot Describe(TimeZoneInfo zone)
     {

@@ -6,6 +6,7 @@ namespace Vaporsoft.Akira.MacOS;
 /// The parts of macOS that the providers read. Behind an interface so tests can supply values
 /// without a real machine.
 /// </summary>
+/// <remarks>A new version can add members, so an implementation may need changes to update.</remarks>
 public interface IMacOSSystem
 {
     /// <summary>Returns the text of a file, or <c>null</c> if it does not exist.</summary>
@@ -26,8 +27,8 @@ public interface IMacOSSystem
     string ResolvePath(string path);
 
     /// <summary>
-    /// Returns the values in a property list file, or <c>null</c> if it does not exist or is not
-    /// valid. The values have the same types as those of <see cref="RegistryEntry.Properties"/>.
+    /// Returns the values in a property list file, or <c>null</c> if it does not exist, is not valid
+    /// or is larger than 1 MB. The values have the same types as those of <see cref="RegistryEntry.Properties"/>.
     /// </summary>
     /// <param name="path">Full path of the file, in XML or binary format.</param>
     /// <returns>The values by key.</returns>

@@ -11,10 +11,13 @@ namespace Vaporsoft.Akira;
 /// </summary>
 internal static class ElevatedHelper
 {
-    /// <summary>Marks a process as the helper. The name of the pipe follows it.</summary>
+    /// <summary>
+    /// Marks a process as the helper. The name of the pipe follows it, and then the snapshot types
+    /// to collect, as a number.
+    /// </summary>
     public const string Argument = "--akira-elevated-helper";
 
-    /// <summary>Follows the pipe name if process command lines are wanted.</summary>
+    /// <summary>Follows the snapshot types if process command lines are wanted.</summary>
     private const string CommandLinesArgument = "--command-lines";
 
     /// <summary>Shows the password dialog of macOS.</summary>
@@ -42,8 +45,8 @@ internal static class ElevatedHelper
     /// <summary>Returns the arguments that make this application run as the helper.</summary>
     public static string[] Arguments(string pipeName, MachineSnapshotOptions options) =>
         options.IncludeProcessCommandLines
-            ? [Argument, pipeName, CommandLinesArgument]
-            : [Argument, pipeName];
+            ? [Argument, pipeName, options.Types.ToString("D"), CommandLinesArgument]
+            : [Argument, pipeName, options.Types.ToString("D")];
 
     /// <summary>Reads the arguments of the helper. Returns <c>false</c> if this is a normal start.</summary>
     /// <param name="commandLine">The command line, starting with the application itself.</param>
@@ -51,10 +54,13 @@ internal static class ElevatedHelper
     /// <param name="options">The options the application collects with.</param>
     public static bool TryParse(string[] commandLine, out string pipeName, out MachineSnapshotOptions options)
     {
-        var isHelper = commandLine.Length > 2 && commandLine[1] == Argument;
+        var types = SnapshotTypes.None;
+        var isHelper = commandLine.Length > 3 && commandLine[1] == Argument
+            && Enum.TryParse(commandLine[3], out types);
         pipeName = isHelper ? commandLine[2] : "";
         options = new MachineSnapshotOptions
         {
+            Types = types,
             IncludeProcessCommandLines = isHelper && commandLine.Contains(CommandLinesArgument),
         };
         return isHelper;

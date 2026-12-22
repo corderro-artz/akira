@@ -28,7 +28,7 @@ public sealed unsafe class MacOSSystem : IMacOSSystem
 
     /// <inheritdoc />
     public IReadOnlyDictionary<string, object?>? ReadPropertyList(string path) =>
-        Files.IgnoreMissing(() => File.ReadAllBytes(path)) is { } content ? CoreFoundation.ParsePropertyList(content) : null;
+        Files.ReadUserFile(path) is { } content ? CoreFoundation.ParsePropertyList(content) : null;
 
     /// <inheritdoc />
     public byte[]? ReadKernelValue(string name) => Kernel.Read(name);

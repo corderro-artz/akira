@@ -31,6 +31,20 @@ public class ProviderResultTests
         Assert.All(ResultProperties, p => Assert.NotNull(p.GetValue(snapshot)));
     }
 
+    [Fact]
+    public async Task Poll_reports_only_the_selected_types()
+    {
+        var collector = new MachineSnapshotCollector(
+            new FakeMacOSSystem(), new MachineSnapshotOptions { Types = SnapshotTypes.Network });
+
+        await foreach (var snapshot in collector.PollAsync(TimeSpan.FromHours(1)))
+        {
+            Assert.Equal(["NetworkAdapterConfigurations", "NetworkAdapters"], ResultProperties
+                .Where(p => p.GetValue(snapshot) is not null).Select(p => p.Name).Order());
+            break;
+        }
+    }
+
     /// <summary>Does nothing except on macOS, where it reads the real machine.</summary>
     [Fact]
     public async Task Collects_a_complete_snapshot_on_a_real_machine()
@@ -51,6 +65,7 @@ public class ProviderResultTests
         });
 
         Assert.StartsWith("macOS", snapshot.OperatingSystem!.Data!.Caption);
+        Assert.Equal((int)TimeZoneInfo.Local.BaseUtcOffset.TotalMinutes, snapshot.TimeZone!.Data!.Bias);
         Assert.False(string.IsNullOrEmpty(snapshot.ComputerSystemProduct!.Data!.IdentifyingNumber));
         Assert.True(snapshot.ComputerSystem!.Data!.TotalPhysicalMemory > 1UL << 30);
         Assert.NotEmpty(snapshot.DiskDrives!.Data!);

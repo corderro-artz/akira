@@ -31,7 +31,7 @@ public sealed class OperatingSystemSnapshotProvider(ILinuxSystem system)
             BuildNumber = kernel,
             Caption = name,
             CSName = reader.HostName,
-            CurrentTimeZone = (short)TimeZoneInfo.Local.GetUtcOffset(DateTime.UtcNow).TotalMinutes,
+            CurrentTimeZone = (short)reader.TimeZone.GetUtcOffset(DateTime.UtcNow).TotalMinutes,
             Description = reader.Text("/proc/sys/kernel/version"),
             FreePhysicalMemory = available,
             FreeSpaceInPagingFiles = swapFree,

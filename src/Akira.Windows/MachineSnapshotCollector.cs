@@ -1,7 +1,7 @@
 namespace Vaporsoft.Akira.Windows;
 
 /// <summary>
-/// Collects a complete <see cref="MachineSnapshot"/> from WMI. The path and command line of other
+/// Collects a <see cref="MachineSnapshot"/> from WMI. The path and command line of other
 /// users' processes, and temperatures on some machines, need administrator rights.
 /// </summary>
 /// <param name="executor">Runs the WMI queries.</param>

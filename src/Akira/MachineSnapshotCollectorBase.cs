@@ -1,5 +1,6 @@
 using System.Net;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace Vaporsoft.Akira;
@@ -10,6 +11,10 @@ namespace Vaporsoft.Akira;
 /// </summary>
 public abstract class MachineSnapshotCollectorBase : IMachineSnapshotCollector
 {
+    // The limits of PeriodicTimer.
+    private static readonly TimeSpan ShortestInterval = TimeSpan.FromMilliseconds(1);
+    private static readonly TimeSpan LongestInterval = TimeSpan.FromMilliseconds(uint.MaxValue - 1);
+
     private readonly MachineSnapshotOptions _options;
     private bool _helperChecked;
 
@@ -19,6 +24,8 @@ public abstract class MachineSnapshotCollectorBase : IMachineSnapshotCollector
     {
         _options = options ?? new MachineSnapshotOptions();
     }
+
+    private bool NeedsElevation => _options.RequestElevation && !Environment.IsPrivilegedProcess;
 
     /// <summary>Creates the providers for a complete snapshot.</summary>
     /// <param name="options">What to include.</param>
@@ -40,7 +47,7 @@ public abstract class MachineSnapshotCollectorBase : IMachineSnapshotCollector
     public async Task<MachineSnapshot> CollectAsync(CancellationToken cancellationToken = default)
     {
         MachineSnapshot? elevated = null;
-        if (_options.RequestElevation && !Environment.IsPrivilegedProcess)
+        if (NeedsElevation)
         {
             if (!_helperChecked)
             {
@@ -48,12 +55,42 @@ public abstract class MachineSnapshotCollectorBase : IMachineSnapshotCollector
                     $"{nameof(MachineSnapshotOptions.RequestElevation)} needs a call to {nameof(TryRunHelperAsync)} at the start of the application.");
             }
 
-            // On another thread, because starting the helper blocks until the user answers.
-            elevated = await Task.Run(
-                () => ElevatedHelper.RequestAsync(_options, cancellationToken), cancellationToken).ConfigureAwait(false);
+            if (CreateProtectedProviders(_options).Select(_options.Types) is not null)
+            {
+                // On another thread, because starting the helper blocks until the user answers.
+                elevated = await Task.Run(
+                    () => RequestHelperAsync(cancellationToken), cancellationToken).ConfigureAwait(false);
+            }
         }
 
         return await CollectAsync(elevated, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
+    public IAsyncEnumerable<MachineSnapshot> PollAsync(
+        TimeSpan interval, CancellationToken cancellationToken = default)
+    {
+        // Checked here, because the iterator does not run until the caller asks for a snapshot.
+        ArgumentOutOfRangeException.ThrowIfLessThan(interval, ShortestInterval);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(interval, LongestInterval);
+        if (NeedsElevation)
+        {
+            throw new InvalidOperationException(
+                $"Polling cannot use {nameof(MachineSnapshotOptions.RequestElevation)}, because it would ask the user again for every snapshot. Turn it off, or run the application as administrator or root.");
+        }
+
+        return PollAsync(interval, TimeProvider.System, cancellationToken);
+    }
+
+    internal async IAsyncEnumerable<MachineSnapshot> PollAsync(
+        TimeSpan interval, TimeProvider time, [EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        using var timer = new PeriodicTimer(interval, time);
+        do
+        {
+            yield return await CollectAsync(cancellationToken).ConfigureAwait(false);
+        }
+        while (await timer.WaitForNextTickAsync(cancellationToken).ConfigureAwait(false));
     }
 
     internal async Task<bool> TryRunHelperAsync(string[] commandLine, CancellationToken cancellationToken)
@@ -62,19 +99,27 @@ public abstract class MachineSnapshotCollectorBase : IMachineSnapshotCollector
         if (!ElevatedHelper.TryParse(commandLine, out var pipeName, out var options))
             return false;
 
-        var snapshot = await RunAsync(CreateProtectedProviders(options), null, cancellationToken).ConfigureAwait(false);
+        var snapshot = await RunAsync(
+            CreateProtectedProviders(options), options.Types, null, cancellationToken).ConfigureAwait(false);
         await ElevatedHelper.SendAsync(snapshot, pipeName, cancellationToken).ConfigureAwait(false);
         return true;
     }
 
+    /// <summary>Asks the user for elevated rights. Tests replace it, so that they never ask.</summary>
+    internal virtual Task<MachineSnapshot?> RequestHelperAsync(CancellationToken cancellationToken) =>
+        ElevatedHelper.RequestAsync(_options, cancellationToken);
+
     /// <summary>Collects everything that the elevated helper has not collected already.</summary>
     internal Task<MachineSnapshot> CollectAsync(MachineSnapshot? elevated, CancellationToken cancellationToken) =>
-        RunAsync(CreateProviders(_options), elevated, cancellationToken);
+        RunAsync(CreateProviders(_options), _options.Types, elevated, cancellationToken);
 
     // Runs on a thread pool thread, and so do the providers, because they block while they read.
+    // A read can block forever, so cancelling does not wait for it.
     private static Task<MachineSnapshot> RunAsync(
-        MachineSnapshotProviders providers, MachineSnapshot? collected, CancellationToken cancellationToken)
+        MachineSnapshotProviders available, SnapshotTypes types, MachineSnapshot? collected,
+        CancellationToken cancellationToken)
     {
+        var providers = available.Select(types) ?? new MachineSnapshotProviders();
         return Task.Run(async () =>
         {
             var collectedAtUtc = DateTimeOffset.UtcNow;
@@ -143,10 +188,10 @@ public abstract class MachineSnapshotCollectorBase : IMachineSnapshotCollector
                 VideoControllers = await videoControllers,
                 Volumes = await volumes,
             };
-        }, cancellationToken);
+        }, cancellationToken).WaitAsync(cancellationToken);
 
         Task<SnapshotResult<T>?> Start<T>(ISnapshotProvider<T>? provider, SnapshotResult<T>? existing) =>
-            provider is null || existing is not null
+            provider is null || existing is { Success: true }
                 ? Task.FromResult(existing)
                 : Task.Run<SnapshotResult<T>?>(
                     async () => await provider.GetSnapshotAsync(cancellationToken), cancellationToken);

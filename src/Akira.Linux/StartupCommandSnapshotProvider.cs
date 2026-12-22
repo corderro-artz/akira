@@ -21,7 +21,7 @@ public sealed class StartupCommandSnapshotProvider(ILinuxSystem system)
         from file in reader.List(directory)
         where file.EndsWith(".desktop", StringComparison.Ordinal)
         let path = $"{directory}/{file}"
-        let settings = reader.KeyValues(path, '=')
+        let settings = reader.UserKeyValues(path)
         where settings.Get("Hidden") != "true" && settings.Get("Exec") is not null
         let name = settings.Get("Name")
         select new StartupCommandSnapshot

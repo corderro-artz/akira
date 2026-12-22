@@ -34,9 +34,9 @@ public class SystemProviderTests
                 ["vm.swapusage"] = Numbers(2048 * 1024, 1024 * 1024, 1024 * 1024),
                 ["kern.boottime"] = Numbers(1_797_963_604, 0),
                 ["kern.maxproc"] = 3132,
+                [Processes.Table] = new byte[Processes.EntrySize * 2],
             },
             Mounts = [new("/dev/disk1s5s1", "/", "apfs")],
-            Processes = [new(1, 0, "launchd"), new(83, 1, "logd")],
         };
 
         var os = await Data(new OperatingSystemSnapshotProvider(system));
@@ -236,7 +236,7 @@ public class SystemProviderTests
     {
         var system = new FakeMacOSSystem { Environment = new() { ["TOKEN"] = "secret", ["USER"] = "ann" } };
 
-        var variable = (await Data(new EnvironmentSnapshotProvider(system, includeValues: false)))[0];
+        var variable = (await Data(new EnvironmentSnapshotProvider(system)))[0];
 
         Assert.Equal(("TOKEN", null, "ann"), (variable.Name, variable.VariableValue, variable.UserName));
     }
@@ -326,6 +326,17 @@ public class SystemProviderTests
     [Fact]
     public async Task Time_zone_is_mapped() =>
         Assert.Equal(TimeZoneInfo.Local.Id, (await Data(new TimeZoneSnapshotProvider(new FakeMacOSSystem()))).SettingID);
+
+    [Fact]
+    public async Task Time_zone_is_the_one_linked_now()
+    {
+        if (Environment.GetEnvironmentVariable("TZ") is not null)
+            return;
+
+        var system = new FakeMacOSSystem { Links = { ["/etc/localtime"] = "/var/db/timezone/zoneinfo/Asia/Tokyo" } };
+
+        Assert.Equal(540, (await Data(new TimeZoneSnapshotProvider(system))).Bias);
+    }
 
     private static ProcessInfo Shell => new(500, 1, "zsh")
     {

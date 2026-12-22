@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Vaporsoft.Akira;
 using Vaporsoft.Akira.Windows;
 
@@ -131,6 +132,53 @@ public class MachineSnapshotCollectorTests
         Assert.Null(snapshot.Domain);
     }
 
+    [Fact]
+    public async Task PollAsync_queries_only_the_selected_types()
+    {
+        var executor = new RecordingExecutor();
+        var collector = new MachineSnapshotCollector(
+            executor, new MachineSnapshotOptions { Types = SnapshotTypes.Network });
+
+        await foreach (var snapshot in collector.PollAsync(TimeSpan.FromHours(1)))
+        {
+            Assert.True(snapshot.NetworkAdapters!.Success);
+            Assert.Null(snapshot.Processes);
+            break;
+        }
+
+        Assert.Equal(
+            ["SELECT * FROM Win32_NetworkAdapter", "SELECT * FROM Win32_NetworkAdapterConfiguration"],
+            executor.Queries.Order());
+    }
+
+    [Fact]
+    public async Task CollectAsync_queries_every_class_once()
+    {
+        var executor = new RecordingExecutor();
+
+        await new MachineSnapshotCollector(executor).CollectAsync();
+
+        // The others read the processor counters, which takes two readings.
+        var classes = executor.Queries.Where(query => query.StartsWith("SELECT * ", StringComparison.Ordinal)).ToArray();
+        Assert.Equal(26, classes.Length);
+        Assert.Distinct(classes);
+        Assert.Equal(28, executor.Queries.Count);
+    }
+
+    // ---------------------------------------------------------------------------
+    // Helper: fake executor that records every query.
+    // ---------------------------------------------------------------------------
+    private sealed class RecordingExecutor : IWmiQueryExecutor
+    {
+        public ConcurrentQueue<string> Queries { get; } = [];
+
+        public IReadOnlyList<IReadOnlyDictionary<string, object?>> Query(string wmiNamespace, string wqlQuery, CancellationToken cancellationToken = default)
+        {
+            Queries.Enqueue(wqlQuery);
+            return [];
+        }
+    }
+
     // ---------------------------------------------------------------------------
     // Helper: fake executor that throws only for a specific WQL query string.
     // ---------------------------------------------------------------------------
@@ -141,7 +189,7 @@ public class MachineSnapshotCollectorTests
         public SelectiveThrowingExecutor(string failQuery) => _failQuery = failQuery;
 
         public IReadOnlyList<IReadOnlyDictionary<string, object?>> Query(
-            string wmiNamespace, string wqlQuery)
+            string wmiNamespace, string wqlQuery, CancellationToken cancellationToken = default)
         {
             if (wqlQuery == _failQuery)
                 throw new InvalidOperationException($"Simulated failure for: {wqlQuery}");

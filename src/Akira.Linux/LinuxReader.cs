@@ -8,8 +8,15 @@ internal sealed class LinuxReader(ILinuxSystem system, CancellationToken cancell
 
     public string? HostName => Text("/proc/sys/kernel/hostname");
 
+    public TimeZoneInfo TimeZone =>
+        TimeZones.Current(system.ReadLink("/etc/localtime"), Environment.GetEnvironmentVariable("TZ"));
+
     public byte[]? Bytes(string path) =>
         Allowed(path, () => system.ReadBytes(path)) is { Length: > 0 } bytes ? bytes : null;
+
+    /// <summary>Reads <c>key=value</c> lines of a file that any user can replace.</summary>
+    public Dictionary<string, string> UserKeyValues(string path) =>
+        Parse.KeyValues(Allowed(path, () => system.ReadUserText(path))?.Split('\n') ?? [], '=');
 
     /// <summary>Returns the last segment of a link target, such as the driver a device links to.</summary>
     public string? LinkName(string path) => system.ReadLink(path)?.TrimEnd('/').Split('/')[^1];

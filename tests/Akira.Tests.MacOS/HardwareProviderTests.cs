@@ -326,7 +326,7 @@ public class HardwareProviderTests
                 [
                     new("IntelAccelerator", "IntelAccelerator", new Dictionary<string, object?>
                     {
-                        ["VRAM,totalMB"] = 1536L,
+                        ["VRAM,totalMB"] = 8192L,
                         ["CFBundleIdentifier"] = "com.apple.driver.AppleIntelCFLGraphics",
                     }, display),
                 ],
@@ -338,7 +338,7 @@ public class HardwareProviderTests
 
         Assert.Equal("Intel UHD Graphics 630", card.Name);
         Assert.Equal("Intel", card.AdapterCompatibility);
-        Assert.Equal(1536u << 20, card.AdapterRAM);
+        Assert.Equal(8192ul << 20, card.AdapterRAM);
         Assert.Equal((3840u, 2160u, 60u), (card.CurrentHorizontalResolution, card.CurrentVerticalResolution, card.CurrentRefreshRate));
     }
 

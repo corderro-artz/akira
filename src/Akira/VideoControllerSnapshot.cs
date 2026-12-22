@@ -15,7 +15,7 @@ public sealed class VideoControllerSnapshot
     public string? AdapterDACType { get; init; }
 
     /// <summary>Memory size of the video adapter in bytes.</summary>
-    public uint? AdapterRAM { get; init; }
+    public ulong? AdapterRAM { get; init; }
 
     /// <summary>Availability and status of the device.</summary>
     public ushort? Availability { get; init; }

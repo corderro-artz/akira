@@ -302,13 +302,16 @@ public class HardwareProviderTests
         .Link("/sys/class/drm/card0/device", "../../../0000:0b:00.0");
 
         var card = Assert.Single(await Read(new VideoControllerSnapshotProvider(system)));
+        // The names are kept, because the file is large and does not change.
+        system.Add("/usr/share/misc/pci.ids", "");
+        Assert.Equal("Navi 21", Assert.Single(await Read(new VideoControllerSnapshotProvider(system))).Name);
         var monitor = Assert.Single(await Read(new DesktopMonitorSnapshotProvider(system)));
 
         Assert.Equal("Navi 21", card.Name);
         Assert.Equal("AMD/ATI", card.AdapterCompatibility);
         Assert.Equal("amdgpu", card.InstalledDisplayDrivers);
         Assert.Equal("0000:0b:00.0", card.PNPDeviceID);
-        Assert.Equal(uint.MaxValue, card.AdapterRAM);
+        Assert.Equal(17163091968UL, card.AdapterRAM);
         Assert.Equal(3840U, card.CurrentHorizontalResolution);
         Assert.Equal("DELL U2720Q", monitor.Name);
         Assert.Equal("DEL", monitor.MonitorManufacturer);

@@ -199,7 +199,7 @@ public class ProviderResilienceTests
 
     private sealed class CancellingExecutor(CancellationTokenSource cts) : IWmiQueryExecutor
     {
-        public IReadOnlyList<IReadOnlyDictionary<string, object?>> Query(string wmiNamespace, string wqlQuery)
+        public IReadOnlyList<IReadOnlyDictionary<string, object?>> Query(string wmiNamespace, string wqlQuery, CancellationToken cancellationToken = default)
         {
             cts.Cancel();
             return [GoodRow];
@@ -208,9 +208,9 @@ public class ProviderResilienceTests
 
     private sealed class SchemaTypedExecutor : IWmiQueryExecutor
     {
-        public IReadOnlyList<IReadOnlyDictionary<string, object?>> Query(string wmiNamespace, string wqlQuery)
+        public IReadOnlyList<IReadOnlyDictionary<string, object?>> Query(string wmiNamespace, string wqlQuery, CancellationToken cancellationToken = default)
         {
-            using var wmiClass = new ManagementClass(wmiNamespace, wqlQuery["SELECT * FROM ".Length..], null);
+            using var wmiClass = new ManagementClass(wmiNamespace, wqlQuery.Split(" FROM ")[1].Split(' ')[0], null);
             var row = new Dictionary<string, object?>();
             try
             {

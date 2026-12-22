@@ -83,7 +83,10 @@ public sealed class ProcessorSnapshot
     /// <summary>Definition of the processor type based on CPUID.</summary>
     public ushort? Level { get; init; }
 
-    /// <summary>Load capacity of the processor as a percentage.</summary>
+    /// <summary>
+    /// Percentage of the time that the processors were busy, over about a second. If the machine has
+    /// several processors, this is the average of all of them. Only read on Windows.
+    /// </summary>
     public ushort? LoadPercentage { get; init; }
 
     /// <summary>Processor manufacturer.</summary>

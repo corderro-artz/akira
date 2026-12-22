@@ -19,7 +19,7 @@ public sealed class ComputerSystemSnapshotProvider(ILinuxSystem system)
         {
             Caption = host,
             ChassisSKUNumber = Dmi.Value(reader, "chassis_sku"),
-            CurrentTimeZone = (short)TimeZoneInfo.Local.GetUtcOffset(DateTime.UtcNow).TotalMinutes,
+            CurrentTimeZone = (short)reader.TimeZone.GetUtcOffset(DateTime.UtcNow).TotalMinutes,
             DNSHostName = host,
             Domain = domain is "(none)" ? null : domain,
             // Only x86 processors report this.

@@ -375,8 +375,8 @@ public class SystemProviderTests
             { "/proc/self/environ", "PATH=/bin\0API_KEY=a=b\0USER=me\0" },
         };
 
-        var with = await Read(new EnvironmentSnapshotProvider(system));
-        var without = await Read(new EnvironmentSnapshotProvider(system, includeValues: false));
+        var with = await Read(new EnvironmentSnapshotProvider(system, includeValues: true));
+        var without = await Read(new EnvironmentSnapshotProvider(system));
 
         Assert.Equal("a=b", with.Single(v => v.Name == "API_KEY").VariableValue);
         Assert.True(with.Single(v => v.Name == "PATH").SystemVariable);

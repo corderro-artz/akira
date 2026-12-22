@@ -109,24 +109,24 @@ public class DataCoverageTests
         ("Name", "API_KEY"), ("VariableValue", "secret"), ("CommandLine", "app --token secret"));
 
     [Fact]
-    public async Task Collector_defaults_include_environment_values_but_not_command_lines()
+    public async Task Collector_leaves_out_secrets_by_default()
     {
         var snapshot = await new MachineSnapshotCollector(SecretsRow).CollectAsync();
-
-        Assert.Equal("secret", snapshot.EnvironmentVariables!.Data![0].VariableValue);
-        Assert.Null(snapshot.Processes!.Data![0].CommandLine);
-    }
-
-    [Fact]
-    public async Task Collector_can_leave_out_environment_values()
-    {
-        var options = new MachineSnapshotOptions { IncludeEnvironmentValues = false };
-
-        var snapshot = await new MachineSnapshotCollector(SecretsRow, options).CollectAsync();
 
         var variable = snapshot.EnvironmentVariables!.Data![0];
         Assert.Equal("API_KEY", variable.Name);
         Assert.Null(variable.VariableValue);
+        Assert.Null(snapshot.Processes!.Data![0].CommandLine);
+    }
+
+    [Fact]
+    public async Task Collector_can_include_environment_values()
+    {
+        var options = new MachineSnapshotOptions { IncludeEnvironmentValues = true };
+
+        var snapshot = await new MachineSnapshotCollector(SecretsRow, options).CollectAsync();
+
+        Assert.Equal("secret", snapshot.EnvironmentVariables!.Data![0].VariableValue);
     }
 
     [Fact]

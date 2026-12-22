@@ -15,6 +15,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="Akira.Tests.Windows" />
     <ProjectReference Include="..\Akira\Akira.csproj" />
   </ItemGroup>
 

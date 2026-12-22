@@ -37,8 +37,8 @@ public sealed class VideoControllerSnapshotProvider(IMacOSSystem system)
                     _ => null,
                 }
                 : null,
-            // Apple silicon has none of its own. The property holds at most 4 GB, as on Windows.
-            AdapterRAM = Parse.UInt(card.Properties.Number("VRAM,totalMB") << 20),
+            // Apple silicon has none of its own.
+            AdapterRAM = card.Properties.Number("VRAM,totalMB") << 20,
             Caption = name,
             CurrentHorizontalResolution = Known(display?.Width),
             CurrentRefreshRate = Known((uint?)display?.RefreshRate),
