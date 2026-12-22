@@ -5,7 +5,7 @@
 
 **A cross-platform .NET system state snapshot library.**
 
-Akira captures a complete, point-in-time snapshot of a machine's hardware and software state and returns it as a single, serializable .NET object. Every property is strongly typed, every DTO is immutable, and JSON serialization is source-generated, so the core library and the Linux providers work with [Native AOT](#native-aot). Use it for fleet inventory, diagnostics dashboards, change detection, compliance auditing, or anywhere you need a structured view of what a machine looks like right now.
+Akira captures a complete, point-in-time snapshot of a machine's hardware and software state and returns it as a single, serializable .NET object. Every property is strongly typed, every DTO is immutable, and JSON serialization is source-generated, so the core library and the Linux and macOS providers work with [Native AOT](#native-aot). Use it for fleet inventory, diagnostics dashboards, change detection, compliance auditing, or anywhere you need a structured view of what a machine looks like right now.
 
 [![CI](https://github.com/corderro-artz/akira/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/corderro-artz/akira/actions/workflows/ci.yml)
 
@@ -47,7 +47,7 @@ Akira provides 26 snapshot types covering BIOS, CPU, GPU, disks, memory, network
 | Immutable DTOs | Every property is `{ get; init; }` with full nullable annotations |
 | `MachineSnapshot` | One envelope object that bundles everything with metadata and timing |
 | `SnapshotResult<T>` | Typed result wrapper with `Ok` / `Fail` / `Unsupported` factory methods |
-| Native AOT | Supported by the core library and the Linux providers, but not by the Windows providers. See [Native AOT](#native-aot) |
+| Native AOT | Supported by the core library and the Linux and macOS providers, but not by the Windows providers. See [Native AOT](#native-aot) |
 | Multi-platform | Core DTOs are platform-agnostic; providers are shipped per-platform |
 
 ## Requirements
@@ -210,13 +210,9 @@ akira/
 
 ### Data Flow
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/data-flow-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="docs/diagrams/data-flow-light.svg">
-  <img alt="Akira data flow: an application calls ISnapshotProvider&lt;T&gt;.GetSnapshotAsync(), which fans out to the Windows, Linux and macOS providers and their native APIs, then converges on SnapshotResult&lt;T&gt;, MachineSnapshot and AkiraJsonContext." src="docs/diagrams/data-flow-light.svg">
-</picture>
+![Akira data flow: an application calls ISnapshotProvider.GetSnapshotAsync(), which fans out to the Windows, Linux and macOS providers and their native APIs, then converges on SnapshotResult, MachineSnapshot and AkiraJsonContext.](https://raw.githubusercontent.com/corderro-artz/akira/main/docs/diagrams/data-flow-dark.svg)
 
-<sub>Source: <a href="docs/diagrams/data-flow.mmd"><code>docs/diagrams/data-flow.mmd</code></a></sub>
+Source: [docs/diagrams/data-flow.mmd](https://github.com/corderro-artz/akira/blob/main/docs/diagrams/data-flow.mmd)
 
 Each platform package ships providers that implement `ISnapshotProvider<T>` using native OS APIs. The core `Vaporsoft.Akira` package contains only the DTOs, the interface, `SnapshotResult<T>`, and the AOT-safe JSON serialization context — it has **zero dependencies**.
 
