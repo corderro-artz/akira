@@ -64,6 +64,9 @@ jobs:
       - name: Test Linux providers
         run: dotnet test tests/Akira.Tests.Linux --configuration Release --no-build
 
+      - name: Test macOS providers
+        run: dotnet test tests/Akira.Tests.MacOS --configuration Release --no-build
+
   pack-and-publish:
     needs: [build-and-test, cross-platform]
     if: github.event_name == 'release'

@@ -1,5 +1,3 @@
-using System.Diagnostics;
-
 namespace Vaporsoft.Akira.Linux;
 
 /// <summary>
@@ -22,40 +20,6 @@ public abstract class LinuxSnapshotProvider<TSnapshot> : ISnapshotProvider<TSnap
     private protected abstract TSnapshot Read(LinuxReader reader);
 
     /// <inheritdoc />
-    public Task<SnapshotResult<TSnapshot>> GetSnapshotAsync(CancellationToken cancellationToken = default)
-    {
-        if (cancellationToken.IsCancellationRequested)
-            return Task.FromCanceled<SnapshotResult<TSnapshot>>(cancellationToken);
-
-        var sw = Stopwatch.StartNew();
-        try
-        {
-            var reader = new LinuxReader(_system, cancellationToken);
-            var data = Read(reader);
-            cancellationToken.ThrowIfCancellationRequested();
-
-            return Task.FromResult(SnapshotResult<TSnapshot>.Ok(
-                data, SourceName, sw.Elapsed.TotalMilliseconds, reader.Warnings));
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            return Task.FromCanceled<SnapshotResult<TSnapshot>>(cancellationToken);
-        }
-        catch (LinuxSourceMissingException ex)
-        {
-            return Task.FromResult(SnapshotResult<TSnapshot>.Unsupported(
-                SourceName, ex.Message, sw.Elapsed.TotalMilliseconds));
-        }
-        catch (UnauthorizedAccessException)
-        {
-            // Values that are only part of a snapshot become warnings. This is for the whole source.
-            return Task.FromResult(SnapshotResult<TSnapshot>.Fail(
-                SourceName, $"{SourceName}: permission denied. Reading it needs root.", sw.Elapsed.TotalMilliseconds));
-        }
-        catch (Exception ex)
-        {
-            return Task.FromResult(
-                SnapshotResult<TSnapshot>.Fail(SourceName, ex.Message, sw.Elapsed.TotalMilliseconds));
-        }
-    }
+    public Task<SnapshotResult<TSnapshot>> GetSnapshotAsync(CancellationToken cancellationToken = default) =>
+        ProviderRunner.RunAsync(SourceName, new LinuxReader(_system, cancellationToken), Read, cancellationToken);
 }

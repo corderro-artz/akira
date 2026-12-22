@@ -18,6 +18,7 @@ dotnet test --configuration Release
 dotnet test tests/Akira.Tests --configuration Release
 dotnet test tests/Akira.Tests.Windows --configuration Release
 dotnet test tests/Akira.Tests.Linux --configuration Release
+dotnet test tests/Akira.Tests.MacOS --configuration Release
 
 # Run a specific test by name filter
 dotnet test tests/Akira.Tests.Windows --configuration Release --filter "DisplayName~ProcessorSnapshot"
@@ -32,7 +33,7 @@ dotnet format --verify-no-changes
 node docs/diagrams/check.mjs
 ```
 
-> The whole solution builds on any OS, but running `Akira.Tests.Windows` requires Windows (it uses WMI). `Akira.Tests` and `Akira.Tests.Linux` run on any OS (`net10.0`); one Linux test reads the real machine and only checks something on Linux.
+> The whole solution builds on any OS, but running `Akira.Tests.Windows` requires Windows (it uses WMI). The other test projects run on any OS (`net10.0`). `Akira.Tests.Linux` and `Akira.Tests.MacOS` each have one test that reads the real machine and only checks something on that OS.
 
 ## Architecture
 
@@ -43,10 +44,12 @@ src/
   Akira/            Core library — DTOs, ISnapshotProvider<T>, SnapshotResult<T>, MachineSnapshot, AkiraJsonContext  (net10.0, zero dependencies)
   Akira.Windows/    WMI-based providers, MachineSnapshotCollector  (net10.0-windows, depends on System.Management)
   Akira.Linux/      procfs/sysfs providers, MachineSnapshotCollector  (net10.0, AOT-compatible, depends only on Akira)
-  Akira.MacOS/      Planned — IOKit/sysctl providers
+  Akira.MacOS/      IOKit/sysctl providers, MachineSnapshotCollector  (net10.0, AOT-compatible, depends only on Akira)
+  Shared/           Internal source files compiled into both Akira.Linux and Akira.MacOS
 tests/
   Akira.Tests/              Core DTO and JSON serialization tests  (net10.0)
   Akira.Tests.Linux/        Linux provider tests using FakeLinuxSystem  (net10.0)
+  Akira.Tests.MacOS/        macOS provider tests using FakeMacOSSystem  (net10.0)
   Akira.Tests.Windows/      Windows provider tests using FakeWmiQueryExecutor  (net10.0-windows)
 ```
 
@@ -59,7 +62,7 @@ Project and folder names are `Akira.*`, but namespaces and package IDs are `Vapo
 - **`SnapshotResult<T>`** — immutable result wrapper. Create via factory methods: `Ok(data, source, durationMs, warnings)`, `Fail(source, error, durationMs)`, `Unsupported(source, error, durationMs)`.
 - **`MachineSnapshot`** — sealed aggregate envelope holding one `SnapshotResult<T>` per snapshot type plus machine identification metadata.
 - **`MachineSnapshotCollectorBase`** — runs all providers concurrently, adds the metadata, and merges in what the elevated helper collected. Each platform only lists its providers: all of them in `CreateProviders`, and in `CreateProtectedProviders` those that return more as administrator or root.
-- **`ElevatedHelper`** (internal) — starts the application a second time through UAC, `sudo` or `pkexec`, and receives a `MachineSnapshot` over a named pipe. The helper gets its options from its arguments, so an option that affects a protected provider must be added there. Providers never prompt, and leave values they may not read null instead of looking for them elsewhere.
+- **`ElevatedHelper`** (internal) — starts the application a second time through UAC, `sudo`, `pkexec` or the macOS password dialog, and receives a `MachineSnapshot` over a named pipe. The helper gets its options from its arguments, so an option that affects a protected provider must be added there. Providers never prompt, and leave values they may not read null instead of looking for them elsewhere.
 - **`AkiraJsonContext`** — `System.Text.Json` source-generated context. Every new snapshot type and its `SnapshotResult<T>` wrappers **must** be registered here with `[JsonSerializable]` attributes to maintain AOT compatibility.
 
 All DTOs use `{ get; init; }` properties with full nullable annotations and are intentionally immutable.
@@ -83,6 +86,12 @@ Providers extend **`LinuxSnapshotProvider<TSnapshot>`** and implement `Read(Linu
 
 `LinuxReader` returns null for a missing file and turns a denied one into a warning (`IsPartial`). If the main source is denied, let the `UnauthorizedAccessException` escape, and the base class returns `Fail`. Call `RequireDirectory` on the main source so that a machine without it reports `IsSupported = false`. Keep Win32 units and codes, and leave properties with no Linux equivalent null. Do not query the size of a network mount: it can block forever.
 
+### macOS provider pattern (src/Akira.MacOS/)
+
+Providers extend **`MacOSSnapshotProvider<TSnapshot>`** and implement `Read(MacOSReader)`, with the same rules for missing and denied sources as on Linux. All access goes through `IMacOSSystem`, so tests use `FakeMacOSSystem`. Do not start other programs.
+
+`MacOSSystem` is the only class that calls the system: `NativeMethods` holds the P/Invoke declarations, and `Registry`, `Kernel`, `Processes`, `Sensors` and `CoreFoundation` each wrap one source. Structures are read by offset from byte buffers. The two architectures differ: `getfsstat` needs the `$INODE64` entry point on Intel, and Apple silicon has no SMBIOS table, board ID or CPU vendor. Release what functions with `Create` or `Copy` in their name return (`CoreFoundation.Take` does). Unit tests cannot find mistakes in native code, so check changes on a real Mac.
+
 ### Testing Windows providers
 
 Use `FakeWmiQueryExecutor` (in `tests/Akira.Tests.Windows/`) to inject pre-configured rows without a real WMI connection:
@@ -103,9 +112,9 @@ var result = await provider.GetSnapshotAsync();
 2. Register `[JsonSerializable(typeof(NewSnapshot))]` and `[JsonSerializable(typeof(SnapshotResult<NewSnapshot>))]` in `AkiraJsonContext.cs`.
 3. Add the `SnapshotResult<NewSnapshot>?` property to `MachineSnapshot`.
 4. Implement a provider in `src/Akira.Windows/` by extending `WmiSnapshotProvider<T>` or `WmiCollectionSnapshotProvider<T>`.
-5. Implement the Linux provider in `src/Akira.Linux/` by extending `LinuxSnapshotProvider<T>`.
-6. Add the type to `MachineSnapshotProviders` and `MachineSnapshotCollectorBase`, and both providers to the `MachineSnapshotCollector` of their package.
-7. Add provider tests using `FakeWmiQueryExecutor` and `FakeLinuxSystem`.
+5. Implement the Linux provider in `src/Akira.Linux/` by extending `LinuxSnapshotProvider<T>`, and the macOS provider in `src/Akira.MacOS/` by extending `MacOSSnapshotProvider<T>`.
+6. Add the type to `MachineSnapshotProviders` and `MachineSnapshotCollectorBase`, and the providers to the `MachineSnapshotCollector` of their package.
+7. Add provider tests using `FakeWmiQueryExecutor`, `FakeLinuxSystem` and `FakeMacOSSystem`.
 
 ## Deployment
 
