@@ -2,7 +2,7 @@
 
   <!-- Shared by every library. All packages are released together with one version. -->
   <PropertyGroup>
-    <Version>0.3.4-alpha</Version>
+    <Version>0.4.0-alpha</Version>
     <Authors>Corderro Artz</Authors>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
