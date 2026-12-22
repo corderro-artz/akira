@@ -710,8 +710,8 @@ public class CollectionProviderMapTests
             ["CurrentTemperature"] = 3132U,
             ["CriticalTripPoint"] = 3732U,
             ["PassiveTripPoint"] = 3632U,
-            ["ActiveTripPoint"] = 3432U,
-            ["ActiveTripPointCount"] = 1U,
+            ["ActiveTripPoint"] = new uint[] { 3432U, 3532U },
+            ["ActiveTripPointCount"] = 2U,
             ["SamplingPeriod"] = 0U,
             ["ThermalConstant1"] = 0U,
             ["ThermalConstant2"] = 0U,
@@ -725,6 +725,7 @@ public class CollectionProviderMapTests
         Assert.True(d.Active);
         Assert.Equal(3132U, d.CurrentTemperature);
         Assert.Equal(3732U, d.CriticalTripPoint);
+        Assert.Equal(new uint[] { 3432U, 3532U }, d.ActiveTripPoint);
     }
 
     [Fact]

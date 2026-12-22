@@ -20,7 +20,7 @@ public sealed class ThermalZoneTemperatureSnapshotProvider : WmiCollectionSnapsh
     protected override ThermalZoneTemperatureSnapshot Map(IReadOnlyDictionary<string, object?> p) => new()
     {
         Active = WmiValueConverter.AsBool(p.GetValueOrDefault("Active")),
-        ActiveTripPoint = WmiValueConverter.AsUInt32(p.GetValueOrDefault("ActiveTripPoint")),
+        ActiveTripPoint = WmiValueConverter.AsUInt32Array(p.GetValueOrDefault("ActiveTripPoint")),
         ActiveTripPointCount = WmiValueConverter.AsUInt32(p.GetValueOrDefault("ActiveTripPointCount")),
         CriticalTripPoint = WmiValueConverter.AsUInt32(p.GetValueOrDefault("CriticalTripPoint")),
         CurrentTemperature = WmiValueConverter.AsUInt32(p.GetValueOrDefault("CurrentTemperature")),

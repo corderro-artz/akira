@@ -249,7 +249,7 @@ public interface ISnapshotProvider<TSnapshot>
 | `Success` | `bool` | Whether collection succeeded |
 | `IsSupported` | `bool` | Whether this type is supported on the current platform |
 | `Error` | `string?` | Error message on failure |
-| `Warnings` | `string[]?` | Non-fatal warnings |
+| `Warnings` | `string[]?` | Non-fatal warnings, such as properties that could not be read |
 | `Source` | `string?` | Provider identifier (e.g. `"WMI:Win32_Processor"`) |
 | `CollectedAtUtc` | `DateTimeOffset` | UTC timestamp of collection |
 | `DurationMs` | `double` | Collection duration in milliseconds |
@@ -263,13 +263,24 @@ SnapshotResult<T>.Fail(source, error, durationMs)
 SnapshotResult<T>.Unsupported(source)
 ```
 
+If the Windows providers cannot read a property, they leave it `null`, add a warning, and set `IsPartial`. If WMI does not have the class on this machine, `IsSupported` is `false`. Cancelling the token throws `OperationCanceledException`; every other error is returned in the result.
+
 ### `MachineSnapshot`
 
 A sealed class that aggregates every `SnapshotResult<T>` into one serializable envelope with machine identification (`MachineName`, `DnsHostName`, `Domain`), OS info (`OsDescription`, `OsVersion`), and collection metadata (`CollectedAtUtc`, `AkiraVersion`).
 
+### `IMachineSnapshotCollector`
+
+```csharp
+public interface IMachineSnapshotCollector
+{
+    Task<MachineSnapshot> CollectAsync(CancellationToken cancellationToken = default);
+}
+```
+
 ### `MachineSnapshotCollector`
 
-A convenience class in `Vaporsoft.Akira.Windows` that collects all 26 snapshots and metadata in a single `CollectAsync()` call. Accepts an `IWmiQueryExecutor` and supports `CancellationToken`.
+The `IMachineSnapshotCollector` in `Vaporsoft.Akira.Windows`. It collects all 26 snapshots and metadata in a single `CollectAsync()` call. Accepts an `IWmiQueryExecutor` and supports `CancellationToken`.
 
 ### `AkiraJsonContext`
 

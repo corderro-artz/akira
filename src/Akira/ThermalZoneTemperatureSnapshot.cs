@@ -8,8 +8,8 @@ public sealed class ThermalZoneTemperatureSnapshot
     /// <summary>Whether the thermal zone is active.</summary>
     public bool? Active { get; init; }
 
-    /// <summary>Array of active trip point temperatures.</summary>
-    public uint? ActiveTripPoint { get; init; }
+    /// <summary>Active trip point temperatures in tenths of degrees Kelvin.</summary>
+    public uint[]? ActiveTripPoint { get; init; }
 
     /// <summary>Number of active trip points.</summary>
     public uint? ActiveTripPointCount { get; init; }

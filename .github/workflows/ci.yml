@@ -35,8 +35,30 @@ jobs:
           name: test-results
           path: TestResults/*.trx
 
+  cross-platform:
+    name: Build and test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+          dotnet-quality: 'preview'
+
+      - name: Build
+        run: dotnet build --configuration Release -warnaserror
+
+      # Akira.Tests.Windows needs WMI, so only the core tests run here.
+      - name: Test
+        run: dotnet test tests/Akira.Tests --configuration Release --no-build
+
   pack-and-publish:
-    needs: build-and-test
+    needs: [build-and-test, cross-platform]
     if: github.event_name == 'release'
     runs-on: windows-latest
     permissions:

@@ -8,7 +8,7 @@ namespace Vaporsoft.Akira.Windows;
 /// Collects a complete <see cref="MachineSnapshot"/> using all available
 /// Windows WMI snapshot providers in a single call.
 /// </summary>
-public sealed class MachineSnapshotCollector
+public sealed class MachineSnapshotCollector : IMachineSnapshotCollector
 {
     private readonly IWmiQueryExecutor _executor;
 
@@ -33,7 +33,6 @@ public sealed class MachineSnapshotCollector
         // Capture synchronous metadata before launching parallel work.
         var machineName        = Environment.MachineName;
         var dnsHostName        = System.Net.Dns.GetHostName();
-        var domain             = Environment.UserDomainName;
         var osDescription      = RuntimeInformation.OSDescription;
         var osVersion          = Environment.OSVersion.VersionString;
         var runtimeDescription = RuntimeInformation.FrameworkDescription;
@@ -83,7 +82,7 @@ public sealed class MachineSnapshotCollector
         {
             MachineName                  = machineName,
             DnsHostName                  = dnsHostName,
-            Domain                       = domain,
+            Domain                       = computerSystemTask.Result.Data?.Domain,
             OsDescription                = osDescription,
             OsVersion                    = osVersion,
             RuntimeDescription           = runtimeDescription,

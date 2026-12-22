@@ -14,7 +14,7 @@ public sealed class MachineSnapshot
     /// <summary>DNS host name of the machine.</summary>
     public string? DnsHostName { get; init; }
 
-    /// <summary>Domain or workgroup of the machine.</summary>
+    /// <summary>Domain or workgroup of the machine, or <c>null</c> if it could not be read.</summary>
     public string? Domain { get; init; }
 
     /// <summary>Operating system description (e.g. "Microsoft Windows 11 Pro").</summary>
