@@ -1,0 +1,15 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Akira",
+  "description": "Cross-platform .NET library that captures the hardware and software state of a machine as one serializable object, once or at an interval, on Windows, Linux and macOS.",
+  "folders": ["docs/manual"],
+  "excludeFolders": ["docs/manual/internals"],
+  "rules": [
+    "Install the package for each platform the application runs on: Vaporsoft.Akira.Windows, Vaporsoft.Akira.Linux or Vaporsoft.Akira.MacOS. Each has its own MachineSnapshotCollector.",
+    "Create one MachineSnapshotCollector and reuse it. Set MachineSnapshotOptions.Types to collect only what the application needs, because collecting less is faster.",
+    "Check SnapshotResult<T>.Success before using Data. A failed type has an Error, and one that the machine does not have has IsSupported = false.",
+    "Values that could not be read are null. Handle null instead of assuming a default.",
+    "To repeat a snapshot, use PollAsync with await foreach instead of a loop with CollectAsync and a delay.",
+    "Convert to and from JSON with MachineSnapshot.ToJson and MachineSnapshot.FromJson, which also work with Native AOT."
+  ]
+}

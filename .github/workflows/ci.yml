@@ -126,6 +126,32 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  documentation:
+    name: Documentation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install the tools
+        run: |
+          dotnet tool restore
+          python -m pip install -r docs/requirements.txt
+
+      # The reference is generated from the comments in the code.
+      - name: Check that the reference is up to date
+        run: python docs/reference.py --check
+
+      - name: Build the manual
+        run: python -m mkdocs build --strict
+
   diagrams:
     name: Diagrams
     runs-on: ubuntu-latest

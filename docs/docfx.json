@@ -1,0 +1,11 @@
+{
+  "metadata": [
+    {
+      "src": [{ "src": "../src", "files": ["*/*.csproj"] }],
+      "output": "obj/reference",
+      "filter": "filter.yml",
+      "enumSortOrder": "declaringOrder",
+      "includePrivateMembers": true
+    }
+  ]
+}
