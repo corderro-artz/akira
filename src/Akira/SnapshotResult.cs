@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace Vaporsoft.Akira;
 
 /// <summary>
@@ -12,7 +14,12 @@ public sealed class SnapshotResult<T>
     /// <summary>Whether the platform and machine support the snapshot type.</summary>
     public bool IsSupported { get; init; } = true;
 
-    /// <summary>Whether the collection completed successfully.</summary>
+    /// <summary>
+    /// Whether the collection completed successfully. If so, <see cref="Data"/> is set, and
+    /// otherwise <see cref="Error"/>.
+    /// </summary>
+    [MemberNotNullWhen(true, nameof(Data))]
+    [MemberNotNullWhen(false, nameof(Error))]
     public bool Success { get; init; }
 
     /// <summary>Error message if collection failed.</summary>

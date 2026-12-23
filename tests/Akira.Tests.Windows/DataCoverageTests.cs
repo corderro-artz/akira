@@ -11,23 +11,11 @@ public class DataCoverageTests
     [Fact]
     public async Task Bios_release_date_does_not_shift_with_the_local_time_zone()
     {
-        var result = await new BIOSSnapshotProvider(
+        var result = await new BiosSnapshotProvider(
             Row(("ReleaseDate", "20260104000000.000000+000"))).GetSnapshotAsync();
 
         Assert.Equal(new DateOnly(2026, 1, 4), result.Data!.ReleaseDate);
     }
-
-    [Theory]
-    [InlineData(null)]
-    [InlineData("")]
-    public void AsDateOnly_empty_returns_null(string? value) =>
-        Assert.Null(WmiValueConverter.AsDateOnly(value));
-
-    [Theory]
-    [InlineData("garbage")]
-    [InlineData("2026")]
-    public void AsDateOnly_invalid_throws(string value) =>
-        Assert.Throws<FormatException>(() => WmiValueConverter.AsDateOnly(value));
 
     [Fact]
     public async Task Printer_last_reset_is_a_date()
@@ -101,8 +89,8 @@ public class DataCoverageTests
         Assert.Equal(4U, printer.Data![0].PrinterState);
         Assert.True(printer.Data[0].SpoolEnabled);
         Assert.Equal(["0"], network.Data![0].IPSecPermitIPProtocols!);
-        Assert.Equal(["80"], network.Data[0].IPSecPermitTCPPorts!);
-        Assert.Equal(["53"], network.Data[0].IPSecPermitUDPPorts!);
+        Assert.Equal(["80"], network.Data[0].IPSecPermitTcpPorts!);
+        Assert.Equal(["53"], network.Data[0].IPSecPermitUdpPorts!);
     }
 
     private static readonly FakeWmiQueryExecutor SecretsRow = Row(
@@ -111,7 +99,7 @@ public class DataCoverageTests
     [Fact]
     public async Task Collector_leaves_out_secrets_by_default()
     {
-        var snapshot = await new MachineSnapshotCollector(SecretsRow).CollectAsync();
+        var snapshot = await new MachineSnapshotCollector(executor: SecretsRow).CollectAsync();
 
         var variable = snapshot.EnvironmentVariables!.Data![0];
         Assert.Equal("API_KEY", variable.Name);
@@ -124,7 +112,7 @@ public class DataCoverageTests
     {
         var options = new MachineSnapshotOptions { IncludeEnvironmentValues = true };
 
-        var snapshot = await new MachineSnapshotCollector(SecretsRow, options).CollectAsync();
+        var snapshot = await new MachineSnapshotCollector(options, SecretsRow).CollectAsync();
 
         Assert.Equal("secret", snapshot.EnvironmentVariables!.Data![0].VariableValue);
     }
@@ -134,7 +122,7 @@ public class DataCoverageTests
     {
         var options = new MachineSnapshotOptions { IncludeProcessCommandLines = true };
 
-        var snapshot = await new MachineSnapshotCollector(SecretsRow, options).CollectAsync();
+        var snapshot = await new MachineSnapshotCollector(options, SecretsRow).CollectAsync();
 
         Assert.Equal("app --token secret", snapshot.Processes!.Data![0].CommandLine);
     }

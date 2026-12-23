@@ -12,8 +12,8 @@ public class AkiraJsonContextTests
         {
             MachineName = "TestPC",
             CollectedAtUtc = DateTimeOffset.UtcNow,
-            BIOS = SnapshotResult<BIOSSnapshot>.Ok(
-                new BIOSSnapshot { Caption = "BIOS v1.0", Manufacturer = "TestCorp" },
+            Bios = SnapshotResult<BiosSnapshot>.Ok(
+                new BiosSnapshot { Caption = "BIOS v1.0", Manufacturer = "TestCorp" },
                 "WMI:Win32_BIOS", 5.0),
         };
 
@@ -31,7 +31,7 @@ public class AkiraJsonContextTests
         var original = new MachineSnapshot
         {
             MachineName = "RoundTrip",
-            OsDescription = "Test OS",
+            OSDescription = "Test OS",
         };
 
         var json = JsonSerializer.Serialize(original, AkiraJsonContext.Default.MachineSnapshot);
@@ -39,21 +39,21 @@ public class AkiraJsonContextTests
 
         Assert.NotNull(deserialized);
         Assert.Equal("RoundTrip", deserialized!.MachineName);
-        Assert.Equal("Test OS", deserialized.OsDescription);
+        Assert.Equal("Test OS", deserialized.OSDescription);
     }
 
     [Fact]
     public void Can_serialize_individual_snapshot_dto()
     {
-        var bios = new BIOSSnapshot
+        var bios = new BiosSnapshot
         {
             Caption = "Test",
             Manufacturer = "Corp",
-            SMBIOSPresent = true,
-            SMBIOSMajorVersion = 3,
+            SmbiosPresent = true,
+            SmbiosMajorVersion = 3,
         };
 
-        var json = JsonSerializer.Serialize(bios, AkiraJsonContext.Default.BIOSSnapshot);
+        var json = JsonSerializer.Serialize(bios, AkiraJsonContext.Default.BiosSnapshot);
 
         Assert.Contains("\"caption\"", json);
         Assert.Contains("\"manufacturer\"", json);
@@ -73,6 +73,24 @@ public class AkiraJsonContextTests
         Assert.Contains("\"success\"", json);
     }
 
+    /// <summary>Numbers keep a code that is newer than the enum, and are the same as in WMI.</summary>
+    [Fact]
+    public void Codes_are_written_as_numbers()
+    {
+        var battery = new BatterySnapshot
+        {
+            BatteryStatus = BatteryStatus.Charging,
+            PowerManagementCapabilities = [PowerManagementCapability.Enabled, (PowerManagementCapability)99],
+        };
+
+        var json = JsonSerializer.SerializeToNode(battery, AkiraJsonContext.Default.BatterySnapshot)!;
+        var back = json.Deserialize(AkiraJsonContext.Default.BatterySnapshot)!;
+
+        Assert.Equal(6, (int)json["batteryStatus"]!);
+        Assert.Equal([3, 99], json["powerManagementCapabilities"]!.AsArray().Select(code => (int)code!));
+        Assert.Equal(battery.PowerManagementCapabilities, back.PowerManagementCapabilities);
+    }
+
     [Fact]
     public void Null_properties_are_omitted()
     {
@@ -88,10 +106,10 @@ public class AkiraJsonContextTests
     [Fact]
     public void Can_roundtrip_SnapshotResult_fail()
     {
-        var result = SnapshotResult<BIOSSnapshot>.Fail("src", "error msg", 1.0);
+        var result = SnapshotResult<BiosSnapshot>.Fail("src", "error msg", 1.0);
 
-        var json = JsonSerializer.Serialize(result, AkiraJsonContext.Default.SnapshotResultBIOSSnapshot);
-        var back = JsonSerializer.Deserialize(json, AkiraJsonContext.Default.SnapshotResultBIOSSnapshot);
+        var json = JsonSerializer.Serialize(result, AkiraJsonContext.Default.SnapshotResultBiosSnapshot);
+        var back = JsonSerializer.Deserialize(json, AkiraJsonContext.Default.SnapshotResultBiosSnapshot);
 
         Assert.NotNull(back);
         Assert.False(back!.Success);

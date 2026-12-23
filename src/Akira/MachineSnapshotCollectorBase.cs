@@ -9,35 +9,44 @@ namespace Vaporsoft.Akira;
 /// Runs the providers of a platform package and combines their results into one
 /// <see cref="MachineSnapshot"/>.
 /// </summary>
-public abstract class MachineSnapshotCollectorBase : IMachineSnapshotCollector
+/// <param name="options">What to include, or <c>null</c> for the defaults.</param>
+public abstract class MachineSnapshotCollectorBase(MachineSnapshotOptions? options) : IMachineSnapshotCollector
 {
-    // The limits of PeriodicTimer.
+    /// <summary>The version of the library, for <see cref="MachineSnapshot.AkiraVersion"/>.</summary>
+    private static readonly string? Version = typeof(MachineSnapshot).Assembly
+        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+
+    /// <summary>The shortest interval that <see cref="PeriodicTimer"/> accepts.</summary>
     private static readonly TimeSpan ShortestInterval = TimeSpan.FromMilliseconds(1);
+
+    /// <summary>The longest interval that <see cref="PeriodicTimer"/> accepts.</summary>
     private static readonly TimeSpan LongestInterval = TimeSpan.FromMilliseconds(uint.MaxValue - 1);
 
-    private readonly MachineSnapshotOptions _options;
+    /// <summary>What to collect.</summary>
+    private readonly MachineSnapshotOptions _options = options ?? new MachineSnapshotOptions();
+
+    /// <summary>
+    /// Whether the application called <c>TryRunHelperAsync</c>. Without that call, a helper
+    /// would start the application again.
+    /// </summary>
     private bool _helperChecked;
 
-    /// <summary>Initializes a new collector.</summary>
-    /// <param name="options">What to include, or <c>null</c> for the defaults.</param>
-    protected MachineSnapshotCollectorBase(MachineSnapshotOptions? options)
-    {
-        _options = options ?? new MachineSnapshotOptions();
-    }
+    /// <summary>
+    /// The types that contain more when they are read as administrator or root. The elevated helper
+    /// reads only these.
+    /// </summary>
+    protected abstract SnapshotTypes ProtectedTypes { get; }
 
+    /// <summary>The providers, created once, because a poll needs them for every snapshot.</summary>
+    private MachineSnapshotProviders Providers => field ??= CreateProviders(_options);
+
+    /// <summary>Whether the user has to be asked for elevated rights.</summary>
     private bool NeedsElevation => _options.RequestElevation && !Environment.IsPrivilegedProcess;
 
     /// <summary>Creates the providers for a complete snapshot.</summary>
     /// <param name="options">What to include.</param>
     /// <returns>The providers. A type the platform does not have is <c>null</c>.</returns>
     protected abstract MachineSnapshotProviders CreateProviders(MachineSnapshotOptions options);
-
-    /// <summary>
-    /// Creates only the providers that return more when they run as administrator or root.
-    /// </summary>
-    /// <param name="options">What to include.</param>
-    /// <returns>The providers for the elevated helper. The others are <c>null</c>.</returns>
-    protected abstract MachineSnapshotProviders CreateProtectedProviders(MachineSnapshotOptions options);
 
     /// <inheritdoc />
     public Task<bool> TryRunHelperAsync(CancellationToken cancellationToken = default) =>
@@ -55,7 +64,7 @@ public abstract class MachineSnapshotCollectorBase : IMachineSnapshotCollector
                     $"{nameof(MachineSnapshotOptions.RequestElevation)} needs a call to {nameof(TryRunHelperAsync)} at the start of the application.");
             }
 
-            if (CreateProtectedProviders(_options).Select(_options.Types) is not null)
+            if ((_options.Types & ProtectedTypes) != SnapshotTypes.None)
             {
                 // On another thread, because starting the helper blocks until the user answers.
                 elevated = await Task.Run(
@@ -82,6 +91,11 @@ public abstract class MachineSnapshotCollectorBase : IMachineSnapshotCollector
         return PollAsync(interval, TimeProvider.System, cancellationToken);
     }
 
+    /// <summary>Collects a snapshot now and at each interval. Tests replace the clock.</summary>
+    /// <param name="interval">The time between two snapshots.</param>
+    /// <param name="time">The clock.</param>
+    /// <param name="cancellationToken">Stops the poll.</param>
+    /// <returns>The snapshots.</returns>
     internal async IAsyncEnumerable<MachineSnapshot> PollAsync(
         TimeSpan interval, TimeProvider time, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
@@ -93,6 +107,10 @@ public abstract class MachineSnapshotCollectorBase : IMachineSnapshotCollector
         while (await timer.WaitForNextTickAsync(cancellationToken).ConfigureAwait(false));
     }
 
+    /// <summary>Runs the helper if the command line asks for it. Tests give their own command line.</summary>
+    /// <param name="commandLine">The command line, starting with the application itself.</param>
+    /// <param name="cancellationToken">Cancels the helper.</param>
+    /// <returns>Whether this process was the helper.</returns>
     internal async Task<bool> TryRunHelperAsync(string[] commandLine, CancellationToken cancellationToken)
     {
         _helperChecked = true;
@@ -100,68 +118,79 @@ public abstract class MachineSnapshotCollectorBase : IMachineSnapshotCollector
             return false;
 
         var snapshot = await RunAsync(
-            CreateProtectedProviders(options), options.Types, null, cancellationToken).ConfigureAwait(false);
+            CreateProviders(options), options.Types & ProtectedTypes, null, cancellationToken).ConfigureAwait(false);
         await ElevatedHelper.SendAsync(snapshot, pipeName, cancellationToken).ConfigureAwait(false);
         return true;
     }
 
     /// <summary>Asks the user for elevated rights. Tests replace it, so that they never ask.</summary>
+    /// <param name="cancellationToken">Stops waiting for the helper.</param>
+    /// <returns>The snapshot of the helper, or <c>null</c> if the user declined.</returns>
     internal virtual Task<MachineSnapshot?> RequestHelperAsync(CancellationToken cancellationToken) =>
         ElevatedHelper.RequestAsync(_options, cancellationToken);
 
     /// <summary>Collects everything that the elevated helper has not collected already.</summary>
+    /// <param name="elevated">What the helper collected, or <c>null</c> if it did not run.</param>
+    /// <param name="cancellationToken">Cancels the snapshot.</param>
+    /// <returns>The complete snapshot.</returns>
     internal Task<MachineSnapshot> CollectAsync(MachineSnapshot? elevated, CancellationToken cancellationToken) =>
-        RunAsync(CreateProviders(_options), _options.Types, elevated, cancellationToken);
+        RunAsync(Providers, _options.Types, elevated, cancellationToken);
 
-    // Runs on a thread pool thread, and so do the providers, because they block while they read.
-    // A read can block forever, so cancelling does not wait for it.
+    /// <summary>
+    /// Runs the providers at the same time and combines their results. Everything runs on the thread
+    /// pool, because providers block while they read. A read can block forever, so cancelling does not
+    /// wait for it.
+    /// </summary>
+    /// <param name="providers">The providers.</param>
+    /// <param name="types">The types to collect.</param>
+    /// <param name="collected">Results that are used instead of reading again, or <c>null</c>.</param>
+    /// <param name="cancellationToken">Cancels the snapshot.</param>
+    /// <returns>The snapshot.</returns>
     private static Task<MachineSnapshot> RunAsync(
-        MachineSnapshotProviders available, SnapshotTypes types, MachineSnapshot? collected,
+        MachineSnapshotProviders providers, SnapshotTypes types, MachineSnapshot? collected,
         CancellationToken cancellationToken)
     {
-        var providers = available.Select(types) ?? new MachineSnapshotProviders();
         return Task.Run(async () =>
         {
             var collectedAtUtc = DateTimeOffset.UtcNow;
-            var bios = Start(providers.BIOS, collected?.BIOS);
-            var baseBoard = Start(providers.BaseBoard, collected?.BaseBoard);
-            var batteries = Start(providers.Batteries, collected?.Batteries);
-            var computerSystem = Start(providers.ComputerSystem, collected?.ComputerSystem);
-            var computerSystemProduct = Start(providers.ComputerSystemProduct, collected?.ComputerSystemProduct);
-            var desktopMonitors = Start(providers.DesktopMonitors, collected?.DesktopMonitors);
-            var diskDrives = Start(providers.DiskDrives, collected?.DiskDrives);
-            var diskPartitions = Start(providers.DiskPartitions, collected?.DiskPartitions);
-            var environmentVariables = Start(providers.EnvironmentVariables, collected?.EnvironmentVariables);
-            var fans = Start(providers.Fans, collected?.Fans);
-            var logicalDisks = Start(providers.LogicalDisks, collected?.LogicalDisks);
-            var networkAdapters = Start(providers.NetworkAdapters, collected?.NetworkAdapters);
-            var networkAdapterConfigurations = Start(providers.NetworkAdapterConfigurations, collected?.NetworkAdapterConfigurations);
-            var operatingSystem = Start(providers.OperatingSystem, collected?.OperatingSystem);
-            var physicalMemory = Start(providers.PhysicalMemory, collected?.PhysicalMemory);
-            var printers = Start(providers.Printers, collected?.Printers);
-            var processors = Start(providers.Processors, collected?.Processors);
-            var processes = Start(providers.Processes, collected?.Processes);
-            var services = Start(providers.Services, collected?.Services);
-            var soundDevices = Start(providers.SoundDevices, collected?.SoundDevices);
-            var startupCommands = Start(providers.StartupCommands, collected?.StartupCommands);
-            var thermalZones = Start(providers.ThermalZones, collected?.ThermalZones);
-            var timeZone = Start(providers.TimeZone, collected?.TimeZone);
-            var userAccounts = Start(providers.UserAccounts, collected?.UserAccounts);
-            var videoControllers = Start(providers.VideoControllers, collected?.VideoControllers);
-            var volumes = Start(providers.Volumes, collected?.Volumes);
+            var bios = Start(SnapshotTypes.Bios, providers.Bios, collected?.Bios);
+            var baseBoard = Start(SnapshotTypes.BaseBoard, providers.BaseBoard, collected?.BaseBoard);
+            var batteries = Start(SnapshotTypes.Batteries, providers.Batteries, collected?.Batteries);
+            var computerSystem = Start(SnapshotTypes.ComputerSystem, providers.ComputerSystem, collected?.ComputerSystem);
+            var computerSystemProduct = Start(SnapshotTypes.ComputerSystemProduct, providers.ComputerSystemProduct, collected?.ComputerSystemProduct);
+            var desktopMonitors = Start(SnapshotTypes.DesktopMonitors, providers.DesktopMonitors, collected?.DesktopMonitors);
+            var diskDrives = Start(SnapshotTypes.DiskDrives, providers.DiskDrives, collected?.DiskDrives);
+            var diskPartitions = Start(SnapshotTypes.DiskPartitions, providers.DiskPartitions, collected?.DiskPartitions);
+            var environmentVariables = Start(SnapshotTypes.EnvironmentVariables, providers.EnvironmentVariables, collected?.EnvironmentVariables);
+            var fans = Start(SnapshotTypes.Fans, providers.Fans, collected?.Fans);
+            var logicalDisks = Start(SnapshotTypes.LogicalDisks, providers.LogicalDisks, collected?.LogicalDisks);
+            var networkAdapters = Start(SnapshotTypes.NetworkAdapters, providers.NetworkAdapters, collected?.NetworkAdapters);
+            var networkAdapterConfigurations = Start(SnapshotTypes.NetworkAdapterConfigurations, providers.NetworkAdapterConfigurations, collected?.NetworkAdapterConfigurations);
+            var operatingSystem = Start(SnapshotTypes.OperatingSystem, providers.OperatingSystem, collected?.OperatingSystem);
+            var physicalMemory = Start(SnapshotTypes.PhysicalMemory, providers.PhysicalMemory, collected?.PhysicalMemory);
+            var printers = Start(SnapshotTypes.Printers, providers.Printers, collected?.Printers);
+            var processors = Start(SnapshotTypes.Processors, providers.Processors, collected?.Processors);
+            var processes = Start(SnapshotTypes.Processes, providers.Processes, collected?.Processes);
+            var services = Start(SnapshotTypes.Services, providers.Services, collected?.Services);
+            var soundDevices = Start(SnapshotTypes.SoundDevices, providers.SoundDevices, collected?.SoundDevices);
+            var startupCommands = Start(SnapshotTypes.StartupCommands, providers.StartupCommands, collected?.StartupCommands);
+            var thermalZones = Start(SnapshotTypes.ThermalZones, providers.ThermalZones, collected?.ThermalZones);
+            var timeZone = Start(SnapshotTypes.TimeZone, providers.TimeZone, collected?.TimeZone);
+            var userAccounts = Start(SnapshotTypes.UserAccounts, providers.UserAccounts, collected?.UserAccounts);
+            var videoControllers = Start(SnapshotTypes.VideoControllers, providers.VideoControllers, collected?.VideoControllers);
+            var volumes = Start(SnapshotTypes.Volumes, providers.Volumes, collected?.Volumes);
 
             return new MachineSnapshot
             {
                 MachineName = Environment.MachineName,
                 DnsHostName = Dns.GetHostName(),
                 Domain = (await computerSystem)?.Data?.Domain,
-                OsDescription = RuntimeInformation.OSDescription,
-                OsVersion = Environment.OSVersion.VersionString,
+                OSDescription = RuntimeInformation.OSDescription,
+                OSVersion = Environment.OSVersion.VersionString,
                 RuntimeDescription = RuntimeInformation.FrameworkDescription,
                 CollectedAtUtc = collectedAtUtc,
-                AkiraVersion = typeof(MachineSnapshot).Assembly
-                    .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion,
-                BIOS = await bios,
+                AkiraVersion = Version,
+                Bios = await bios,
                 BaseBoard = await baseBoard,
                 Batteries = await batteries,
                 ComputerSystem = await computerSystem,
@@ -190,10 +219,14 @@ public abstract class MachineSnapshotCollectorBase : IMachineSnapshotCollector
             };
         }, cancellationToken).WaitAsync(cancellationToken);
 
-        Task<SnapshotResult<T>?> Start<T>(ISnapshotProvider<T>? provider, SnapshotResult<T>? existing) =>
-            provider is null || existing is { Success: true }
+        ConfiguredTaskAwaitable<SnapshotResult<T>?> Start<T>(
+            SnapshotTypes type, ISnapshotProvider<T>? provider, SnapshotResult<T>? existing)
+        {
+            var result = provider is null || !types.HasFlag(type) || existing is { Success: true }
                 ? Task.FromResult(existing)
                 : Task.Run<SnapshotResult<T>?>(
-                    async () => await provider.GetSnapshotAsync(cancellationToken), cancellationToken);
+                    async () => await provider.GetSnapshotAsync(cancellationToken).ConfigureAwait(false), cancellationToken);
+            return result.ConfigureAwait(false);
+        }
     }
 }

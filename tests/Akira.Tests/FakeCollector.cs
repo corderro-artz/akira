@@ -17,28 +17,28 @@ internal sealed class FakeCollector(MachineSnapshotOptions? options = null, Acti
 
     public int Prompts => _prompts;
 
-    protected override MachineSnapshotProviders CreateProviders(MachineSnapshotOptions options) =>
-        Create(_ => true);
+    /// <summary>How often the providers were created.</summary>
+    public int Creations { get; private set; }
 
-    protected override MachineSnapshotProviders CreateProtectedProviders(MachineSnapshotOptions options) =>
-        Create(name => name is nameof(MachineSnapshot.Processes) or nameof(MachineSnapshot.ThermalZones));
+    protected override SnapshotTypes ProtectedTypes => SnapshotTypes.Processes | SnapshotTypes.ThermalZones;
 
-    internal override Task<MachineSnapshot?> RequestHelperAsync(CancellationToken cancellationToken)
+    protected override MachineSnapshotProviders CreateProviders(MachineSnapshotOptions options)
     {
-        Interlocked.Increment(ref _prompts);
-        return Task.FromResult<MachineSnapshot?>(null);
-    }
-
-    private MachineSnapshotProviders Create(Func<string, bool> include)
-    {
+        Creations++;
         var providers = new MachineSnapshotProviders();
-        foreach (var property in typeof(MachineSnapshotProviders).GetProperties().Where(p => include(p.Name)))
+        foreach (var property in typeof(MachineSnapshotProviders).GetProperties())
         {
             var provider = typeof(Provider<>).MakeGenericType(property.PropertyType.GenericTypeArguments);
             property.SetValue(providers, Activator.CreateInstance(provider, () => Read(property.Name)));
         }
 
         return providers;
+    }
+
+    internal override Task<MachineSnapshot?> RequestHelperAsync(CancellationToken cancellationToken)
+    {
+        Interlocked.Increment(ref _prompts);
+        return Task.FromResult<MachineSnapshot?>(null);
     }
 
     private void Read(string name)

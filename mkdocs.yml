@@ -1,0 +1,134 @@
+# The manual, built with Material for MkDocs and published at www.vaporsoft.dev/akira/docs/. The
+# website clones this repository and builds it.
+#
+#   python -m pip install -r docs/requirements.txt
+#   python -m mkdocs serve            # preview at http://127.0.0.1:8000
+#   python -m mkdocs build --strict   # check it, as CI does
+
+site_name: akira
+site_url: https://www.vaporsoft.dev/akira/docs/
+site_description: How to capture the hardware and software state of a machine with .NET, on Windows, Linux and macOS.
+site_author: Vaporsoft
+repo_url: https://github.com/corderro-artz/akira
+repo_name: corderro-artz/akira
+
+docs_dir: docs/manual
+site_dir: .mkdocs-site
+
+# The generated pages are linked from the index of their package. A list of all types would bury the rest.
+not_in_nav: |
+  /reference/*/[A-Z]*.md
+  /internals/*/[A-Z]*.md
+
+copyright: >
+  &copy; 2026 <a href="https://www.vaporsoft.dev" rel="noopener">Vaporsoft</a>. MIT License.
+
+theme:
+  name: material
+  language: en
+  # The fonts are in assets/fonts, so that no page asks a third party for them.
+  font: false
+  logo: assets/akira.svg
+  favicon: assets/akira.svg
+  icon:
+    repo: fontawesome/brands/github
+  palette:
+    - media: "(prefers-color-scheme)"
+      toggle:
+        icon: material/brightness-auto
+        name: Match my system
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light
+  features:
+    - navigation.indexes
+    - navigation.instant
+    - navigation.instant.progress
+    - navigation.tracking
+    - navigation.top
+    - navigation.footer
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.tabs.link
+
+extra_css:
+  - stylesheets/vaporsoft.css
+
+extra:
+  social:
+    - icon: fontawesome/solid/globe
+      link: https://www.vaporsoft.dev
+      name: Vaporsoft
+    - icon: fontawesome/brands/github
+      link: https://github.com/corderro-artz/akira
+      name: Akira on GitHub
+  generator: false
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      permalink_title: Link to this section
+  - pymdownx.highlight
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+
+plugins:
+  - search
+
+# A link to a missing heading fails the strict build, as a link to a missing page does.
+validation:
+  links:
+    anchors: warn
+
+nav:
+  - Home: index.md
+  - Get started: get-started.md
+  - Guide:
+      - guide/results.md
+      - guide/selection.md
+      - guide/polling.md
+      - guide/elevation.md
+      - guide/secrets.md
+      - guide/json.md
+      - guide/native-aot.md
+  - Platforms:
+      - platforms/index.md
+      - platforms/windows.md
+      - platforms/linux.md
+      - platforms/macos.md
+  - Reference:
+      - reference/index.md
+      - Core: reference/core/index.md
+      - Windows: reference/windows/index.md
+      - Linux: reference/linux/index.md
+      - macOS: reference/macos/index.md
+  - Internals:
+      - internals/index.md
+      - Core: internals/core/index.md
+      - Windows: internals/windows/index.md
+      - Linux: internals/linux/index.md
+      - macOS: internals/macos/index.md
+      - Shared: internals/shared/index.md
+  - Changelog: https://github.com/corderro-artz/akira/blob/main/CHANGELOG.md

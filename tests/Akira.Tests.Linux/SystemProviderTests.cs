@@ -32,9 +32,9 @@ public class SystemProviderTests
         Assert.Equal("24.04", os.Version);
         Assert.Equal("6.8.0-generic", os.BuildNumber);
         Assert.Equal(new DateTime(2026, 1, 4, 12, 0, 0, DateTimeKind.Utc), os.LastBootUpTime!.Value.ToUniversalTime());
-        Assert.Equal(400UL, os.FreePhysicalMemory);
-        Assert.Equal(1200UL, os.TotalVirtualMemorySize);
-        Assert.Equal(550UL, os.FreeVirtualMemory);
+        Assert.Equal(400UL * 1024, os.FreePhysicalMemory);
+        Assert.Equal(1200UL * 1024, os.TotalVirtualMemorySize);
+        Assert.Equal(550UL * 1024, os.FreeVirtualMemory);
         Assert.Equal(2U, os.NumberOfProcesses);
         Assert.Equal("en_US.UTF-8", os.Locale);
     }
@@ -68,7 +68,7 @@ public class SystemProviderTests
         Assert.Equal(105U, process.PageFaults);
         Assert.Equal(8_192_000UL, process.VirtualSize);
         Assert.Equal(2000UL * 1024, process.WorkingSetSize);
-        Assert.Equal(3000U, process.PeakWorkingSetSize);
+        Assert.Equal(3000UL * 1024, process.PeakWorkingSetSize);
         Assert.Equal(2U, process.HandleCount);
         Assert.Equal(700UL, process.ReadTransferCount);
         Assert.Equal(8UL, process.WriteOperationCount);
@@ -144,13 +144,13 @@ public class SystemProviderTests
     {
         var disk = Assert.Single(await Read(new DiskDriveSnapshotProvider(DiskSystem())));
 
-        Assert.Equal("/dev/sda", disk.DeviceID);
+        Assert.Equal("/dev/sda", disk.DeviceId);
         Assert.Equal("Samsung SSD", disk.Model);
         Assert.Equal("S123", disk.SerialNumber);
         Assert.Equal("ATA", disk.InterfaceType);
         Assert.Equal(2000UL * 512, disk.Size);
         Assert.Equal(3U, disk.Partitions);
-        Assert.Equal((ushort)1, disk.SCSITargetId);
+        Assert.Equal((ushort)1, disk.ScsiTargetId);
     }
 
     [Fact]
@@ -158,7 +158,7 @@ public class SystemProviderTests
     {
         var partitions = await Read(new DiskPartitionSnapshotProvider(DiskSystem()));
 
-        Assert.Equal(["/dev/sda1", "/dev/sda2", "/dev/sda10"], partitions.Select(p => p.DeviceID));
+        Assert.Equal(["/dev/sda1", "/dev/sda2", "/dev/sda10"], partitions.Select(p => p.DeviceId));
         Assert.Equal(100UL * 512, partitions[0].StartingOffset);
         Assert.Equal(300UL * 512, partitions[0].Size);
         Assert.Equal(0U, partitions[0].Index);
@@ -170,13 +170,13 @@ public class SystemProviderTests
     {
         var disks = await Read(new LogicalDiskSnapshotProvider(DiskSystem()));
 
-        Assert.Equal(["/", "/mnt/my disk", "/net"], disks.Select(d => d.DeviceID));
+        Assert.Equal(["/", "/mnt/my disk", "/net"], disks.Select(d => d.DeviceId));
         Assert.Equal(1000UL, disks[0].Size);
         Assert.Equal(400UL, disks[0].FreeSpace);
         Assert.Equal("MY DISK", disks[1].VolumeName);
         Assert.Equal("1111-2222", disks[1].VolumeSerialNumber);
-        Assert.Equal((ushort)1, disks[1].Access);
-        Assert.Equal(4U, disks[2].DriveType);
+        Assert.Equal(StorageAccess.Readable, disks[1].Access);
+        Assert.Equal(DriveType.Network, disks[2].DriveType);
         Assert.Equal("server:/share", disks[2].ProviderName);
         Assert.Null(disks[2].Size); // Asking an unreachable server would block.
     }
@@ -186,7 +186,7 @@ public class SystemProviderTests
     {
         var volumes = await Read(new VolumeSnapshotProvider(DiskSystem()));
 
-        Assert.Equal(["/dev/mapper/vg-root", "/dev/sda1", "/dev/sda2"], volumes.Select(v => v.DeviceID));
+        Assert.Equal(["/dev/mapper/vg-root", "/dev/sda1", "/dev/sda2"], volumes.Select(v => v.DeviceId));
         Assert.True(volumes[0].BootVolume);
         Assert.Equal("/mnt/my disk", volumes[1].Name);
         Assert.Equal(50UL * 512, volumes[2].Capacity);
@@ -231,13 +231,13 @@ public class SystemProviderTests
     {
         var adapters = await Read(new NetworkAdapterSnapshotProvider(NetworkSystem()));
 
-        Assert.Equal(["eth0", "wlan0"], adapters.Select(a => a.NetConnectionID));
-        Assert.Equal("AA:BB:CC:DD:EE:FF", adapters[0].MACAddress);
+        Assert.Equal(["eth0", "wlan0"], adapters.Select(a => a.NetConnectionId));
+        Assert.Equal("AA:BB:CC:DD:EE:FF", adapters[0].MacAddress);
         Assert.Equal(1_000_000_000UL, adapters[0].Speed);
-        Assert.Equal((ushort)2, adapters[0].NetConnectionStatus);
+        Assert.Equal(NetConnectionStatus.Connected, adapters[0].NetConnectionStatus);
         Assert.Equal("igb", adapters[0].ServiceName);
         Assert.True(adapters[0].PhysicalAdapter);
-        Assert.Equal((ushort)9, adapters[1].AdapterTypeId);
+        Assert.Equal(NetworkAdapterType.Wireless, adapters[1].AdapterTypeId);
         Assert.Null(adapters[1].Speed);
         Assert.False(adapters[1].NetEnabled);
     }
@@ -252,13 +252,13 @@ public class SystemProviderTests
         Assert.Equal(["255.255.255.0", "64"], ethernet.IPSubnet!);
         Assert.Equal(["192.168.2.1", "fe80::1"], ethernet.DefaultIPGateway!);
         Assert.Equal([(ushort)100, (ushort)1024], ethernet.GatewayCostMetric!);
-        Assert.Equal(["192.168.2.1", "1.1.1.1"], ethernet.DNSServerSearchOrder!);
-        Assert.Equal(["lan", "example.test"], ethernet.DNSDomainSuffixSearchOrder!);
-        Assert.True(ethernet.DHCPEnabled);
-        Assert.Equal("192.168.2.1", ethernet.DHCPServer);
-        Assert.Equal((byte)64, ethernet.DefaultTTL);
+        Assert.Equal(["192.168.2.1", "1.1.1.1"], ethernet.DnsServerSearchOrder!);
+        Assert.Equal(["lan", "example.test"], ethernet.DnsDomainSuffixSearchOrder!);
+        Assert.True(ethernet.DhcpEnabled);
+        Assert.Equal("192.168.2.1", ethernet.DhcpServer);
+        Assert.Equal((byte)64, ethernet.DefaultTtl);
         Assert.False(configurations[1].IPEnabled);
-        Assert.Null(configurations[1].DHCPEnabled);
+        Assert.Null(configurations[1].DhcpEnabled);
     }
 
     [Fact]
@@ -347,7 +347,7 @@ public class SystemProviderTests
         Assert.True(printers[0].Default);
         Assert.True(printers[0].Network);
         Assert.True(printers[0].Shared);
-        Assert.Equal((ushort)3, printers[0].PrinterStatus);
+        Assert.Equal(PrinterStatus.Idle, printers[0].PrinterStatus);
         Assert.False(printers[1].Default);
         Assert.True(printers[1].Local);
     }
@@ -375,8 +375,8 @@ public class SystemProviderTests
             { "/proc/self/environ", "PATH=/bin\0API_KEY=a=b\0USER=me\0" },
         };
 
-        var with = await Read(new EnvironmentSnapshotProvider(system, includeValues: true));
-        var without = await Read(new EnvironmentSnapshotProvider(system));
+        var with = await Read(new EnvironmentVariableSnapshotProvider(system, includeValues: true));
+        var without = await Read(new EnvironmentVariableSnapshotProvider(system));
 
         Assert.Equal("a=b", with.Single(v => v.Name == "API_KEY").VariableValue);
         Assert.True(with.Single(v => v.Name == "PATH").SystemVariable);
@@ -396,7 +396,7 @@ public class SystemProviderTests
 
         Assert.Equal(["root", "me"], users.Select(u => u.Name));
         Assert.Equal("Me Myself", users[1].FullName);
-        Assert.Equal("1000", users[1].SID);
+        Assert.Equal("1000", users[1].Sid);
     }
 
     /// <summary>

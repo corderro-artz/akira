@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Vaporsoft.Akira;
 
 namespace Vaporsoft.Akira.Tests;
@@ -12,11 +13,11 @@ public class MachineSnapshotTests
         Assert.Null(snapshot.MachineName);
         Assert.Null(snapshot.DnsHostName);
         Assert.Null(snapshot.Domain);
-        Assert.Null(snapshot.OsDescription);
-        Assert.Null(snapshot.OsVersion);
+        Assert.Null(snapshot.OSDescription);
+        Assert.Null(snapshot.OSVersion);
         Assert.Null(snapshot.RuntimeDescription);
         Assert.Null(snapshot.AkiraVersion);
-        Assert.Null(snapshot.BIOS);
+        Assert.Null(snapshot.Bios);
         Assert.Null(snapshot.BaseBoard);
         Assert.Null(snapshot.Batteries);
         Assert.Null(snapshot.ComputerSystem);
@@ -45,6 +46,27 @@ public class MachineSnapshotTests
     }
 
     [Fact]
+    public void Json_holds_the_snapshot_and_can_be_read_again()
+    {
+        var snapshot = new MachineSnapshot
+        {
+            MachineName = "TestPC",
+            Bios = SnapshotResult<BiosSnapshot>.Ok(new() { Manufacturer = "Test" }, "source", 1),
+        };
+
+        var json = snapshot.ToJson();
+
+        Assert.Equal(JsonSerializer.Serialize(snapshot, AkiraJsonContext.Default.MachineSnapshot), json);
+        Assert.Equal("Test", MachineSnapshot.FromJson(json).Bios!.Data!.Manufacturer);
+    }
+
+    [Theory]
+    [InlineData("null")]
+    [InlineData("not json")]
+    public void Other_text_is_not_a_snapshot(string json) =>
+        Assert.ThrowsAny<JsonException>(() => MachineSnapshot.FromJson(json));
+
+    [Fact]
     public void Init_properties_can_be_set()
     {
         var now = DateTimeOffset.UtcNow;
@@ -53,23 +75,23 @@ public class MachineSnapshotTests
             MachineName = "TestPC",
             DnsHostName = "testpc.local",
             Domain = "WORKGROUP",
-            OsDescription = "Windows 11",
-            OsVersion = "10.0.26100",
+            OSDescription = "Windows 11",
+            OSVersion = "10.0.26100",
             RuntimeDescription = ".NET 10.0.0",
             CollectedAtUtc = now,
             AkiraVersion = "0.1.0",
-            BIOS = SnapshotResult<BIOSSnapshot>.Ok(new BIOSSnapshot(), "WMI:Win32_BIOS", 1.0),
+            Bios = SnapshotResult<BiosSnapshot>.Ok(new BiosSnapshot(), "WMI:Win32_BIOS", 1.0),
         };
 
         Assert.Equal("TestPC", snapshot.MachineName);
         Assert.Equal("testpc.local", snapshot.DnsHostName);
         Assert.Equal("WORKGROUP", snapshot.Domain);
-        Assert.Equal("Windows 11", snapshot.OsDescription);
-        Assert.Equal("10.0.26100", snapshot.OsVersion);
+        Assert.Equal("Windows 11", snapshot.OSDescription);
+        Assert.Equal("10.0.26100", snapshot.OSVersion);
         Assert.Equal(".NET 10.0.0", snapshot.RuntimeDescription);
         Assert.Equal(now, snapshot.CollectedAtUtc);
         Assert.Equal("0.1.0", snapshot.AkiraVersion);
-        Assert.NotNull(snapshot.BIOS);
-        Assert.True(snapshot.BIOS!.Success);
+        Assert.NotNull(snapshot.Bios);
+        Assert.True(snapshot.Bios!.Success);
     }
 }

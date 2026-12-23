@@ -31,6 +31,14 @@ dotnet format --verify-no-changes
 
 # Verify README diagrams (runs in CI); edit docs/diagrams/*.mmd, never the SVGs, then run build.mjs
 node docs/diagrams/check.mjs
+
+# Update the reference in the manual after changing a comment or a signature (CI runs it with --check)
+dotnet tool restore
+python -m pip install -r docs/requirements.txt
+python docs/reference.py
+
+# Build the manual (runs in CI), or preview it with "mkdocs serve"
+python -m mkdocs build --strict
 ```
 
 > The whole solution builds on any OS, but running `Akira.Tests.Windows` requires Windows (it uses WMI). The other test projects run on any OS (`net10.0`). `Akira.Tests.Linux` and `Akira.Tests.MacOS` each have one test that reads the real machine and only checks something on that OS.
@@ -41,19 +49,33 @@ node docs/diagrams/check.mjs
 
 ```
 src/
-  Akira/            Core library — DTOs, ISnapshotProvider<T>, SnapshotResult<T>, MachineSnapshot, AkiraJsonContext  (net10.0, zero dependencies)
-  Akira.Windows/    WMI-based providers, MachineSnapshotCollector  (net10.0-windows, depends on System.Management)
+  Akira/            Core library: collector base, options, results, AkiraJsonContext  (net10.0, zero dependencies)
+    Snapshots/        The DTOs and MachineSnapshot
+    Codes/            The enums of their coded values
+  Akira.Windows/    WMI providers, MachineSnapshotCollector  (net10.0, depends on System.Management)
   Akira.Linux/      procfs/sysfs providers, MachineSnapshotCollector  (net10.0, AOT-compatible, depends only on Akira)
   Akira.MacOS/      IOKit/sysctl providers, MachineSnapshotCollector  (net10.0, AOT-compatible, depends only on Akira)
+    Providers/        In each platform project: one provider for each snapshot type
+    Sources/          In each platform project: internal code that reads what providers need
   Shared/           Internal source files compiled into both Akira.Linux and Akira.MacOS
 tests/
   Akira.Tests/              Core DTO and JSON serialization tests  (net10.0)
   Akira.Tests.Linux/        Linux provider tests using FakeLinuxSystem  (net10.0)
   Akira.Tests.MacOS/        macOS provider tests using FakeMacOSSystem  (net10.0)
   Akira.Tests.Windows/      Windows provider tests using FakeWmiQueryExecutor  (net10.0-windows)
+docs/
+  manual/           The manual (Material for MkDocs, mkdocs.yml). reference/*/ and internals/*/ are generated
+  reference.py      Writes those pages from the comments in the code, which DocFX reads
 ```
 
-Project and folder names are `Akira.*`, but namespaces and package IDs are `Vaporsoft.Akira.*`.
+Project and folder names are `Akira.*`, but namespaces and package IDs are `Vaporsoft.Akira.*`. The folders inside a project are not part of the namespace.
+
+### Conventions
+
+- Every type and member has an XML documentation comment, also if it is internal or private. StyleCop and the .NET analyzers check this, and the build fails on a warning. `src/.editorconfig` lists the rules that are off, and why.
+- Names follow the .NET guidelines, not WMI: `DeviceId`, `MacAddress`, `BiosVersion`, but `OSVersion`. `SnapshotNamingTests` checks this. The string passed to `WmiRow` is the WMI name.
+- Sizes are in bytes on every platform. Coded values are enums in `Codes/`, with the numbers of the WMI value map. Check them against the WMI documentation, because a wrong name looks right in every test.
+- The manual describes how to use Akira, and the README only introduces it. Do not repeat one in the other.
 
 ### Core abstractions (src/Akira/)
 
@@ -62,7 +84,7 @@ Project and folder names are `Akira.*`, but namespaces and package IDs are `Vapo
 - **`SnapshotTypes`** — flags for `MachineSnapshotOptions.Types`, which selects what is collected. Each type is named after its `MachineSnapshot` property and is in exactly one category, grouped by subject and not by how often it changes. Moving a type to another category silently changes what applications collect, so treat it as a breaking change. The numbers are part of the public API, so give a new type the next free bit.
 - **`SnapshotResult<T>`** — immutable result wrapper. Create via factory methods: `Ok(data, source, durationMs, warnings)`, `Fail(source, error, durationMs)`, `Unsupported(source, error, durationMs)`.
 - **`MachineSnapshot`** — sealed aggregate envelope holding one `SnapshotResult<T>` per snapshot type plus machine identification metadata.
-- **`MachineSnapshotCollectorBase`** — runs all providers concurrently, adds the metadata, and merges in what the elevated helper collected. It also applies the selection and does the polling, so the platform packages need no code for either. Each platform only lists its providers: all of them in `CreateProviders`, and in `CreateProtectedProviders` those that return more as administrator or root.
+- **`MachineSnapshotCollectorBase`** — runs all providers concurrently, adds the metadata, and merges in what the elevated helper collected. It also applies the selection and does the polling, so the platform packages need no code for either. Each platform only lists its providers in `CreateProviders`, and in `ProtectedTypes` the types that return more as administrator or root.
 - **`ElevatedHelper`** (internal) — starts the application a second time through UAC, `sudo`, `pkexec` or the macOS password dialog, and receives a `MachineSnapshot` over a named pipe. The helper gets its options from its arguments, so an option that affects a protected provider must be added there, as `Types` is. Polling refuses `RequestElevation`, because every snapshot would show a prompt. Providers never prompt, and leave values they may not read null instead of looking for them elsewhere.
 - **`AkiraJsonContext`** — `System.Text.Json` source-generated context. Every new snapshot type and its `SnapshotResult<T>` wrappers **must** be registered here with `[JsonSerializable]` attributes to maintain AOT compatibility.
 
@@ -70,18 +92,20 @@ All DTOs use `{ get; init; }` properties with full nullable annotations and are 
 
 ### Windows provider pattern (src/Akira.Windows/)
 
-Two abstract base classes handle all boilerplate:
+`WmiProvider<TSnapshot, TResult>` runs the query and handles errors. Providers extend one of its two variants:
 
-- **`WmiSnapshotProvider<TSnapshot>`** — for WMI classes that return a single object (e.g. `Win32_BIOS`). Override `WmiClassName` and `Map(properties)`.
+- **`WmiSnapshotProvider<TSnapshot>`** — for WMI classes that return a single object (e.g. `Win32_BIOS`). Override `WmiClassName` and `Map(WmiRow)`.
 - **`WmiCollectionSnapshotProvider<TSnapshot>`** — for WMI classes that return multiple objects (e.g. `Win32_Processor`). Same overrides, returns `TSnapshot[]`.
 
 Both accept `IWmiQueryExecutor`, which enables unit testing without touching real WMI. Override `WmiNamespace` (default: `root\CIMV2`) for providers that query other namespaces (e.g. thermal zones use `root\WMI`).
 
-**`WmiValueConverter`** — static helpers (`AsString`, `AsBool`, `AsUInt32`, `AsDateTime`, etc.) for converting raw `object?` WMI property values to typed CLR values. Use these in every `Map()` implementation.
+**`WmiRow`** — reads the properties of one WMI object as typed values (`GetString`, `GetUInt32`, `GetEnum<T>`, `GetKilobytes`, …). Use these in every `Map`.
 
-Behavior to know: an empty WMI result is `Fail` for singleton providers but `Ok` with an empty array for collection providers. Only cancellation escapes a provider; other exceptions become `Fail`, and a WMI class missing on the machine becomes `IsSupported = false`. A property that fails conversion is left null and reported in `Warnings` with `IsPartial`; finding it relies on `Map()` converting each property independently. Match each `WmiValueConverter` call to the property's real CIM type (check with `Get-CimClass`); `FakeWmiQueryExecutor` accepts any type, so only the schema test in `ProviderResilienceTests` catches a wrong converter.
+Behavior to know: an empty WMI result is `Fail` for singleton providers but `Ok` with an empty array for collection providers. Only cancellation escapes a provider; other exceptions become `Fail`, and a WMI class missing on the machine becomes `IsSupported = false`. A property that fails conversion is left null, and `WmiRow` reports it in `Warnings` with `IsPartial`. Match each `WmiRow` call to the property's real CIM type (check with `Get-CimClass`); `FakeWmiQueryExecutor` accepts any type, so only the schema test in `ProviderResilienceTests` catches a wrong converter.
 
-Two values do not come from the WMI class of their provider, because WMI reports them wrongly: the CPU load (`ProcessorLoadExecutor`) and video memory of 4 GB or more (`VideoMemory`, from the registry).
+Two values do not come from the WMI class of their provider, because WMI reports them wrongly: the CPU load (`ProcessorLoad`) and video memory of 4 GB or more (`VideoMemory`, from the registry).
+
+Some WMI properties are slow to compute. `FastPropertyExecutor` leaves one out of the query and adds its value from another source, so `Map` does not change. Measure a new provider: a complete snapshot takes as long as its slowest type.
 
 ### Linux provider pattern (src/Akira.Linux/)
 
@@ -113,14 +137,15 @@ var result = await provider.GetSnapshotAsync();
 
 ### Adding a new snapshot type
 
-1. Add the DTO to `src/Akira/` — immutable, `{ get; init; }`, fully nullable.
+1. Add the DTO to `src/Akira/Snapshots/`, and enums for its codes to `src/Akira/Codes/` — immutable, `{ get; init; }`, fully nullable.
 2. Register `[JsonSerializable(typeof(NewSnapshot))]` and `[JsonSerializable(typeof(SnapshotResult<NewSnapshot>))]` in `AkiraJsonContext.cs`.
 3. Add the `SnapshotResult<NewSnapshot>?` property to `MachineSnapshot`.
 4. Add the type to `SnapshotTypes`, and to one of its categories.
-5. Implement a provider in `src/Akira.Windows/` by extending `WmiSnapshotProvider<T>` or `WmiCollectionSnapshotProvider<T>`.
-6. Implement the Linux provider in `src/Akira.Linux/` by extending `LinuxSnapshotProvider<T>`, and the macOS provider in `src/Akira.MacOS/` by extending `MacOSSnapshotProvider<T>`.
-7. Add the type to `MachineSnapshotProviders` (the property and `Select`) and `MachineSnapshotCollectorBase`, and the providers to the `MachineSnapshotCollector` of their package.
+5. Implement a provider in `src/Akira.Windows/Providers/` by extending `WmiSnapshotProvider<T>` or `WmiCollectionSnapshotProvider<T>`.
+6. Implement the Linux provider in `src/Akira.Linux/Providers/` by extending `LinuxSnapshotProvider<T>`, and the macOS provider in `src/Akira.MacOS/Providers/` by extending `MacOSSnapshotProvider<T>`.
+7. Add the type to `MachineSnapshotProviders` and `MachineSnapshotCollectorBase`, and the providers to the `MachineSnapshotCollector` of their package.
 8. Add provider tests using `FakeWmiQueryExecutor`, `FakeLinuxSystem` and `FakeMacOSSystem`. `SnapshotTypesTests` and `SnapshotSelectionTests` fail if step 4 or 7 is incomplete.
+9. Add the type to the tables in `docs/manual/platforms/index.md` and `docs/manual/guide/selection.md`, and run `python docs/reference.py`.
 
 ## Deployment
 
@@ -129,3 +154,5 @@ NuGet packages are published automatically when a GitHub Release is created. The
 All packages share `<Version>` in `src/Directory.Build.props`. CI refuses to publish if the release tag is not `v<Version>`. Record user-visible changes in `CHANGELOG.md`.
 
 `README.md` is also the package page on NuGet.org, which does not render HTML or relative paths. Use only Markdown, with full URLs for images and links.
+
+The website (`corderro-artz.github.io`) clones `main`, builds the manual and publishes it at https://www.vaporsoft.dev/akira/docs/. Do not enable GitHub Pages in this repository, because it would take over www.vaporsoft.dev/akira/.

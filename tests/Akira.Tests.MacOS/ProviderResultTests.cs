@@ -17,15 +17,15 @@ public class ProviderResultTests
         cts.Cancel();
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(
-            () => new BIOSSnapshotProvider(new FakeMacOSSystem()).GetSnapshotAsync(cts.Token));
+            () => new BiosSnapshotProvider(new FakeMacOSSystem()).GetSnapshotAsync(cts.Token));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(
-            () => new MachineSnapshotCollector(new FakeMacOSSystem()).CollectAsync(cts.Token));
+            () => new MachineSnapshotCollector(system: new FakeMacOSSystem()).CollectAsync(cts.Token));
     }
 
     [Fact]
     public async Task Collector_fills_every_result_even_on_an_empty_system()
     {
-        var snapshot = await new MachineSnapshotCollector(new FakeMacOSSystem()).CollectAsync();
+        var snapshot = await new MachineSnapshotCollector(system: new FakeMacOSSystem()).CollectAsync();
 
         Assert.Equal(26, ResultProperties.Length);
         Assert.All(ResultProperties, p => Assert.NotNull(p.GetValue(snapshot)));
@@ -34,8 +34,7 @@ public class ProviderResultTests
     [Fact]
     public async Task Poll_reports_only_the_selected_types()
     {
-        var collector = new MachineSnapshotCollector(
-            new FakeMacOSSystem(), new MachineSnapshotOptions { Types = SnapshotTypes.Network });
+        var collector = new MachineSnapshotCollector(new() { Types = SnapshotTypes.Network }, new FakeMacOSSystem());
 
         await foreach (var snapshot in collector.PollAsync(TimeSpan.FromHours(1)))
         {
@@ -53,7 +52,7 @@ public class ProviderResultTests
             return;
 
         var options = new MachineSnapshotOptions { IncludeProcessCommandLines = true };
-        var snapshot = await new MachineSnapshotCollector(new MacOSSystem(), options).CollectAsync();
+        var snapshot = await new MachineSnapshotCollector(options).CollectAsync();
 
         // Virtual machines have no fans or temperatures, Apple silicon has no memory modules, and
         // printers need root. Everything else has to work.
@@ -70,12 +69,12 @@ public class ProviderResultTests
         Assert.True(snapshot.ComputerSystem!.Data!.TotalPhysicalMemory > 1UL << 30);
         Assert.NotEmpty(snapshot.DiskDrives!.Data!);
         Assert.NotEmpty(snapshot.DiskPartitions!.Data!);
-        Assert.Contains(snapshot.LogicalDisks!.Data!, d => d is { DeviceID: "/", FileSystem: "apfs", Size: > 0, FreeSpace: > 0 });
+        Assert.Contains(snapshot.LogicalDisks!.Data!, d => d is { DeviceId: "/", FileSystem: "apfs", Size: > 0, FreeSpace: > 0 });
         Assert.Contains(snapshot.Volumes!.Data!, v => v is { BootVolume: true, Label.Length: > 0 });
-        Assert.Contains(snapshot.NetworkAdapters!.Data!, a => a is { PhysicalAdapter: true, MACAddress.Length: 17 });
+        Assert.Contains(snapshot.NetworkAdapters!.Data!, a => a is { PhysicalAdapter: true, MacAddress.Length: 17 });
         Assert.Contains(snapshot.NetworkAdapterConfigurations!.Data!, a => a.DefaultIPGateway is { Length: > 0 });
         Assert.Contains(snapshot.Services!.Data!, s => s.State == "Running");
-        Assert.Contains(snapshot.UserAccounts!.Data!, u => u is { Name: "root", SID: "0" });
+        Assert.Contains(snapshot.UserAccounts!.Data!, u => u is { Name: "root", Sid: "0" });
 
         var self = Assert.Single(snapshot.Processes!.Data!, p => p.ProcessId == (uint)Environment.ProcessId);
         Assert.Equal(Environment.ProcessPath, self.ExecutablePath);

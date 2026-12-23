@@ -14,7 +14,7 @@ public class WmiSnapshotProviderBaseTests
             ["Manufacturer"] = "TestCorp",
         };
         var executor = FakeWmiQueryExecutor.WithSingleRow(row);
-        var provider = new BIOSSnapshotProvider(executor);
+        var provider = new BiosSnapshotProvider(executor);
 
         var result = await provider.GetSnapshotAsync();
 
@@ -30,7 +30,7 @@ public class WmiSnapshotProviderBaseTests
     public async Task GetSnapshotAsync_empty_returns_fail()
     {
         var executor = FakeWmiQueryExecutor.Empty();
-        var provider = new BIOSSnapshotProvider(executor);
+        var provider = new BiosSnapshotProvider(executor);
 
         var result = await provider.GetSnapshotAsync();
 
@@ -43,7 +43,7 @@ public class WmiSnapshotProviderBaseTests
     public async Task GetSnapshotAsync_exception_returns_fail()
     {
         var executor = new FakeWmiQueryExecutor(new InvalidOperationException("WMI broke"));
-        var provider = new BIOSSnapshotProvider(executor);
+        var provider = new BiosSnapshotProvider(executor);
 
         var result = await provider.GetSnapshotAsync();
 
@@ -55,7 +55,7 @@ public class WmiSnapshotProviderBaseTests
     public async Task GetSnapshotAsync_queries_correct_namespace_and_class()
     {
         var executor = FakeWmiQueryExecutor.WithSingleRow(new Dictionary<string, object?>());
-        var provider = new BIOSSnapshotProvider(executor);
+        var provider = new BiosSnapshotProvider(executor);
 
         await provider.GetSnapshotAsync();
 

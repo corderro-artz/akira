@@ -1,0 +1,13 @@
+# What the reference leaves out.
+apiRules:
+  # One generated property for each type that JSON can contain.
+  - include:
+      uidRegex: ^Vaporsoft\.Akira\.AkiraJsonContext\.Default$
+  - exclude:
+      uidRegex: ^Vaporsoft\.Akira\.AkiraJsonContext\.
+  # Members that every type inherits, such as ToString, and code that .NET generates.
+  - exclude:
+      uidRegex: ^(System|Microsoft)\.
+attributeRules:
+  - exclude:
+      uidRegex: ^System\.

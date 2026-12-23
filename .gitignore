@@ -38,3 +38,7 @@ machine-snapshot.json
 sample-run.log
 samples/**/sample-output.json
 samples/**/output/
+
+## Built manual
+.mkdocs-site/
+__pycache__/

@@ -9,6 +9,13 @@ internal static class ProviderRunner
     /// Reads a snapshot. Warnings of the reader mark the result as partial. Only cancellation
     /// escapes; other errors become results.
     /// </summary>
+    /// <typeparam name="T">The type of the snapshot.</typeparam>
+    /// <typeparam name="TReader">The type of the reader.</typeparam>
+    /// <param name="source">The main source, for <see cref="SnapshotResult{T}.Source"/>.</param>
+    /// <param name="reader">Reads the values.</param>
+    /// <param name="read">Creates the snapshot with the reader.</param>
+    /// <param name="cancellationToken">Cancels the snapshot.</param>
+    /// <returns>The result.</returns>
     public static Task<SnapshotResult<T>> RunAsync<T, TReader>(
         string source, TReader reader, Func<TReader, T> read, CancellationToken cancellationToken)
         where TReader : FileReader

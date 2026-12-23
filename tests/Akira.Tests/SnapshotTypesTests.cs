@@ -40,7 +40,7 @@ public class SnapshotTypesTests
     {
         string[] byNumber =
         [
-            "BIOS", "BaseBoard", "Batteries", "ComputerSystem", "ComputerSystemProduct", "DesktopMonitors",
+            "Bios", "BaseBoard", "Batteries", "ComputerSystem", "ComputerSystemProduct", "DesktopMonitors",
             "DiskDrives", "DiskPartitions", "EnvironmentVariables", "Fans", "LogicalDisks", "NetworkAdapters",
             "NetworkAdapterConfigurations", "OperatingSystem", "PhysicalMemory", "Printers", "Processors",
             "Processes", "Services", "SoundDevices", "StartupCommands", "ThermalZones", "TimeZone",
@@ -52,7 +52,7 @@ public class SnapshotTypesTests
     }
 
     [Theory]
-    [InlineData(SnapshotTypes.Hardware, "BIOS BaseBoard ComputerSystem ComputerSystemProduct PhysicalMemory Processors VideoControllers")]
+    [InlineData(SnapshotTypes.Hardware, "Bios BaseBoard ComputerSystem ComputerSystemProduct PhysicalMemory Processors VideoControllers")]
     [InlineData(SnapshotTypes.Sensors, "Batteries Fans ThermalZones")]
     [InlineData(SnapshotTypes.Storage, "DiskDrives DiskPartitions LogicalDisks Volumes")]
     [InlineData(SnapshotTypes.Network, "NetworkAdapters NetworkAdapterConfigurations")]

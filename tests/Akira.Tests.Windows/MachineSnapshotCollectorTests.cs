@@ -16,16 +16,24 @@ public class MachineSnapshotCollectorTests
         new(new InvalidOperationException("WMI unavailable"));
 
     [Fact]
+    public async Task Collector_needs_no_arguments()
+    {
+        var snapshot = await new MachineSnapshotCollector().CollectAsync();
+
+        Assert.NotNull(snapshot.OperatingSystem?.Data?.Caption);
+    }
+
+    [Fact]
     public async Task CollectAsync_metadata_fields_are_always_populated()
     {
         var before = DateTimeOffset.UtcNow;
-        var snapshot = await new MachineSnapshotCollector(EmptyExecutor()).CollectAsync();
+        var snapshot = await new MachineSnapshotCollector(executor: EmptyExecutor()).CollectAsync();
         var after = DateTimeOffset.UtcNow;
 
         Assert.NotNull(snapshot.MachineName);
         Assert.NotNull(snapshot.DnsHostName);
-        Assert.NotNull(snapshot.OsDescription);
-        Assert.NotNull(snapshot.OsVersion);
+        Assert.NotNull(snapshot.OSDescription);
+        Assert.NotNull(snapshot.OSVersion);
         Assert.NotNull(snapshot.RuntimeDescription);
         Assert.InRange(snapshot.CollectedAtUtc, before, after);
     }
@@ -35,11 +43,11 @@ public class MachineSnapshotCollectorTests
     {
         // Even when providers return empty rows they still produce a SnapshotResult<T>.
         // Every property on MachineSnapshot should be populated (not null).
-        var snapshot = await new MachineSnapshotCollector(EmptyExecutor()).CollectAsync();
+        var snapshot = await new MachineSnapshotCollector(executor: EmptyExecutor()).CollectAsync();
 
         Assert.NotNull(snapshot.BaseBoard);
         Assert.NotNull(snapshot.Batteries);
-        Assert.NotNull(snapshot.BIOS);
+        Assert.NotNull(snapshot.Bios);
         Assert.NotNull(snapshot.ComputerSystem);
         Assert.NotNull(snapshot.ComputerSystemProduct);
         Assert.NotNull(snapshot.DesktopMonitors);
@@ -69,12 +77,12 @@ public class MachineSnapshotCollectorTests
     public async Task CollectAsync_wmi_failure_does_not_throw_and_marks_results_failed()
     {
         // CollectAsync must complete without throwing even when every WMI call fails.
-        var snapshot = await new MachineSnapshotCollector(ThrowingExecutor()).CollectAsync();
+        var snapshot = await new MachineSnapshotCollector(executor: ThrowingExecutor()).CollectAsync();
 
         // All results should be present but marked as failures.
-        Assert.NotNull(snapshot.BIOS);
-        Assert.False(snapshot.BIOS!.Success);
-        Assert.NotNull(snapshot.BIOS.Error);
+        Assert.NotNull(snapshot.Bios);
+        Assert.False(snapshot.Bios!.Success);
+        Assert.NotNull(snapshot.Bios.Error);
 
         Assert.NotNull(snapshot.Processors);
         Assert.False(snapshot.Processors!.Success);
@@ -88,11 +96,11 @@ public class MachineSnapshotCollectorTests
     {
         // A fake executor that succeeds for most queries but throws only for Win32_BIOS.
         var executor = new SelectiveThrowingExecutor(failQuery: "SELECT * FROM Win32_BIOS");
-        var snapshot = await new MachineSnapshotCollector(executor).CollectAsync();
+        var snapshot = await new MachineSnapshotCollector(executor: executor).CollectAsync();
 
         // BIOS should have failed.
-        Assert.NotNull(snapshot.BIOS);
-        Assert.False(snapshot.BIOS!.Success);
+        Assert.NotNull(snapshot.Bios);
+        Assert.False(snapshot.Bios!.Success);
 
         // Other providers should have succeeded (empty arrays or empty singletons).
         Assert.NotNull(snapshot.Processors);
@@ -109,7 +117,7 @@ public class MachineSnapshotCollectorTests
         cts.Cancel();
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(
-            () => new MachineSnapshotCollector(EmptyExecutor()).CollectAsync(cts.Token));
+            () => new MachineSnapshotCollector(executor: EmptyExecutor()).CollectAsync(cts.Token));
     }
 
     [Fact]
@@ -117,7 +125,7 @@ public class MachineSnapshotCollectorTests
     {
         var executor = FakeWmiQueryExecutor.WithSingleRow(
             new Dictionary<string, object?> { ["Domain"] = "corp.example.test" });
-        IMachineSnapshotCollector collector = new MachineSnapshotCollector(executor);
+        IMachineSnapshotCollector collector = new MachineSnapshotCollector(executor: executor);
 
         var snapshot = await collector.CollectAsync();
 
@@ -127,7 +135,7 @@ public class MachineSnapshotCollectorTests
     [Fact]
     public async Task CollectAsync_domain_is_null_when_computer_system_is_unavailable()
     {
-        var snapshot = await new MachineSnapshotCollector(ThrowingExecutor()).CollectAsync();
+        var snapshot = await new MachineSnapshotCollector(executor: ThrowingExecutor()).CollectAsync();
 
         Assert.Null(snapshot.Domain);
     }
@@ -136,8 +144,7 @@ public class MachineSnapshotCollectorTests
     public async Task PollAsync_queries_only_the_selected_types()
     {
         var executor = new RecordingExecutor();
-        var collector = new MachineSnapshotCollector(
-            executor, new MachineSnapshotOptions { Types = SnapshotTypes.Network });
+        var collector = new MachineSnapshotCollector(new() { Types = SnapshotTypes.Network }, executor);
 
         await foreach (var snapshot in collector.PollAsync(TimeSpan.FromHours(1)))
         {
@@ -156,10 +163,10 @@ public class MachineSnapshotCollectorTests
     {
         var executor = new RecordingExecutor();
 
-        await new MachineSnapshotCollector(executor).CollectAsync();
+        await new MachineSnapshotCollector(executor: executor).CollectAsync();
 
-        // The others read the processor counters, which takes two readings.
-        var classes = executor.Queries.Where(query => query.StartsWith("SELECT * ", StringComparison.Ordinal)).ToArray();
+        // The definitions of classes with a slow property are read too.
+        var classes = executor.Queries.Where(query => !query.Contains("meta_class", StringComparison.Ordinal)).ToArray();
         Assert.Equal(26, classes.Length);
         Assert.Distinct(classes);
         Assert.Equal(28, executor.Queries.Count);

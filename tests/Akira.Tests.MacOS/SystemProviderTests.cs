@@ -42,8 +42,8 @@ public class SystemProviderTests
         var os = await Data(new OperatingSystemSnapshotProvider(system));
 
         Assert.Equal(("macOS 15.8.3", "15.8.3", "24H241"), (os.Caption, os.Version, os.BuildNumber));
-        Assert.Equal((16UL << 20, 5280UL), (os.TotalVisibleMemorySize, os.FreePhysicalMemory));
-        Assert.Equal((2048UL, 1024UL), (os.SizeStoredInPagingFiles, os.FreeSpaceInPagingFiles));
+        Assert.Equal((16UL << 30, 5280UL * 1024), (os.TotalVisibleMemorySize, os.FreePhysicalMemory));
+        Assert.Equal((2048UL * 1024, 1024UL * 1024), (os.SizeStoredInPagingFiles, os.FreeSpaceInPagingFiles));
         Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1_797_963_604).LocalDateTime, os.LastBootUpTime);
         Assert.Equal((2u, 3132u), (os.NumberOfProcesses, os.MaxNumberOfProcesses));
         Assert.Equal(("/dev/disk1s5s1", "en_US", "mac.local"), (os.BootDevice, os.Locale, os.CSName));
@@ -69,7 +69,7 @@ public class SystemProviderTests
 
         var computer = await Data(new ComputerSystemSnapshotProvider(system));
 
-        Assert.Equal((ushort)type, computer.PCSystemType);
+        Assert.Equal((PCSystemType)type, computer.PCSystemType);
         Assert.Equal(("Mac14,2", "Apple Inc."), (computer.Model, computer.Manufacturer));
         Assert.Equal((8UL << 30, 8u, 1u), (computer.TotalPhysicalMemory, computer.NumberOfLogicalProcessors, computer.NumberOfProcessors));
         Assert.False(computer.HypervisorPresent);
@@ -228,7 +228,7 @@ public class SystemProviderTests
 
         var account = Assert.Single(await Data(new UserAccountSnapshotProvider(system)));
 
-        Assert.Equal(("ann", "Ann Lee", "501"), (account.Name, account.FullName, account.SID));
+        Assert.Equal(("ann", "Ann Lee", "501"), (account.Name, account.FullName, account.Sid));
     }
 
     [Fact]
@@ -236,7 +236,7 @@ public class SystemProviderTests
     {
         var system = new FakeMacOSSystem { Environment = new() { ["TOKEN"] = "secret", ["USER"] = "ann" } };
 
-        var variable = (await Data(new EnvironmentSnapshotProvider(system)))[0];
+        var variable = (await Data(new EnvironmentVariableSnapshotProvider(system)))[0];
 
         Assert.Equal(("TOKEN", null, "ann"), (variable.Name, variable.VariableValue, variable.UserName));
     }
@@ -264,7 +264,7 @@ public class SystemProviderTests
 
         var adapters = await Data(new NetworkAdapterSnapshotProvider(system));
 
-        Assert.Equal(["en0", "en1", "utun0"], adapters.Select(a => a.DeviceID));
+        Assert.Equal(["en0", "en1", "utun0"], adapters.Select(a => a.DeviceId));
         Assert.Equal(["Ethernet", "Wi-Fi", "utun0"], adapters.Select(a => a.Name));
         Assert.Equal(["Ethernet 802.3", "Wireless", null], adapters.Select(a => a.AdapterType));
         Assert.Equal([true, true, false], adapters.Select(a => a.PhysicalAdapter));
@@ -294,9 +294,9 @@ public class SystemProviderTests
         Assert.Equal(["192.168.64.17", "fe80::1"], adapter.IPAddress!);
         Assert.Equal(["255.255.255.0", "64"], adapter.IPSubnet!);
         Assert.Equal(["192.168.64.1"], adapter.DefaultIPGateway!);
-        Assert.Equal(["192.168.64.1"], adapter.DNSServerSearchOrder!);
-        Assert.Equal(["example.org"], adapter.DNSDomainSuffixSearchOrder!);
-        Assert.Equal(1500u, adapter.MTU);
+        Assert.Equal(["192.168.64.1"], adapter.DnsServerSearchOrder!);
+        Assert.Equal(["example.org"], adapter.DnsDomainSuffixSearchOrder!);
+        Assert.Equal(1500u, adapter.Mtu);
     }
 
     [Fact]
@@ -325,7 +325,7 @@ public class SystemProviderTests
 
     [Fact]
     public async Task Time_zone_is_mapped() =>
-        Assert.Equal(TimeZoneInfo.Local.Id, (await Data(new TimeZoneSnapshotProvider(new FakeMacOSSystem()))).SettingID);
+        Assert.Equal(TimeZoneInfo.Local.Id, (await Data(new TimeZoneSnapshotProvider(new FakeMacOSSystem()))).SettingId);
 
     [Fact]
     public async Task Time_zone_is_the_one_linked_now()

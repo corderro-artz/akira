@@ -10,7 +10,7 @@ public class ProviderResultTests
     [Fact]
     public async Task Missing_source_is_unsupported()
     {
-        var result = await new BIOSSnapshotProvider(new FakeLinuxSystem()).GetSnapshotAsync();
+        var result = await new BiosSnapshotProvider(new FakeLinuxSystem()).GetSnapshotAsync();
 
         Assert.False(result.Success);
         Assert.False(result.IsSupported);
@@ -23,7 +23,7 @@ public class ProviderResultTests
         var system = new FakeLinuxSystem { { "/sys/class/dmi/id/bios_vendor", "ACME" } }
             .Deny("/sys/class/dmi/id/product_serial");
 
-        var result = await new BIOSSnapshotProvider(system).GetSnapshotAsync();
+        var result = await new BiosSnapshotProvider(system).GetSnapshotAsync();
 
         Assert.True(result.Success);
         Assert.True(result.IsPartial);
@@ -50,15 +50,15 @@ public class ProviderResultTests
         cts.Cancel();
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(
-            () => new BIOSSnapshotProvider(new FakeLinuxSystem()).GetSnapshotAsync(cts.Token));
+            () => new BiosSnapshotProvider(new FakeLinuxSystem()).GetSnapshotAsync(cts.Token));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(
-            () => new MachineSnapshotCollector(new FakeLinuxSystem()).CollectAsync(cts.Token));
+            () => new MachineSnapshotCollector(system: new FakeLinuxSystem()).CollectAsync(cts.Token));
     }
 
     [Fact]
     public async Task Collector_fills_every_result_even_on_an_empty_system()
     {
-        IMachineSnapshotCollector collector = new MachineSnapshotCollector(new FakeLinuxSystem());
+        IMachineSnapshotCollector collector = new MachineSnapshotCollector(system: new FakeLinuxSystem());
 
         var snapshot = await collector.CollectAsync();
 
@@ -69,8 +69,7 @@ public class ProviderResultTests
     [Fact]
     public async Task Poll_reports_only_the_selected_types()
     {
-        var collector = new MachineSnapshotCollector(
-            new FakeLinuxSystem(), new MachineSnapshotOptions { Types = SnapshotTypes.Network });
+        var collector = new MachineSnapshotCollector(new() { Types = SnapshotTypes.Network }, new FakeLinuxSystem());
 
         await foreach (var snapshot in collector.PollAsync(TimeSpan.FromHours(1)))
         {
@@ -90,12 +89,12 @@ public class ProviderResultTests
             { "/proc/7/cmdline", "app\0secret\0" },
         };
 
-        var defaults = await new MachineSnapshotCollector(system).CollectAsync();
-        var changed = await new MachineSnapshotCollector(system, new MachineSnapshotOptions
+        var defaults = await new MachineSnapshotCollector(system: system).CollectAsync();
+        var changed = await new MachineSnapshotCollector(new()
         {
             IncludeEnvironmentValues = true,
             IncludeProcessCommandLines = true,
-        }).CollectAsync();
+        }, system).CollectAsync();
 
         Assert.Null(defaults.EnvironmentVariables!.Data![0].VariableValue);
         Assert.Null(defaults.Processes!.Data![0].CommandLine);
@@ -110,7 +109,7 @@ public class ProviderResultTests
         if (!OperatingSystem.IsLinux())
             return;
 
-        var snapshot = await new MachineSnapshotCollector(new LinuxSystem()).CollectAsync();
+        var snapshot = await new MachineSnapshotCollector().CollectAsync();
 
         foreach (var (name, value) in Results(snapshot))
         {

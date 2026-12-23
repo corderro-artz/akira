@@ -30,18 +30,18 @@ public class HardwareProviderTests
             { "/sys/class/dmi/id/board_vendor", "LENOVO\n" },
         };
 
-        var bios = await Read(new BIOSSnapshotProvider(system));
+        var bios = await Read(new BiosSnapshotProvider(system));
         var board = await Read(new BaseBoardSnapshotProvider(system));
         var product = await Read(new ComputerSystemProductSnapshotProvider(system));
 
         Assert.Equal("LENOVO", bios.Manufacturer);
-        Assert.Equal("N2IET99W (1.77 )", bios.SMBIOSBIOSVersion);
+        Assert.Equal("N2IET99W (1.77 )", bios.SmbiosBiosVersion);
         Assert.Equal(new DateOnly(2024, 2, 28), bios.ReleaseDate);
         Assert.Equal((byte)77, bios.SystemBiosMinorVersion);
         Assert.Equal("PF123", bios.SerialNumber);
         Assert.Equal("20QFCTO", board.Product);
         Assert.Equal("20QF", product.Name);
-        Assert.Equal("0A1B", product.UUID);
+        Assert.Equal("0A1B", product.Uuid);
     }
 
     [Fact]
@@ -64,7 +64,7 @@ public class HardwareProviderTests
         Assert.Equal(2U, computer.NumberOfProcessors);
         Assert.Equal(2U, computer.NumberOfLogicalProcessors);
         Assert.True(computer.HypervisorPresent);
-        Assert.Equal((ushort)2, computer.PCSystemType);
+        Assert.Equal(PCSystemType.Mobile, computer.PCSystemType);
     }
 
     /// <summary>ARM processors do not say whether they are virtual.</summary>
@@ -109,7 +109,7 @@ public class HardwareProviderTests
         Assert.Equal(2U, cpu.NumberOfLogicalProcessors);
         Assert.Equal(3500U, cpu.CurrentClockSpeed);
         Assert.Equal(4761U, cpu.MaxClockSpeed);
-        Assert.Equal(512U, cpu.L2CacheSize);
+        Assert.Equal(512UL * 1024, cpu.L2CacheSize);
         Assert.Null(cpu.L3CacheSize);
         Assert.True(cpu.VMMonitorModeExtensions);
         Assert.True(cpu.SecondLevelAddressTranslationExtensions);
@@ -164,8 +164,8 @@ public class HardwareProviderTests
         Assert.Equal(32UL << 30, memory.Capacity);
         Assert.Equal("DIMM_A1", memory.DeviceLocator);
         Assert.Equal("Kingston", memory.Manufacturer);
-        Assert.Equal((ushort)8, memory.FormFactor);
-        Assert.Equal(26U, memory.SMBIOSMemoryType);
+        Assert.Equal(MemoryFormFactor.Dimm, memory.FormFactor);
+        Assert.Equal(SmbiosMemoryType.Ddr4, memory.SmbiosMemoryType);
         Assert.Equal(3200U, memory.Speed);
         Assert.Equal((ushort)64, memory.TotalWidth);
         Assert.Null(memory.SerialNumber);
@@ -204,9 +204,9 @@ public class HardwareProviderTests
 
         var battery = Assert.Single(await Read(new BatterySnapshotProvider(system)));
 
-        Assert.Equal("BAT0", battery.DeviceID);
-        Assert.Equal((ushort)1, battery.BatteryStatus);
-        Assert.Equal((ushort)6, battery.Chemistry);
+        Assert.Equal("BAT0", battery.DeviceId);
+        Assert.Equal(BatteryStatus.Discharging, battery.BatteryStatus);
+        Assert.Equal(BatteryChemistry.LithiumIon, battery.Chemistry);
         Assert.Equal(57020U, battery.DesignCapacity);
         Assert.Equal(50000U, battery.FullChargeCapacity);
         Assert.Equal(11520UL, battery.DesignVoltage);
@@ -269,7 +269,7 @@ public class HardwareProviderTests
             { "/sys/class/thermal/thermal_zone0/trip_point_2_temp", "-274000" },
         };
 
-        var zone = Assert.Single(await Read(new ThermalZoneTemperatureSnapshotProvider(system)));
+        var zone = Assert.Single(await Read(new ThermalZoneSnapshotProvider(system)));
 
         Assert.Equal(3181U, zone.CurrentTemperature);
         Assert.Equal(3731U, zone.CriticalTripPoint);
@@ -310,8 +310,8 @@ public class HardwareProviderTests
         Assert.Equal("Navi 21", card.Name);
         Assert.Equal("AMD/ATI", card.AdapterCompatibility);
         Assert.Equal("amdgpu", card.InstalledDisplayDrivers);
-        Assert.Equal("0000:0b:00.0", card.PNPDeviceID);
-        Assert.Equal(17163091968UL, card.AdapterRAM);
+        Assert.Equal("0000:0b:00.0", card.PnpDeviceId);
+        Assert.Equal(17163091968UL, card.AdapterRam);
         Assert.Equal(3840U, card.CurrentHorizontalResolution);
         Assert.Equal("DELL U2720Q", monitor.Name);
         Assert.Equal("DEL", monitor.MonitorManufacturer);
@@ -328,7 +328,7 @@ public class HardwareProviderTests
 
         var card = Assert.Single(await Read(new SoundDeviceSnapshotProvider(system)));
 
-        Assert.Equal("card0", card.DeviceID);
+        Assert.Equal("card0", card.DeviceId);
         Assert.Equal("HDA Intel PCH", card.Name);
     }
 }

@@ -1,0 +1,15 @@
+# macOS
+
+`Vaporsoft.Akira.MacOS` calls the system libraries, on Intel and Apple silicon.
+
+- **Root** is needed for printers, and for the command line, memory, times and open files of other users'
+  processes. See [Ask for elevated rights](../guide/elevation.md).
+- **Memory modules** are listed only on Intel. Apple silicon has none: its memory is part of the processor.
+- **Fans and temperatures** come from the system management controller, which Apple does not document.
+  Virtual machines often have none, which sets `IsSupported` to `false`.
+- **Services** are the daemons of launchd. One counts as running if launchd has started a process with its
+  program. `State` is `Unknown` if several services share that program.
+- **Startup commands** are the launch agents in `/Library` and of each user. macOS has no public way to list
+  the login items of other applications.
+
+[Reference →](../reference/macos/index.md)

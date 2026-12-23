@@ -31,7 +31,7 @@ public class HardwareProviderTests
         Assert.Equal("Apple Inc.", product.Vendor);
         Assert.Equal("1.0", product.Version);
         Assert.Equal("C02TEST00001", product.IdentifyingNumber);
-        Assert.Equal("4203018E-580F-C1B5-9525-B745CECA79EB", product.UUID);
+        Assert.Equal("4203018E-580F-C1B5-9525-B745CECA79EB", product.Uuid);
     }
 
     [Fact]
@@ -54,13 +54,13 @@ public class HardwareProviderTests
             ["release-date"] = "03/18/2022\0"u8.ToArray(),
         });
 
-        var bios = await Data(new BIOSSnapshotProvider(system));
+        var bios = await Data(new BiosSnapshotProvider(system));
 
         Assert.Equal("Apple Inc.", bios.Manufacturer);
-        Assert.Equal("429.0.0.0.0", bios.SMBIOSBIOSVersion);
+        Assert.Equal("429.0.0.0.0", bios.SmbiosBiosVersion);
         Assert.Equal(new DateOnly(2022, 3, 18), bios.ReleaseDate);
         Assert.Equal("C02TEST00001", bios.SerialNumber);
-        Assert.True(bios.SMBIOSPresent);
+        Assert.True(bios.SmbiosPresent);
     }
 
     [Fact]
@@ -72,11 +72,11 @@ public class HardwareProviderTests
             ["system-firmware-version"] = "mBoot-20457.41.3\0"u8.ToArray(),
         });
 
-        var bios = await Data(new BIOSSnapshotProvider(system));
+        var bios = await Data(new BiosSnapshotProvider(system));
 
         Assert.Equal("mBoot-20457.41.3", bios.Version);
         Assert.Equal("Apple Inc.", bios.Manufacturer);
-        Assert.False(bios.SMBIOSPresent);
+        Assert.False(bios.SmbiosPresent);
     }
 
     [Fact]
@@ -122,7 +122,7 @@ public class HardwareProviderTests
         Assert.Equal("Family 6 Model 158 Stepping 10", processor.Description);
         Assert.Equal((6u, 12u), (processor.NumberOfCores, processor.NumberOfLogicalProcessors));
         Assert.Equal(3190u, processor.MaxClockSpeed);
-        Assert.Equal((1536u, 12288u), (processor.L2CacheSize, processor.L3CacheSize));
+        Assert.Equal((1536UL * 1024, 12288UL * 1024), (processor.L2CacheSize, processor.L3CacheSize));
         Assert.True(processor.VMMonitorModeExtensions);
     }
 
@@ -150,7 +150,7 @@ public class HardwareProviderTests
         var processor = Assert.Single(await Data(new ProcessorSnapshotProvider(system)));
 
         Assert.Equal("Apple", processor.Manufacturer);
-        Assert.Equal(16384u, processor.L2CacheSize);
+        Assert.Equal(16384UL * 1024, processor.L2CacheSize);
         Assert.Null(processor.L3CacheSize);
         Assert.Null(processor.MaxClockSpeed);
         Assert.Null(processor.VMMonitorModeExtensions);
@@ -191,7 +191,7 @@ public class HardwareProviderTests
         var disk = Assert.Single(await Data(new DiskDriveSnapshotProvider(system)));
         var partitions = await Data(new DiskPartitionSnapshotProvider(system));
 
-        Assert.Equal("/dev/disk0", disk.DeviceID);
+        Assert.Equal("/dev/disk0", disk.DeviceId);
         Assert.Equal("APPLE SSD AP0512", disk.Model);
         Assert.Equal("619A-D918-2AA3", disk.SerialNumber);
         Assert.Equal("209", disk.FirmwareRevision);
@@ -200,7 +200,7 @@ public class HardwareProviderTests
         Assert.Equal(348_966_092_800UL, disk.Size);
         Assert.Equal(512u, disk.BytesPerSector);
         Assert.Equal(2u, disk.Partitions);
-        Assert.Equal(["/dev/disk0s1", "/dev/disk0s2"], partitions.Select(p => p.DeviceID));
+        Assert.Equal(["/dev/disk0s1", "/dev/disk0s2"], partitions.Select(p => p.DeviceId));
         Assert.Equal([true, false], partitions.Select(p => p.BootPartition));
         Assert.Equal([0u, 1u], partitions.Select(p => p.Index));
         Assert.All(partitions, p => Assert.Equal(0u, p.DiskIndex));
@@ -230,14 +230,14 @@ public class HardwareProviderTests
         var volumes = await Data(new VolumeSnapshotProvider(system));
         var disks = await Data(new LogicalDiskSnapshotProvider(system));
 
-        Assert.Equal(["/dev/disk1s3", "/dev/disk1s4", "/dev/disk1s5s1"], volumes.Select(v => v.DeviceID));
+        Assert.Equal(["/dev/disk1s3", "/dev/disk1s4", "/dev/disk1s5s1"], volumes.Select(v => v.DeviceId));
         Assert.Equal(["Recovery", "VM", "Macintosh HD"], volumes.Select(v => v.Label));
         Assert.Equal([false, false, true], volumes.Select(v => v.BootVolume));
         Assert.Equal([false, true, false], volumes.Select(v => v.PageFilePresent));
-        Assert.Equal((ushort)1, volumes[2].Access);
+        Assert.Equal(StorageAccess.Readable, volumes[2].Access);
 
-        Assert.Equal(["/", "/Volumes/share"], disks.Select(d => d.DeviceID));
-        Assert.Equal([3u, 4u], disks.Select(d => d.DriveType));
+        Assert.Equal(["/", "/Volumes/share"], disks.Select(d => d.DeviceId));
+        Assert.Equal([DriveType.Fixed, DriveType.Network], disks.Select(d => d.DriveType));
         Assert.Equal((1000UL, 300UL), (disks[0].Size, disks[0].FreeSpace));
         Assert.Equal("Macintosh HD", disks[0].VolumeName);
         // The user name is not part of the address.
@@ -274,7 +274,7 @@ public class HardwareProviderTests
 
         var battery = Assert.Single(await Data(new BatterySnapshotProvider(system)));
 
-        Assert.Equal((ushort)status, battery.BatteryStatus);
+        Assert.Equal((BatteryStatus)status, battery.BatteryStatus);
         Assert.Equal((ushort)percent, battery.EstimatedChargeRemaining);
         Assert.Equal(charging ? null : 190u, battery.EstimatedRunTime);
         Assert.Equal(charging ? 45u : null, battery.TimeToFullCharge);
@@ -300,7 +300,7 @@ public class HardwareProviderTests
         };
 
         var fan = Assert.Single(await Data(new FanSnapshotProvider(system)));
-        var zone = Assert.Single(await Data(new ThermalZoneTemperatureSnapshotProvider(system)));
+        var zone = Assert.Single(await Data(new ThermalZoneSnapshotProvider(system)));
 
         Assert.Equal((1750UL, true), (fan.DesiredSpeed, fan.VariableSpeed));
         Assert.Equal(("TC0P", 3186u), (zone.InstanceName, zone.CurrentTemperature));
@@ -338,7 +338,7 @@ public class HardwareProviderTests
 
         Assert.Equal("Intel UHD Graphics 630", card.Name);
         Assert.Equal("Intel", card.AdapterCompatibility);
-        Assert.Equal(8192ul << 20, card.AdapterRAM);
+        Assert.Equal(8192ul << 20, card.AdapterRam);
         Assert.Equal((3840u, 2160u, 60u), (card.CurrentHorizontalResolution, card.CurrentVerticalResolution, card.CurrentRefreshRate));
     }
 
@@ -378,7 +378,7 @@ public class HardwareProviderTests
 
         var device = Assert.Single(await Data(new SoundDeviceSnapshotProvider(system)));
 
-        Assert.Equal(("BuiltInSpeaker", "MacBook Pro Speakers", "Apple Inc."), (device.DeviceID, device.Name, device.Manufacturer));
+        Assert.Equal(("BuiltInSpeaker", "MacBook Pro Speakers", "Apple Inc."), (device.DeviceId, device.Name, device.Manufacturer));
     }
 
     internal static FakeMacOSSystem WithPlatform(RegistryEntry platform) =>
