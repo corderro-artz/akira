@@ -1,0 +1,24 @@
+[*.cs]
+# An application may have a synchronization context, so a library never returns to it.
+dotnet_diagnostic.CA2007.severity = warning
+
+# Results without data need the type argument, so the factory methods are on the generic type.
+dotnet_diagnostic.CA1000.severity = none
+
+# Except for capital letters, names are those of WMI, such as Guid and PCSystemTypeEx.
+dotnet_diagnostic.CA1711.severity = none
+dotnet_diagnostic.CA1720.severity = none
+
+# StyleCop checks only the documentation. "dotnet format" checks the style.
+dotnet_analyzer_diagnostic.category-StyleCop.CSharp.SpecialRules.severity = none
+dotnet_analyzer_diagnostic.category-StyleCop.CSharp.SpacingRules.severity = none
+dotnet_analyzer_diagnostic.category-StyleCop.CSharp.ReadabilityRules.severity = none
+dotnet_analyzer_diagnostic.category-StyleCop.CSharp.OrderingRules.severity = none
+dotnet_analyzer_diagnostic.category-StyleCop.CSharp.NamingRules.severity = none
+dotnet_analyzer_diagnostic.category-StyleCop.CSharp.MaintainabilityRules.severity = none
+dotnet_analyzer_diagnostic.category-StyleCop.CSharp.LayoutRules.severity = none
+
+# These ask for fixed texts: "Gets or sets" before every property, and a copyright header.
+dotnet_diagnostic.SA1623.severity = none
+dotnet_diagnostic.SA1633.severity = none
+dotnet_diagnostic.SA1642.severity = none

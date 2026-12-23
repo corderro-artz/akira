@@ -32,7 +32,7 @@ public class PollingTests
         {
             Assert.True(await Next(poll));
             Assert.False(poll.Current.Processes!.Success);
-            Assert.Null(poll.Current.BIOS);
+            Assert.Null(poll.Current.Bios);
             _time.Advance(Interval);
         }
     }

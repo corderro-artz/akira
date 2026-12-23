@@ -8,7 +8,10 @@ internal static partial class CupsPrinters
     /// <summary>Only root may read this file.</summary>
     public const string Configuration = "/etc/cups/printers.conf";
 
-    /// <summary>Reads the text of the configuration, or <c>null</c> if there are no printers.</summary>
+    /// <summary>Reads the printers from the text of the configuration.</summary>
+    /// <param name="configuration">The text, or <c>null</c> if there are no printers.</param>
+    /// <param name="hostName">The name of the computer.</param>
+    /// <returns>The printers.</returns>
     public static PrinterSnapshot[] Read(string? configuration, string? hostName)
     {
         var lines = (configuration ?? "").Split('\n');
@@ -29,7 +32,7 @@ internal static partial class CupsPrinters
                 Caption = name,
                 Comment = settings.Get("Info"),
                 Default = header.Groups["default"].Success,
-                DeviceID = name,
+                DeviceId = name,
                 DriverName = settings.Get("MakeModel"),
                 Local = !network,
                 Location = settings.Get("Location"),
@@ -37,7 +40,7 @@ internal static partial class CupsPrinters
                 Network = network,
                 // The address can contain a user name and password.
                 PortName = uri is null ? null : Credentials().Replace(uri, "://"),
-                PrinterStatus = settings.Get("State") switch { "Idle" => 3, "Processing" => 4, _ => null },
+                PrinterStatus = settings.Get("State") switch { "Idle" => PrinterStatus.Idle, "Processing" => PrinterStatus.Printing, _ => null },
                 Shared = settings.Get("Shared") switch { "Yes" => true, "No" => false, _ => null },
                 SystemName = hostName,
             });
@@ -46,12 +49,18 @@ internal static partial class CupsPrinters
         return [.. printers];
     }
 
+    /// <summary>Matches the line that starts a printer, such as <c>&lt;DefaultPrinter Office></c>.</summary>
+    /// <returns>The expression, with the groups <c>default</c> and <c>name</c>.</returns>
     [GeneratedRegex("^<(?<default>Default)?Printer (?<name>[^>]+)>")]
     private static partial Regex Header();
 
+    /// <summary>Matches the address of a printer in the network.</summary>
+    /// <returns>The expression.</returns>
     [GeneratedRegex("^(ipps?|https?|lpd|smb|socket|dnssd)://")]
     private static partial Regex NetworkUri();
 
+    /// <summary>Matches the user name and password in an address.</summary>
+    /// <returns>The expression.</returns>
     [GeneratedRegex("://[^/@]*@")]
     private static partial Regex Credentials();
 }

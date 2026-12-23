@@ -63,7 +63,7 @@ public class WmiCollectionSnapshotProviderBaseTests
     public async Task ThermalZone_uses_wmi_namespace()
     {
         var executor = FakeWmiQueryExecutor.Empty();
-        var provider = new ThermalZoneTemperatureSnapshotProvider(executor);
+        var provider = new ThermalZoneSnapshotProvider(executor);
 
         await provider.GetSnapshotAsync();
 

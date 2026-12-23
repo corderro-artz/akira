@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Collections;
+using System.Globalization;
 using System.Net.NetworkInformation;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -10,6 +11,7 @@ namespace Vaporsoft.Akira.MacOS;
 /// <summary>Default <see cref="IMacOSSystem"/> implementation that reads the running system.</summary>
 public sealed unsafe class MacOSSystem : IMacOSSystem
 {
+    /// <summary>Lets only one thread read the user accounts.</summary>
     private static readonly Lock UsersLock = new();
 
     /// <inheritdoc />
@@ -105,7 +107,7 @@ public sealed unsafe class MacOSSystem : IMacOSSystem
                 DisplayName = names.DisplayName,
                 Type = names.Type,
                 Index = if_nametoindex(item.Name) is not 0 and var index ? index : null,
-                MacAddress = address.Any(b => b != 0) ? string.Join(':', address.Select(b => b.ToString("X2"))) : null,
+                MacAddress = address.Any(b => b != 0) ? string.Join(':', address.Select(b => b.ToString("X2", CultureInfo.InvariantCulture))) : null,
                 Mtu = properties.GetIPv4Properties()?.Mtu is > 0 and var mtu ? (uint)mtu : null,
                 Speed = item.Speed > 0 ? (ulong)item.Speed : null,
                 Up = item.OperationalStatus == OperationalStatus.Up,
@@ -202,6 +204,8 @@ public sealed unsafe class MacOSSystem : IMacOSSystem
         Environment.GetEnvironmentVariables().Cast<DictionaryEntry>()
             .ToDictionary(v => (string)v.Key, v => (string?)v.Value ?? "", StringComparer.Ordinal);
 
+    /// <summary>Reads the names that the network settings show.</summary>
+    /// <returns>The names and types, by the name of the interface.</returns>
     private static Dictionary<string, (string? DisplayName, string? Type)> NetworkSettings()
     {
         var settings = new Dictionary<string, (string?, string?)>(StringComparer.Ordinal);
@@ -224,5 +228,8 @@ public sealed unsafe class MacOSSystem : IMacOSSystem
         return settings;
     }
 
+    /// <summary>Returns a text up to the zero that ends it.</summary>
+    /// <param name="text">The buffer with the text.</param>
+    /// <returns>The text.</returns>
     private static Span<byte> Terminated(Span<byte> text) => text.IndexOf((byte)0) is >= 0 and var end ? text[..end] : text;
 }

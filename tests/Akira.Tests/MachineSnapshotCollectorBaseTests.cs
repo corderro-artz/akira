@@ -12,16 +12,13 @@ public class MachineSnapshotCollectorBaseTests
     {
         protected override MachineSnapshotProviders CreateProviders(MachineSnapshotOptions options) => new()
         {
-            BIOS = new Provider<BIOSSnapshot>(new() { Name = "bios" }),
+            Bios = new Provider<BiosSnapshot>(new() { Name = "bios" }),
             ComputerSystem = new Provider<ComputerSystemSnapshot>(new() { Domain = "example.test" }),
-            Processes = new Provider<ProcessSnapshot[]>([new() { Name = "limited" }]),
+            Processes = new Provider<ProcessSnapshot[]>(
+                [new() { Name = options.IncludeProcessCommandLines ? "with command line" : "limited" }]),
         };
 
-        protected override MachineSnapshotProviders CreateProtectedProviders(MachineSnapshotOptions options) => new()
-        {
-            Processes = new Provider<ProcessSnapshot[]>(
-                [new() { Name = options.IncludeProcessCommandLines ? "with command line" : "full" }]),
-        };
+        protected override SnapshotTypes ProtectedTypes => SnapshotTypes.Processes;
     }
 
     [Fact]
@@ -29,7 +26,7 @@ public class MachineSnapshotCollectorBaseTests
     {
         var snapshot = await new Collector().CollectAsync();
 
-        Assert.Equal("bios", snapshot.BIOS!.Data!.Name);
+        Assert.Equal("bios", snapshot.Bios!.Data!.Name);
         Assert.Equal("limited", snapshot.Processes!.Data![0].Name);
         Assert.Equal("example.test", snapshot.Domain);
         Assert.Equal(Environment.MachineName, snapshot.MachineName);
@@ -38,11 +35,23 @@ public class MachineSnapshotCollectorBaseTests
     }
 
     [Fact]
+    public async Task Providers_are_created_once_and_used_for_every_snapshot()
+    {
+        var collector = new FakeCollector(new() { Types = SnapshotTypes.Fans });
+
+        await collector.CollectAsync();
+        await collector.CollectAsync();
+
+        Assert.Equal(1, collector.Creations);
+        Assert.Equal(["Fans", "Fans"], collector.Reads);
+    }
+
+    [Fact]
     public async Task Domain_is_not_read_unless_the_computer_system_is_selected()
     {
-        var snapshot = await new Collector(new() { Types = SnapshotTypes.BIOS }).CollectAsync();
+        var snapshot = await new Collector(new() { Types = SnapshotTypes.Bios }).CollectAsync();
 
-        Assert.NotNull(snapshot.BIOS);
+        Assert.NotNull(snapshot.Bios);
         Assert.Null(snapshot.Domain);
     }
 
@@ -58,7 +67,7 @@ public class MachineSnapshotCollectorBaseTests
         var snapshot = await new Collector().CollectAsync(elevated, CancellationToken.None);
 
         Assert.Equal("full", snapshot.Processes!.Data![0].Name);
-        Assert.Equal("bios", snapshot.BIOS!.Data!.Name);
+        Assert.Equal("bios", snapshot.Bios!.Data!.Name);
         Assert.Equal(Environment.MachineName, snapshot.MachineName);
     }
 
@@ -103,7 +112,7 @@ public class MachineSnapshotCollectorBaseTests
     }
 
     [Theory]
-    [InlineData(false, "full")]
+    [InlineData(false, "limited")]
     [InlineData(true, "with command line")]
     public async Task Helper_sends_only_the_protected_snapshots(bool commandLines, string expected)
     {
@@ -119,7 +128,7 @@ public class MachineSnapshotCollectorBaseTests
         var snapshot = await receive;
         Assert.True(ran);
         Assert.Equal(expected, snapshot!.Processes!.Data![0].Name);
-        Assert.Null(snapshot.BIOS);
+        Assert.Null(snapshot.Bios);
     }
 
     [Fact]

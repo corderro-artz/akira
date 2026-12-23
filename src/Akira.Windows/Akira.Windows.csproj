@@ -1,10 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0-windows</TargetFramework>
-    <!-- Lets the solution build on Linux and macOS. -->
-    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <!-- Not net10.0-windows, so that an application for all platforms can use every package. -->
+    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>Vaporsoft.Akira.Windows</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <PropertyGroup>
@@ -15,6 +15,9 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.Versioning.SupportedOSPlatformAttribute">
+      <_Parameter1>windows</_Parameter1>
+    </AssemblyAttribute>
     <InternalsVisibleTo Include="Akira.Tests.Windows" />
     <ProjectReference Include="..\Akira\Akira.csproj" />
   </ItemGroup>

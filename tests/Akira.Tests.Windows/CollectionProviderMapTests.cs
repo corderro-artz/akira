@@ -28,7 +28,7 @@ public class CollectionProviderMapTests
         Assert.True(result.Success);
         var d = result.Data![0];
         Assert.Equal("Internal Battery", d.Caption);
-        Assert.Equal((ushort)2, d.BatteryStatus);
+        Assert.Equal(BatteryStatus.ExternalPower, d.BatteryStatus);
         Assert.Equal(60000U, d.DesignCapacity);
         Assert.Equal(11400UL, d.DesignVoltage);
         Assert.Equal((ushort)82, d.EstimatedChargeRemaining);
@@ -71,7 +71,7 @@ public class CollectionProviderMapTests
         Assert.Equal("Dell Inc.", d.MonitorManufacturer);
         Assert.Equal(3840U, d.ScreenWidth);
         Assert.Equal(2160U, d.ScreenHeight);
-        Assert.Equal((ushort)3, d.Availability);
+        Assert.Equal(Availability.Running, d.Availability);
     }
 
     [Fact]
@@ -172,7 +172,7 @@ public class CollectionProviderMapTests
         Assert.Null(result.Data![0].Caption);
     }
 
-    // ── EnvironmentSnapshotProvider ───────────────────────────────────
+    // ── EnvironmentVariableSnapshotProvider ───────────────────────────────────
 
     [Fact]
     public async Task Environment_maps_populated_properties()
@@ -186,7 +186,7 @@ public class CollectionProviderMapTests
             ["SystemVariable"] = true,
             ["InstallDate"] = "20240101000000.000000+000",
         };
-        var provider = new EnvironmentSnapshotProvider(FakeWmiQueryExecutor.WithSingleRow(row), includeValues: true);
+        var provider = new EnvironmentVariableSnapshotProvider(FakeWmiQueryExecutor.WithSingleRow(row), includeValues: true);
         var result = await provider.GetSnapshotAsync();
         Assert.True(result.Success);
         var d = result.Data![0];
@@ -198,7 +198,7 @@ public class CollectionProviderMapTests
     [Fact]
     public async Task Environment_maps_empty_dict()
     {
-        var provider = new EnvironmentSnapshotProvider(
+        var provider = new EnvironmentVariableSnapshotProvider(
             FakeWmiQueryExecutor.WithSingleRow(new Dictionary<string, object?>()));
         var result = await provider.GetSnapshotAsync();
         Assert.True(result.Success);
@@ -270,7 +270,7 @@ public class CollectionProviderMapTests
         Assert.Equal("NTFS", d.FileSystem);
         Assert.Equal(107374182400UL, d.FreeSpace);
         Assert.Equal(499971518464UL, d.Size);
-        Assert.Equal(3U, d.DriveType);
+        Assert.Equal(DriveType.Fixed, d.DriveType);
     }
 
     [Fact]
@@ -312,7 +312,7 @@ public class CollectionProviderMapTests
         Assert.True(result.Success);
         var d = result.Data![0];
         Assert.Equal("Intel Wi-Fi 6", d.Caption);
-        Assert.Equal("AA:BB:CC:DD:EE:FF", d.MACAddress);
+        Assert.Equal("AA:BB:CC:DD:EE:FF", d.MacAddress);
         Assert.Equal(1000000000UL, d.Speed);
         Assert.True(d.NetEnabled);
         Assert.True(d.PhysicalAdapter);
@@ -361,12 +361,12 @@ public class CollectionProviderMapTests
         Assert.True(result.Success);
         var d = result.Data![0];
         Assert.Equal("[00000001] Intel Wi-Fi 6", d.Caption);
-        Assert.True(d.DHCPEnabled);
+        Assert.True(d.DhcpEnabled);
         Assert.Equal(new[] { "192.168.1.100", "fe80::1" }, d.IPAddress);
-        Assert.Equal("AA:BB:CC:DD:EE:FF", d.MACAddress);
+        Assert.Equal("AA:BB:CC:DD:EE:FF", d.MacAddress);
         Assert.True(d.IPEnabled);
-        Assert.Equal(new uint[] { 1 }, d.IPXFrameType);
-        Assert.Equal((byte)64, d.DefaultTTL);
+        Assert.Equal(new uint[] { 1 }, d.IpxFrameType);
+        Assert.Equal((byte)64, d.DefaultTtl);
     }
 
     [Fact]
@@ -412,7 +412,7 @@ public class CollectionProviderMapTests
         Assert.Equal(17179869184UL, d.Capacity);
         Assert.Equal(3200U, d.Speed);
         Assert.Equal("Samsung", d.Manufacturer);
-        Assert.Equal((ushort)12, d.FormFactor);
+        Assert.Equal(MemoryFormFactor.Sodimm, d.FormFactor);
     }
 
     [Fact]
@@ -504,7 +504,6 @@ public class CollectionProviderMapTests
             ["Architecture"] = (ushort)9,
             ["AddressWidth"] = (ushort)64,
             ["DataWidth"] = (ushort)64,
-            ["LoadPercentage"] = (ushort)15,
             ["L2CacheSize"] = 11264U,
             ["L3CacheSize"] = 24576U,
             ["Family"] = (ushort)198,
@@ -526,7 +525,7 @@ public class CollectionProviderMapTests
         Assert.Equal(5000U, d.MaxClockSpeed);
         Assert.Equal(14U, d.NumberOfCores);
         Assert.Equal(20U, d.NumberOfLogicalProcessors);
-        Assert.Equal((ushort)9, d.Architecture);
+        Assert.Equal(ProcessorArchitecture.X64, d.Architecture);
     }
 
     [Fact]
@@ -650,7 +649,7 @@ public class CollectionProviderMapTests
         var d = result.Data![0];
         Assert.Equal("Realtek High Definition Audio", d.Caption);
         Assert.Equal("Realtek", d.Manufacturer);
-        Assert.Equal((ushort)256, d.DMABufferSize);
+        Assert.Equal(256UL * 1024, d.DmaBufferSize);
     }
 
     [Fact]
@@ -685,7 +684,7 @@ public class CollectionProviderMapTests
         Assert.Equal("SecurityHealth", d.Name);
         Assert.Equal(@"%ProgramFiles%\Windows Defender\MSASCuiL.exe", d.Command);
         Assert.Equal("Public", d.User);
-        Assert.Equal("S-1-5-18", d.UserSID);
+        Assert.Equal("S-1-5-18", d.UserSid);
     }
 
     [Fact]
@@ -698,7 +697,7 @@ public class CollectionProviderMapTests
         Assert.Null(result.Data![0].Caption);
     }
 
-    // ── ThermalZoneTemperatureSnapshotProvider ────────────────────────
+    // ── ThermalZoneSnapshotProvider ────────────────────────
 
     [Fact]
     public async Task ThermalZone_maps_populated_properties()
@@ -717,7 +716,7 @@ public class CollectionProviderMapTests
             ["ThermalConstant2"] = 0U,
             ["ThermalStamp"] = 0U,
         };
-        var provider = new ThermalZoneTemperatureSnapshotProvider(FakeWmiQueryExecutor.WithSingleRow(row));
+        var provider = new ThermalZoneSnapshotProvider(FakeWmiQueryExecutor.WithSingleRow(row));
         var result = await provider.GetSnapshotAsync();
         Assert.True(result.Success);
         var d = result.Data![0];
@@ -731,7 +730,7 @@ public class CollectionProviderMapTests
     [Fact]
     public async Task ThermalZone_maps_empty_dict()
     {
-        var provider = new ThermalZoneTemperatureSnapshotProvider(
+        var provider = new ThermalZoneSnapshotProvider(
             FakeWmiQueryExecutor.WithSingleRow(new Dictionary<string, object?>()));
         var result = await provider.GetSnapshotAsync();
         Assert.True(result.Success);
@@ -768,7 +767,7 @@ public class CollectionProviderMapTests
         Assert.Equal("DESKTOP", d.Domain);
         Assert.True(d.LocalAccount);
         Assert.False(d.Disabled);
-        Assert.Equal((byte)1, d.SIDType);
+        Assert.Equal(SidType.User, d.SidType);
     }
 
     [Fact]
@@ -816,7 +815,7 @@ public class CollectionProviderMapTests
         Assert.True(result.Success);
         var d = result.Data![0];
         Assert.Equal("NVIDIA GeForce RTX 3080", d.Caption);
-        Assert.Equal(1073741824U, d.AdapterRAM);
+        Assert.Equal(1073741824U, d.AdapterRam);
         Assert.Equal("31.0.15.3623", d.DriverVersion);
         Assert.Equal(3840U, d.CurrentHorizontalResolution);
         Assert.Equal(144U, d.CurrentRefreshRate);

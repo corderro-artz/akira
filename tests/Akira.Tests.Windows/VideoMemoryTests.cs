@@ -21,7 +21,7 @@ public class VideoMemoryTests
 
         var card = Assert.Single((await provider.GetSnapshotAsync()).Data!);
 
-        Assert.Equal(expected, card.AdapterRAM);
+        Assert.Equal(expected, card.AdapterRam);
     }
 
     [Fact]
@@ -35,6 +35,6 @@ public class VideoMemoryTests
         var result = await new VideoControllerSnapshotProvider(new WmiQueryExecutor()).GetSnapshotAsync();
 
         Assert.True(result.Success, result.Error);
-        Assert.All(result.Data!, card => Assert.NotEqual(LargestOfWmi, card.AdapterRAM));
+        Assert.All(result.Data!, card => Assert.NotEqual(LargestOfWmi, card.AdapterRam));
     }
 }

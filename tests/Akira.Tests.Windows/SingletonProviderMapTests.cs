@@ -46,7 +46,7 @@ public class SingletonProviderMapTests
         Assert.Null(result.Data!.Caption);
     }
 
-    // ── BIOSSnapshotProvider ──────────────────────────────────────────
+    // ── BiosSnapshotProvider ──────────────────────────────────────────
 
     [Fact]
     public async Task BIOS_maps_populated_properties()
@@ -64,7 +64,7 @@ public class SingletonProviderMapTests
             ["BIOSVersion"] = new[] { "ALASKA", "1080" },
             ["ListOfLanguages"] = new[] { "en|US" },
         };
-        var provider = new BIOSSnapshotProvider(FakeWmiQueryExecutor.WithSingleRow(row));
+        var provider = new BiosSnapshotProvider(FakeWmiQueryExecutor.WithSingleRow(row));
 
         var result = await provider.GetSnapshotAsync();
 
@@ -72,18 +72,18 @@ public class SingletonProviderMapTests
         var d = result.Data!;
         Assert.Equal("BIOS Date", d.Caption);
         Assert.Equal("American Megatrends", d.Manufacturer);
-        Assert.Equal("1.80", d.SMBIOSBIOSVersion);
-        Assert.Equal((ushort)3, d.SMBIOSMajorVersion);
-        Assert.True(d.PrimaryBIOS);
+        Assert.Equal("1.80", d.SmbiosBiosVersion);
+        Assert.Equal((ushort)3, d.SmbiosMajorVersion);
+        Assert.True(d.PrimaryBios);
         Assert.Equal((byte)1, d.EmbeddedControllerMajorVersion);
         Assert.Equal(new ushort[] { 4, 7 }, d.BiosCharacteristics);
-        Assert.Equal(new[] { "ALASKA", "1080" }, d.BIOSVersion);
+        Assert.Equal(new[] { "ALASKA", "1080" }, d.BiosVersion);
     }
 
     [Fact]
     public async Task BIOS_maps_empty_dict()
     {
-        var provider = new BIOSSnapshotProvider(
+        var provider = new BiosSnapshotProvider(
             FakeWmiQueryExecutor.WithSingleRow(new Dictionary<string, object?>()));
         var result = await provider.GetSnapshotAsync();
         Assert.True(result.Success);
@@ -121,7 +121,7 @@ public class SingletonProviderMapTests
         Assert.True(result.Success);
         var d = result.Data!;
         Assert.Equal("DESKTOP-ABC", d.Caption);
-        Assert.Equal("desktop-abc", d.DNSHostName);
+        Assert.Equal("desktop-abc", d.DnsHostName);
         Assert.Equal("Dell", d.Manufacturer);
         Assert.Equal(16U, d.NumberOfLogicalProcessors);
         Assert.Equal(34359738368UL, d.TotalPhysicalMemory);
@@ -165,10 +165,10 @@ public class SingletonProviderMapTests
         var d = result.Data!;
         Assert.Equal("Computer System Product", d.Caption);
         Assert.Equal("XPS 15 9520", d.Name);
-        Assert.Equal("4C4C4544-0030-3010-8036-B7C04F575031", d.UUID);
+        Assert.Equal("4C4C4544-0030-3010-8036-B7C04F575031", d.Uuid);
         Assert.Equal("Dell Inc.", d.Vendor);
         Assert.Equal("ABC123", d.IdentifyingNumber);
-        Assert.Equal("SKU001", d.SKUNumber);
+        Assert.Equal("SKU001", d.SkuNumber);
     }
 
     [Fact]
@@ -195,7 +195,6 @@ public class SingletonProviderMapTests
             ["SerialNumber"] = "00331-10000-00001-AA123",
             ["TotalVisibleMemorySize"] = 33554432UL,
             ["FreePhysicalMemory"] = 16777216UL,
-            ["NumberOfProcesses"] = 300U,
             ["NumberOfUsers"] = 2U,
             ["CurrentTimeZone"] = (short)-300,
             ["LastBootUpTime"] = "20240115080000.000000+000",
@@ -221,16 +220,15 @@ public class SingletonProviderMapTests
         Assert.Equal("Microsoft Windows 11 Pro", d.Caption);
         Assert.Equal("22631", d.BuildNumber);
         Assert.Equal("64-bit", d.OSArchitecture);
-        Assert.Equal(33554432UL, d.TotalVisibleMemorySize);
-        Assert.Equal(300U, d.NumberOfProcesses);
+        Assert.Equal(33554432UL * 1024, d.TotalVisibleMemorySize);
         Assert.Equal((short)-300, d.CurrentTimeZone);
         Assert.NotNull(d.LastBootUpTime);
-        Assert.True(d.DataExecutionPrevention_Available);
-        Assert.Equal(new[] { "en-US" }, d.MUILanguages);
-        Assert.Equal(48U, d.OperatingSystemSKU);
+        Assert.True(d.DataExecutionPreventionAvailable);
+        Assert.Equal(new[] { "en-US" }, d.MuiLanguages);
+        Assert.Equal(48U, d.OperatingSystemSku);
         Assert.Equal((ushort)0, d.ServicePackMajorVersion);
-        Assert.Equal((byte)2, d.DataExecutionPrevention_SupportPolicy);
-        Assert.Equal((ushort)18, d.OSType);
+        Assert.Equal(DataExecutionPreventionPolicy.OptIn, d.DataExecutionPreventionSupportPolicy);
+        Assert.Equal(OSType.WindowsNT, d.OSType);
     }
 
     [Fact]
@@ -279,8 +277,8 @@ public class SingletonProviderMapTests
         Assert.Equal("Eastern Standard Time", d.StandardName);
         Assert.Equal(0U, d.StandardBias);
         Assert.Equal(2U, d.DaylightDay);
-        Assert.Equal((byte)0, d.DaylightDayOfWeek);
-        Assert.Equal("tz001", d.SettingID);
+        Assert.Equal(DayOfWeek.Sunday, d.DaylightDayOfWeek);
+        Assert.Equal("tz001", d.SettingId);
     }
 
     [Fact]

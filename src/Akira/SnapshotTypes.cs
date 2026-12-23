@@ -13,8 +13,8 @@ public enum SnapshotTypes : long
 
     // ── Types ─────────────────────────────────────────────────────────
 
-    /// <summary>Selects <see cref="MachineSnapshot.BIOS"/>.</summary>
-    BIOS = 1L << 0,
+    /// <summary>Selects <see cref="MachineSnapshot.Bios"/>.</summary>
+    Bios = 1L << 0,
 
     /// <summary>Selects <see cref="MachineSnapshot.BaseBoard"/>.</summary>
     BaseBoard = 1L << 1,
@@ -94,7 +94,7 @@ public enum SnapshotTypes : long
     // ── Categories ────────────────────────────────────────────────────
 
     /// <summary>The parts and the firmware of the machine.</summary>
-    Hardware = BIOS | BaseBoard | ComputerSystem | ComputerSystemProduct
+    Hardware = Bios | BaseBoard | ComputerSystem | ComputerSystemProduct
         | PhysicalMemory | Processors | VideoControllers,
 
     /// <summary>Batteries, fans and temperatures.</summary>

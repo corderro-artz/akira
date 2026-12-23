@@ -7,16 +7,22 @@ namespace Vaporsoft.Akira.Linux;
 /// <typeparam name="TSnapshot">The snapshot type returned by the provider.</typeparam>
 public abstract class LinuxSnapshotProvider<TSnapshot> : ISnapshotProvider<TSnapshot>
 {
+    /// <summary>The system to read.</summary>
     private readonly ILinuxSystem _system;
 
-    private protected LinuxSnapshotProvider(ILinuxSystem system)
+    /// <summary>Initializes the provider.</summary>
+    /// <param name="system">The system to read, or <c>null</c> for the running one.</param>
+    private protected LinuxSnapshotProvider(ILinuxSystem? system)
     {
-        _system = system;
+        _system = system ?? new LinuxSystem();
     }
 
     /// <summary>The main path the provider reads, reported in <see cref="SnapshotResult{T}.Source"/>.</summary>
     protected abstract string SourceName { get; }
 
+    /// <summary>Creates the snapshot.</summary>
+    /// <param name="reader">Reads the values, and collects the warnings.</param>
+    /// <returns>The snapshot.</returns>
     private protected abstract TSnapshot Read(LinuxReader reader);
 
     /// <inheritdoc />

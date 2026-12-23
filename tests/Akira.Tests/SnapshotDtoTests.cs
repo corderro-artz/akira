@@ -20,27 +20,27 @@ public class SnapshotDtoTests
     [Fact]
     public void BatterySnapshot_properties()
     {
-        var s = new BatterySnapshot { Caption = "Bat", EstimatedChargeRemaining = 85, Chemistry = 2 };
+        var s = new BatterySnapshot { Caption = "Bat", EstimatedChargeRemaining = 85, Chemistry = BatteryChemistry.LithiumIon };
         Assert.Equal("Bat", s.Caption);
         Assert.Equal((ushort)85, s.EstimatedChargeRemaining);
-        Assert.Equal((ushort)2, s.Chemistry);
+        Assert.Equal(BatteryChemistry.LithiumIon, s.Chemistry);
     }
 
     [Fact]
-    public void BIOSSnapshot_properties()
+    public void BiosSnapshot_properties()
     {
-        var s = new BIOSSnapshot { Caption = "BIOS", SMBIOSPresent = true, BIOSVersion = new[] { "v1", "v2" } };
+        var s = new BiosSnapshot { Caption = "BIOS", SmbiosPresent = true, BiosVersion = new[] { "v1", "v2" } };
         Assert.Equal("BIOS", s.Caption);
-        Assert.True(s.SMBIOSPresent);
-        Assert.Equal(2, s.BIOSVersion!.Length);
+        Assert.True(s.SmbiosPresent);
+        Assert.Equal(2, s.BiosVersion!.Length);
     }
 
     [Fact]
     public void ComputerSystemProductSnapshot_properties()
     {
-        var s = new ComputerSystemProductSnapshot { Name = "PC", UUID = "abc-123", Vendor = "Dell" };
+        var s = new ComputerSystemProductSnapshot { Name = "PC", Uuid = "abc-123", Vendor = "Dell" };
         Assert.Equal("PC", s.Name);
-        Assert.Equal("abc-123", s.UUID);
+        Assert.Equal("abc-123", s.Uuid);
         Assert.Equal("Dell", s.Vendor);
     }
 
@@ -88,9 +88,9 @@ public class SnapshotDtoTests
     }
 
     [Fact]
-    public void EnvironmentSnapshot_properties()
+    public void EnvironmentVariableSnapshot_properties()
     {
-        var s = new EnvironmentSnapshot { Name = "PATH", VariableValue = "C:\\Windows", SystemVariable = true };
+        var s = new EnvironmentVariableSnapshot { Name = "PATH", VariableValue = "C:\\Windows", SystemVariable = true };
         Assert.Equal("PATH", s.Name);
         Assert.Equal("C:\\Windows", s.VariableValue);
         Assert.True(s.SystemVariable);
@@ -108,8 +108,8 @@ public class SnapshotDtoTests
     [Fact]
     public void LogicalDiskSnapshot_properties()
     {
-        var s = new LogicalDiskSnapshot { DeviceID = "C:", FreeSpace = 100000000, FileSystem = "NTFS" };
-        Assert.Equal("C:", s.DeviceID);
+        var s = new LogicalDiskSnapshot { DeviceId = "C:", FreeSpace = 100000000, FileSystem = "NTFS" };
+        Assert.Equal("C:", s.DeviceId);
         Assert.Equal(100000000UL, s.FreeSpace);
         Assert.Equal("NTFS", s.FileSystem);
     }
@@ -117,9 +117,9 @@ public class SnapshotDtoTests
     [Fact]
     public void NetworkAdapterSnapshot_properties()
     {
-        var s = new NetworkAdapterSnapshot { Name = "Ethernet", MACAddress = "AA:BB:CC:DD:EE:FF", Speed = 1000000000 };
+        var s = new NetworkAdapterSnapshot { Name = "Ethernet", MacAddress = "AA:BB:CC:DD:EE:FF", Speed = 1000000000 };
         Assert.Equal("Ethernet", s.Name);
-        Assert.Equal("AA:BB:CC:DD:EE:FF", s.MACAddress);
+        Assert.Equal("AA:BB:CC:DD:EE:FF", s.MacAddress);
         Assert.Equal(1000000000UL, s.Speed);
     }
 
@@ -128,13 +128,13 @@ public class SnapshotDtoTests
     {
         var s = new NetworkAdapterConfigurationSnapshot
         {
-            DHCPEnabled = true,
+            DhcpEnabled = true,
             IPAddress = new[] { "192.168.1.1" },
-            MACAddress = "AA:BB:CC:DD:EE:FF",
+            MacAddress = "AA:BB:CC:DD:EE:FF",
         };
-        Assert.True(s.DHCPEnabled);
+        Assert.True(s.DhcpEnabled);
         Assert.Single(s.IPAddress!);
-        Assert.Equal("AA:BB:CC:DD:EE:FF", s.MACAddress);
+        Assert.Equal("AA:BB:CC:DD:EE:FF", s.MacAddress);
     }
 
     [Fact]
@@ -209,9 +209,9 @@ public class SnapshotDtoTests
     }
 
     [Fact]
-    public void ThermalZoneTemperatureSnapshot_properties()
+    public void ThermalZoneSnapshot_properties()
     {
-        var s = new ThermalZoneTemperatureSnapshot { CurrentTemperature = 3150, InstanceName = "Zone0" };
+        var s = new ThermalZoneSnapshot { CurrentTemperature = 3150, InstanceName = "Zone0" };
         Assert.Equal(3150U, s.CurrentTemperature);
         Assert.Equal("Zone0", s.InstanceName);
     }
@@ -228,18 +228,18 @@ public class SnapshotDtoTests
     [Fact]
     public void UserAccountSnapshot_properties()
     {
-        var s = new UserAccountSnapshot { Name = "Admin", SID = "S-1-5-21-xxx", LocalAccount = true };
+        var s = new UserAccountSnapshot { Name = "Admin", Sid = "S-1-5-21-xxx", LocalAccount = true };
         Assert.Equal("Admin", s.Name);
-        Assert.Equal("S-1-5-21-xxx", s.SID);
+        Assert.Equal("S-1-5-21-xxx", s.Sid);
         Assert.True(s.LocalAccount);
     }
 
     [Fact]
     public void VideoControllerSnapshot_properties()
     {
-        var s = new VideoControllerSnapshot { Name = "RTX 4090", AdapterRAM = 1073741824U, DriverVersion = "551.23" };
+        var s = new VideoControllerSnapshot { Name = "RTX 4090", AdapterRam = 1073741824U, DriverVersion = "551.23" };
         Assert.Equal("RTX 4090", s.Name);
-        Assert.Equal(1073741824U, s.AdapterRAM);
+        Assert.Equal(1073741824U, s.AdapterRam);
         Assert.Equal("551.23", s.DriverVersion);
     }
 

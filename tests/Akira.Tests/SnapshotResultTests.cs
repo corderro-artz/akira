@@ -7,8 +7,8 @@ public class SnapshotResultTests
     [Fact]
     public void Ok_sets_all_properties()
     {
-        var data = new BIOSSnapshot { Caption = "Test" };
-        var result = SnapshotResult<BIOSSnapshot>.Ok(data, "WMI:Win32_BIOS", 42.5);
+        var data = new BiosSnapshot { Caption = "Test" };
+        var result = SnapshotResult<BiosSnapshot>.Ok(data, "WMI:Win32_BIOS", 42.5);
 
         Assert.True(result.Success);
         Assert.True(result.IsSupported);
@@ -25,7 +25,7 @@ public class SnapshotResultTests
     [Fact]
     public void Fail_sets_all_properties()
     {
-        var result = SnapshotResult<BIOSSnapshot>.Fail("WMI:Win32_BIOS", "Something broke", 10.0);
+        var result = SnapshotResult<BiosSnapshot>.Fail("WMI:Win32_BIOS", "Something broke", 10.0);
 
         Assert.False(result.Success);
         Assert.True(result.IsSupported);
@@ -40,7 +40,7 @@ public class SnapshotResultTests
     [Fact]
     public void Unsupported_sets_all_properties()
     {
-        var result = SnapshotResult<BIOSSnapshot>.Unsupported("WMI:Win32_BIOS");
+        var result = SnapshotResult<BiosSnapshot>.Unsupported("WMI:Win32_BIOS");
 
         Assert.False(result.Success);
         Assert.False(result.IsSupported);
@@ -50,6 +50,17 @@ public class SnapshotResultTests
         Assert.Equal("Not supported on the current platform.", result.Error);
         Assert.Equal(0.0, result.DurationMs);
         Assert.True(result.CollectedAtUtc <= DateTimeOffset.UtcNow);
+    }
+
+    /// <summary>The compiler accepts this without "!", because Success says which of the two is set.</summary>
+    [Fact]
+    public void Success_tells_the_compiler_whether_there_is_data()
+    {
+        Assert.Equal("Test", Describe(SnapshotResult<BiosSnapshot>.Ok(new() { Caption = "Test" }, "source", 1)));
+        Assert.Equal("broken", Describe(SnapshotResult<BiosSnapshot>.Fail("source", "broken", 1)));
+
+        static string? Describe(SnapshotResult<BiosSnapshot> result) =>
+            result.Success ? result.Data.Caption : result.Error.ToLowerInvariant();
     }
 
     [Fact]
@@ -66,7 +77,7 @@ public class SnapshotResultTests
     [Fact]
     public void Warnings_can_be_set_via_init()
     {
-        var result = new SnapshotResult<BIOSSnapshot>
+        var result = new SnapshotResult<BiosSnapshot>
         {
             Success = true,
             Warnings = new[] { "Warning 1", "Warning 2" },
@@ -80,7 +91,7 @@ public class SnapshotResultTests
     [Fact]
     public void Ok_WithWarnings_IsPartial()
     {
-        var result = SnapshotResult<BIOSSnapshot>.Ok(new BIOSSnapshot(), "source", 1, ["not readable"]);
+        var result = SnapshotResult<BiosSnapshot>.Ok(new BiosSnapshot(), "source", 1, ["not readable"]);
 
         Assert.True(result.Success);
         Assert.True(result.IsPartial);
@@ -90,7 +101,7 @@ public class SnapshotResultTests
     [Fact]
     public void Ok_WithEmptyWarnings_IsComplete()
     {
-        var result = SnapshotResult<BIOSSnapshot>.Ok(new BIOSSnapshot(), "source", 1, []);
+        var result = SnapshotResult<BiosSnapshot>.Ok(new BiosSnapshot(), "source", 1, []);
 
         Assert.False(result.IsPartial);
         Assert.Null(result.Warnings);
@@ -99,7 +110,7 @@ public class SnapshotResultTests
     [Fact]
     public void Unsupported_KeepsTheReason()
     {
-        var result = SnapshotResult<BIOSSnapshot>.Unsupported("source", "no such class", 2);
+        var result = SnapshotResult<BiosSnapshot>.Unsupported("source", "no such class", 2);
 
         Assert.False(result.IsSupported);
         Assert.Equal("no such class", result.Error);

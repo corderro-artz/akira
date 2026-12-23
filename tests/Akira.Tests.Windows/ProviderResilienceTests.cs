@@ -43,7 +43,7 @@ public class ProviderResilienceTests
     [Fact]
     public async Task Singleton_keeps_other_properties_when_one_is_unreadable()
     {
-        var provider = new BIOSSnapshotProvider(FakeWmiQueryExecutor.WithSingleRow(BadDateRow));
+        var provider = new BiosSnapshotProvider(FakeWmiQueryExecutor.WithSingleRow(BadDateRow));
 
         var result = await provider.GetSnapshotAsync();
 
@@ -63,29 +63,12 @@ public class ProviderResilienceTests
     }
 
     [Fact]
-    public async Task Collection_drops_only_the_row_that_cannot_be_mapped()
+    public async Task Mistake_in_a_provider_becomes_a_failed_result()
     {
-        var provider = new RequiresNameProvider(FakeWmiQueryExecutor.WithRows(
-            GoodRow, new Dictionary<string, object?> { ["Other"] = 1 }));
-
-        var result = await provider.GetSnapshotAsync();
-
-        Assert.True(result.Success);
-        Assert.True(result.IsPartial);
-        Assert.Equal("good", Assert.Single(result.Data!).Name);
-        Assert.Single(result.Warnings!);
-    }
-
-    [Fact]
-    public async Task Collection_fails_when_no_row_can_be_mapped()
-    {
-        var provider = new RequiresNameProvider(FakeWmiQueryExecutor.WithSingleRow(
-            new Dictionary<string, object?> { ["Other"] = 1 }));
-
-        var result = await provider.GetSnapshotAsync();
+        var result = await new BrokenProvider(FakeWmiQueryExecutor.WithRows(GoodRow)).GetSnapshotAsync();
 
         Assert.False(result.Success);
-        Assert.NotNull(result.Error);
+        Assert.Equal("broken", result.Error);
     }
 
     [Fact]
@@ -101,7 +84,7 @@ public class ProviderResilienceTests
     [Fact]
     public async Task Missing_wmi_class_is_unsupported_for_singletons()
     {
-        var result = await new BIOSSnapshotProvider(new FakeWmiQueryExecutor(MissingClassError())).GetSnapshotAsync();
+        var result = await new BiosSnapshotProvider(new FakeWmiQueryExecutor(MissingClassError())).GetSnapshotAsync();
 
         Assert.False(result.Success);
         Assert.False(result.IsSupported);
@@ -110,7 +93,7 @@ public class ProviderResilienceTests
     [Fact]
     public async Task Other_errors_stay_supported()
     {
-        var result = await new BIOSSnapshotProvider(
+        var result = await new BiosSnapshotProvider(
             new FakeWmiQueryExecutor(new UnauthorizedAccessException("denied"))).GetSnapshotAsync();
 
         Assert.False(result.Success);
@@ -127,7 +110,7 @@ public class ProviderResilienceTests
         await Assert.ThrowsAnyAsync<OperationCanceledException>(
             () => new ProcessSnapshotProvider(executor).GetSnapshotAsync(cts.Token));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(
-            () => new BIOSSnapshotProvider(executor).GetSnapshotAsync(cts.Token));
+            () => new BiosSnapshotProvider(executor).GetSnapshotAsync(cts.Token));
         Assert.Null(executor.LastQuery);
     }
 
@@ -158,7 +141,7 @@ public class ProviderResilienceTests
     [Fact]
     public async Task Every_provider_reads_the_types_the_wmi_schema_declares()
     {
-        var snapshot = await new MachineSnapshotCollector(new SchemaTypedExecutor()).CollectAsync();
+        var snapshot = await new MachineSnapshotCollector(executor: new SchemaTypedExecutor()).CollectAsync();
 
         var problems = new List<string>();
         foreach (var property in typeof(MachineSnapshot).GetProperties())
@@ -183,18 +166,11 @@ public class ProviderResilienceTests
         Assert.Throws<ManagementException>(
             () => new WmiQueryExecutor().Query(@"root\CIMV2", "SELECT * FROM Akira_NoSuchClass"));
 
-    private sealed class NamedSnapshot
-    {
-        public string? Name { get; init; }
-    }
-
-    private sealed class RequiresNameProvider(IWmiQueryExecutor executor)
-        : WmiCollectionSnapshotProvider<NamedSnapshot>(executor)
+    private sealed class BrokenProvider(IWmiQueryExecutor executor) : WmiCollectionSnapshotProvider<FanSnapshot>(executor)
     {
         protected override string WmiClassName => "Test";
 
-        protected override NamedSnapshot Map(IReadOnlyDictionary<string, object?> properties) =>
-            new() { Name = (string)properties["Name"]! };
+        protected override FanSnapshot Map(WmiRow row) => throw new NotSupportedException("broken");
     }
 
     private sealed class CancellingExecutor(CancellationTokenSource cts) : IWmiQueryExecutor
@@ -210,7 +186,11 @@ public class ProviderResilienceTests
     {
         public IReadOnlyList<IReadOnlyDictionary<string, object?>> Query(string wmiNamespace, string wqlQuery, CancellationToken cancellationToken = default)
         {
-            using var wmiClass = new ManagementClass(wmiNamespace, wqlQuery.Split(" FROM ")[1].Split(' ')[0], null);
+            // The definition of a class is asked for by name, and gives the same properties as its objects.
+            var name = wqlQuery.Contains("meta_class", StringComparison.Ordinal)
+                ? wqlQuery.Split('\'')[1]
+                : wqlQuery.Split(" FROM ")[1];
+            using var wmiClass = new ManagementClass(wmiNamespace, name, null);
             var row = new Dictionary<string, object?>();
             try
             {
