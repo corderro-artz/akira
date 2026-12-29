@@ -5,6 +5,9 @@ namespace Vaporsoft.Akira;
 /// </summary>
 public sealed class ProcessorSnapshot
 {
+    /// <summary>Platform-local physical package locator when independently reported. Null if topology is not evidenced.</summary>
+    public string? PackageId { get; init; }
+
     /// <summary>On a 32-bit OS the value is 32; on a 64-bit OS it is 64.</summary>
     public ushort? AddressWidth { get; init; }
 

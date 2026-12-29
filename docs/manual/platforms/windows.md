@@ -11,3 +11,10 @@
 - **Native AOT** is not supported. See [Native AOT](../guide/native-aot.md).
 
 [Reference →](../reference/windows/index.md)
+
+
+### Display topology
+
+The monitor provider uses the read-only Windows CCD (QueryDisplayConfig) path and mode tables. Connected inactive targets and active virtual or forced targets are distinct from graphics adapters and desktop sources. Mirroring can give multiple targets the same source. Source desktop size and target signal size are distinct, and refresh is nominal (rational when reported), not instantaneous variable refresh. An exact adapter-device-instance match can associate a GPU; otherwise the association is unknown. When CCD is inaccessible, WMI is a partial legacy inventory and its dimensions are not verified current modes. The explicit WMI executor remains available for legacy collection and fixtures.
+
+A processor load sample describes the entire host only when the Windows source covers one processor group. The value is unavailable on machines with multiple groups.

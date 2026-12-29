@@ -18,6 +18,9 @@ internal sealed class FakeLinuxSystem : ILinuxSystem, IEnumerable<string>
 
     public List<InterfaceAddress> Addresses { get; } = [];
 
+    public Dictionary<(string Card, uint Id), LinuxDisplayMode> DisplayModes { get; } = [];
+    public LinuxDisplayMode? GetDisplayMode(string card, uint connectorId) => DisplayModes.GetValueOrDefault((card, connectorId));
+
     public void Add(string path, string text) => _files[path] = Encoding.UTF8.GetBytes(text);
 
     public void Add(string path, byte[] bytes) => _files[path] = bytes;

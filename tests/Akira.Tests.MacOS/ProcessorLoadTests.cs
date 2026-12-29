@@ -10,6 +10,24 @@ public class ProcessorLoadTests
     };
 
     [Fact]
+    public async Task Multiple_packages_do_not_get_invented_equal_share_totals()
+    {
+        var system = Machine();
+        system.Kernel["hw.physicalcpu"] = 11;
+        system.Kernel["hw.logicalcpu"] = 21;
+        var result = await new ProcessorSnapshotProvider(system).GetSnapshotAsync();
+        Assert.True(result.Success);
+        Assert.True(result.IsPartial);
+        Assert.Equal(2, result.Data!.Length);
+        Assert.All(result.Data, cpu =>
+        {
+            Assert.Null(cpu.NumberOfCores);
+            Assert.Null(cpu.NumberOfLogicalProcessors);
+            Assert.Null(cpu.L2CacheSize);
+        });
+    }
+
+    [Fact]
     public async Task Each_read_samples_the_host_once_for_all_packages()
     {
         var system = Machine();

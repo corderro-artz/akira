@@ -15,3 +15,8 @@
   the login items of other applications.
 
 [Reference →](../reference/macos/index.md)
+
+
+### Display topology
+
+Each CoreGraphics online display is returned independently, including mirrors. Pixel dimensions, desktop bounds, primary/active roles and nominal refresh remain separate. Zero refresh means unknown, not zero hertz. Graphics-adapter association is left unknown because the provider cannot establish it. The inventory is sized dynamically and failed enumeration is an error, not an empty collection. With multiple physical CPU packages, global core, thread and cache totals are not split into assumed equal shares.

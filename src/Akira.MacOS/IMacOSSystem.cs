@@ -224,7 +224,32 @@ public sealed record UserInfo(string Name, uint Id, string FullName, string Home
 /// <param name="BuiltIn">Whether it is part of the machine.</param>
 /// <param name="Main">Whether it shows the menu bar.</param>
 public sealed record DisplayInfo(
-    uint Id, uint Vendor, uint Model, uint Width, uint Height, double RefreshRate, bool BuiltIn, bool Main);
+    uint Id, uint Vendor, uint Model, uint Width, uint Height, double RefreshRate, bool BuiltIn, bool Main)
+{
+    /// <summary>Whether the online display is drawable.</summary>
+    public bool? Active { get; init; }
+
+    /// <summary>Whether the display participates in a mirror set.</summary>
+    public bool? Mirrored { get; init; }
+
+    /// <summary>The mirror source, or null when unknown or not a mirror target.</summary>
+    public uint? MirrorSource { get; init; }
+
+    /// <summary>Desktop bounds left position.</summary>
+    public int? X { get; init; }
+
+    /// <summary>Desktop bounds top position.</summary>
+    public int? Y { get; init; }
+
+    /// <summary>Width in desktop coordinates.</summary>
+    public uint? LogicalWidth { get; init; }
+
+    /// <summary>Height in desktop coordinates.</summary>
+    public uint? LogicalHeight { get; init; }
+
+    /// <summary>Display rotation in degrees.</summary>
+    public int? Rotation { get; init; }
+}
 
 /// <summary>A device that plays or records sound.</summary>
 /// <param name="Id">Identifier that stays the same when the machine restarts.</param>

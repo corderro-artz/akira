@@ -20,6 +20,9 @@ public sealed class ProcessorSnapshotProvider(ILinuxSystem? system = null) : Lin
         if (packages.Count == 0)
             throw new SourceMissingException(CpuInfo.Path);
 
+        if (packages.Any(package => package.Id == "?"))
+            reader.Warn("Some logical processors have no reported physical package; their package identity and core count are unavailable.");
+
         var load = reader.MeasureLoad("/proc/stat", () => ReadTicks(reader), Between);
         return [.. packages.Select((package, index) => Map(reader, package, index, load))];
     }
@@ -74,10 +77,9 @@ public sealed class ProcessorSnapshotProvider(ILinuxSystem? system = null) : Lin
         var numbers = package.Processors.Select(p => p["processor"]).ToArray();
         var first = $"{Cpus}/cpu{numbers[0]}";
         var name = package["model name"];
-        var cores = Parse.UInt(Parse.Number(package["cpu cores"])) ?? (uint)numbers
-            .Select(n => reader.Text($"{Cpus}/cpu{n}/topology/core_id") ?? n)
-            .Distinct()
-            .Count();
+        var coreIds = numbers.Select(n => reader.Text($"{Cpus}/cpu{n}/topology/core_id")).ToArray();
+        uint? cores = package.Id == "?" ? null : Parse.UInt(Parse.Number(package["cpu cores"]))
+            ?? (coreIds.All(id => id != null) ? (uint)coreIds.Distinct().Count() : null);
         var bits = RuntimeInformation.OSArchitecture is Architecture.X64 or Architecture.Arm64 ? (ushort)64 : (ushort)32;
         var logical = (uint)numbers.Length;
         return new ProcessorSnapshot
@@ -99,6 +101,7 @@ public sealed class ProcessorSnapshotProvider(ILinuxSystem? system = null) : Lin
                 ? $"Family {family} Model {package["model"]} Stepping {package["stepping"]}"
                 : null,
             DeviceId = $"CPU{index}",
+            PackageId = package.Id == "?" ? null : package.Id,
             L2CacheSize = CacheSize(reader, numbers, 2),
             L3CacheSize = CacheSize(reader, numbers, 3),
             Level = Parse.UShort(Parse.Number(package["cpu family"])),

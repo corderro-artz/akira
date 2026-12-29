@@ -5,6 +5,9 @@ namespace Vaporsoft.Akira;
 /// </summary>
 public sealed class VideoControllerSnapshot
 {
+    /// <summary>Session-scoped adapter key that can be matched to a display's AdapterId only when the platform confirms the association.</summary>
+    public string? AdapterId { get; init; }
+
     /// <summary>What the accelerator of the adapter can do.</summary>
     public AcceleratorCapability[]? AcceleratorCapabilities { get; init; }
 

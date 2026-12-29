@@ -20,6 +20,7 @@ Snapshot of a video controller (GPU). Maps to Win32_VideoController.
 | `AcceleratorCapabilities` | [`AcceleratorCapability[]?`](AcceleratorCapability.md) | What the accelerator of the adapter can do. |
 | `AdapterCompatibility` | `string?` | Name of the adapter's compatible display adapter. |
 | `AdapterDacType` | `string?` | DAC type (e.g. "Integrated RAMDAC"). |
+| `AdapterId` | `string?` | Session-scoped adapter key that can be matched to a display's AdapterId only when the platform confirms the association. |
 | `AdapterRam` | `ulong?` | Memory size of the video adapter in bytes. |
 | `Availability` | [`Availability?`](Availability.md) | Whether the device is working and how much power it uses. |
 | `CapabilityDescriptions` | `string[]?` | Descriptions of the accelerator capabilities. |

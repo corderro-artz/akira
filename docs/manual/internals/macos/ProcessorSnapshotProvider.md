@@ -41,10 +41,10 @@ Adds up the caches of one level in bytes. Apple silicon has two kinds of cores, 
 
 The size for one processor, or `null` if there is no such cache.
 
-### Map(MacOSReader, string, ulong, int, ushort?) { #map-macosreader-string-ulong-int-ushort }
+### Map(MacOSReader, string, bool, int, ushort?) { #map-macosreader-string-bool-int-ushort }
 
 ```csharp
-private static ProcessorSnapshot Map(MacOSReader reader, string name, ulong packages, int index, ushort? load)
+private static ProcessorSnapshot Map(MacOSReader reader, string name, bool singleKnown, int index, ushort? load)
 ```
 
 Reads one physical processor.
@@ -53,7 +53,7 @@ Reads one physical processor.
 
 - `reader` - Reads the values of the kernel.
 - `name` - The name of the processor.
-- `packages` - How many physical processors there are.
+- `singleKnown` - Whether the kernel confirmed a single package.
 - `index` - The number of the processor.
 - `load` - The system-wide processor load.
 

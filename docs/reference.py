@@ -145,7 +145,7 @@ class Reference:
         origin = (type_, public)
         whole = self.is_public(type_) == public
         lines = [f"# {html.escape(type_['name'], quote=False)}", '',
-                 f"Namespace `{type_['namespace']}` · [Source]({SOURCE}{type_['source']['remote']['path']})", '']
+                 f"Namespace `{type_['namespace']}` · [Source]({SOURCE}{source_path(type_)})", '']
         if whole:
             lines += ['```csharp', type_['syntax']['content'], '```', '',
                       self.prose(type_.get('summary'), origin), ''] + self.details(type_, origin)
@@ -236,8 +236,15 @@ def value_of(item):
     return None
 
 
+def source_path(type_):
+    """Return the repository-relative source path, including in a linked Git worktree."""
+    source = type_['source']
+    remote = source.get('remote', {}).get('path')
+    return remote if remote else Path(source['path']).resolve().relative_to(DOCS.parent.resolve()).as_posix()
+
+
 def folder_of(type_):
-    folder = type_['source']['remote']['path'].split('/')[2:-1]
+    folder = source_path(type_).split('/')[2:-1]
     return folder[0] if folder else ''
 
 

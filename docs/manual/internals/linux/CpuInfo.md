@@ -31,3 +31,19 @@ Reads all processors.
 **Returns**
 
 One item for each physical processor.
+
+### Valid(string?) { #valid-string }
+
+```csharp
+private static string? Valid(string? value)
+```
+
+Rejects the kernel's unknown negative package sentinel.
+
+**Parameters**
+
+- `value` - Reported package number.
+
+**Returns**
+
+A normalized nonnegative ID, or null.

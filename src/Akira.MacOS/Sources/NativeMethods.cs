@@ -492,6 +492,53 @@ internal static unsafe partial class NativeMethods
     [LibraryImport(CoreGraphics)]
     public static partial void CGDisplayModeRelease(nint mode);
 
+    /// <summary>Returns whether an online display is drawable.</summary>
+    /// <param name="display">The display.</param>
+    /// <returns>Nonzero when active.</returns>
+    [LibraryImport(CoreGraphics)]
+    public static partial int CGDisplayIsActive(uint display);
+
+    /// <summary>Returns whether a display participates in a mirror set.</summary>
+    /// <param name="display">The display.</param>
+    /// <returns>Nonzero when mirrored.</returns>
+    [LibraryImport(CoreGraphics)]
+    public static partial int CGDisplayIsInMirrorSet(uint display);
+
+    /// <summary>Finds the display mirrored by a target.</summary>
+    /// <param name="display">The display.</param>
+    /// <returns>The source display, or zero.</returns>
+    [LibraryImport(CoreGraphics)]
+    public static partial uint CGDisplayMirrorsDisplay(uint display);
+
+    /// <summary>Returns the bounds in global desktop coordinates.</summary>
+    /// <param name="display">The display.</param>
+    /// <returns>The native rectangle.</returns>
+    [LibraryImport(CoreGraphics)]
+    public static partial DisplayBounds CGDisplayBounds(uint display);
+
+    /// <summary>Returns the display rotation.</summary>
+    /// <param name="display">The display.</param>
+    /// <returns>Degrees.</returns>
+    [LibraryImport(CoreGraphics)]
+    public static partial double CGDisplayRotation(uint display);
+
+    /// <summary>Native CGRect on supported 64-bit macOS architectures.</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public struct DisplayBounds
+    {
+        /// <summary>Left.</summary>
+        public double X;
+
+        /// <summary>Top.</summary>
+        public double Y;
+
+        /// <summary>Width.</summary>
+        public double Width;
+
+        /// <summary>Height.</summary>
+        public double Height;
+    }
+
     // Sound.
 
     /// <summary>Returns the size of a property of a sound device.</summary>

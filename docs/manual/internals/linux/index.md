@@ -58,6 +58,11 @@ Reads `/proc`, `/sys` and `/etc`.
 | [CpuPackage](CpuPackage.md) | One physical processor. |
 | [Dmi](Dmi.md) | Firmware (SMBIOS) values the kernel exposes. |
 | [Drm](Drm.md) | Graphics cards and their connectors, from /sys/class/drm. |
+| [DrmMode](DrmMode.md) | Read-only libdrm mode queries. |
+| [DrmMode.Connector](DrmMode.Connector.md) | Native connector. |
+| [DrmMode.Crtc](DrmMode.Crtc.md) | Native crtc. |
+| [DrmMode.Encoder](DrmMode.Encoder.md) | Native encoder. |
+| [DrmMode.Mode](DrmMode.Mode.md) | Native mode. |
 | [MemInfo](MemInfo.md) | Reads /proc/meminfo. |
 | [Mount](Mount.md) | A mounted file system. |
 | [Mounts](Mounts.md) | Mounted file systems that hold files on a disk or a server. |

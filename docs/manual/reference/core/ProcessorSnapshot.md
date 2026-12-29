@@ -51,6 +51,7 @@ Snapshot of a processor. Maps to Win32_Processor.
 | `NumberOfEnabledCore` | `uint?` | Number of enabled cores per processor socket. |
 | `NumberOfLogicalProcessors` | `uint?` | Number of logical processors for the current processor. |
 | `OtherFamilyDescription` | `string?` | Processor family type when Family is set to 1 (Other). |
+| `PackageId` | `string?` | Platform-local physical package locator when independently reported. Null if topology is not evidenced. |
 | `PartNumber` | `string?` | Part number assigned by the manufacturer. |
 | `PnpDeviceId` | `string?` | Windows Plug and Play device identifier. |
 | `PowerManagementCapabilities` | [`PowerManagementCapability[]?`](PowerManagementCapability.md) | What the device can do to save power. |

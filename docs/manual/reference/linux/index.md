@@ -14,6 +14,7 @@ Reads `/proc`, `/sys` and `/etc`.
 | [FileSystemSpace](FileSystemSpace.md) | Size of a mounted file system in bytes. |
 | [ILinuxSystem](ILinuxSystem.md) | The parts of a Linux system that the providers read. |
 | [InterfaceAddress](InterfaceAddress.md) | An IP address assigned to a network interface. |
+| [LinuxDisplayMode](LinuxDisplayMode.md) | An active display signal mode read from DRM, not from the advertised mode list. |
 | [LinuxSnapshotProvider&lt;TSnapshot&gt;](LinuxSnapshotProvider.md) | Base class for the Linux providers. |
 | [LinuxSystem](LinuxSystem.md) | Default [`ILinuxSystem`](ILinuxSystem.md) implementation that reads the running system. |
 | [MachineSnapshotCollector](MachineSnapshotCollector.md) | Collects a [`MachineSnapshot`](../core/MachineSnapshot.md) from /proc, /sys and /etc. |

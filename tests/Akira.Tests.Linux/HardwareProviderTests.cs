@@ -124,6 +124,8 @@ public class HardwareProviderTests
                 "processor\t: 1\nFeatures\t: fp asimd\nCPU implementer\t: 0x41\nCPU part\t: 0xd08\n\nModel\t\t: Raspberry Pi 4\n" },
             { "/sys/devices/system/cpu/cpu0/topology/core_id", "0" },
             { "/sys/devices/system/cpu/cpu1/topology/core_id", "1" },
+            { "/sys/devices/system/cpu/cpu0/topology/physical_package_id", "0" },
+            { "/sys/devices/system/cpu/cpu1/topology/physical_package_id", "0" },
         };
 
         var cpu = Assert.Single(await Read(new ProcessorSnapshotProvider(system)));
@@ -293,6 +295,7 @@ public class HardwareProviderTests
             { "/sys/class/drm/card0/device/mem_info_vram_total", "17163091968" },
             { "/sys/class/drm/card0-DP-1/status", "connected" },
             { "/sys/class/drm/card0-DP-1/enabled", "enabled" },
+            { "/sys/class/drm/card0-DP-1/connector_id", "81" },
             { "/sys/class/drm/card0-DP-1/modes", "3840x2160\n1920x1080\n" },
             { "/sys/class/drm/card0-DP-1/edid", edid },
             { "/sys/class/drm/card0-DP-2/status", "disconnected" },
@@ -301,6 +304,7 @@ public class HardwareProviderTests
         .Link("/sys/class/drm/card0/device/driver", "../../../bus/pci/drivers/amdgpu")
         .Link("/sys/class/drm/card0/device", "../../../0000:0b:00.0");
 
+        system.DisplayModes[("card0", 81)] = new(3840, 2160, 60, 1, 6) { PreferredWidth = 3840, PreferredHeight = 2160 };
         var card = Assert.Single(await Read(new VideoControllerSnapshotProvider(system)));
         // The names are kept, because the file is large and does not change.
         system.Add("/usr/share/misc/pci.ids", "");

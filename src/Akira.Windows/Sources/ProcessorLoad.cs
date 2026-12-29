@@ -16,6 +16,10 @@ internal static class ProcessorLoad
     /// <returns>The load in percent, or <c>null</c> if it cannot be measured.</returns>
     public static ushort? Measure()
     {
+        // GetSystemTimes reports only one group on machines with multiple groups.
+        if (NativeMethods.GetActiveProcessorGroupCount() != 1)
+            return null;
+
         var before = ReadTimes();
         Thread.Sleep(Window);
         return Between(before, ReadTimes());
