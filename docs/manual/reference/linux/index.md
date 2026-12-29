@@ -39,7 +39,7 @@ Reads `/proc`, `/sys` and `/etc`.
 | [PhysicalMemorySnapshotProvider](PhysicalMemorySnapshotProvider.md) | Reads [`PhysicalMemorySnapshot`](../core/PhysicalMemorySnapshot.md) from the SMBIOS table. |
 | [PrinterSnapshotProvider](PrinterSnapshotProvider.md) | Reads [`PrinterSnapshot`](../core/PrinterSnapshot.md) from the CUPS configuration. |
 | [ProcessSnapshotProvider](ProcessSnapshotProvider.md) | Reads [`ProcessSnapshot`](../core/ProcessSnapshot.md) from /proc/[pid]. |
-| [ProcessorSnapshotProvider](ProcessorSnapshotProvider.md) | Reads [`ProcessorSnapshot`](../core/ProcessorSnapshot.md) from /proc/cpuinfo and /sys/devices/system/cpu. |
+| [ProcessorSnapshotProvider](ProcessorSnapshotProvider.md) | Reads [`ProcessorSnapshot`](../core/ProcessorSnapshot.md) from /proc/cpuinfo, /proc/stat and /sys/devices/system/cpu. |
 | [ServiceSnapshotProvider](ServiceSnapshotProvider.md) | Reads [`ServiceSnapshot`](../core/ServiceSnapshot.md) from the systemd unit files, and which services have running processes from the control groups. |
 | [SoundDeviceSnapshotProvider](SoundDeviceSnapshotProvider.md) | Reads [`SoundDeviceSnapshot`](../core/SoundDeviceSnapshot.md) from the ALSA cards in /proc/asound/cards. |
 | [StartupCommandSnapshotProvider](StartupCommandSnapshotProvider.md) | Reads [`StartupCommandSnapshot`](../core/StartupCommandSnapshot.md) from the desktop autostart entries shared by all users, and those of each local account. |

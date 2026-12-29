@@ -6,6 +6,23 @@ The internal and private members of [`ProcessorSnapshotProvider`](../../referenc
 
 ## Methods
 
+### Between((uint User, uint System, uint Idle, uint Nice), (uint User, uint System, uint Idle, uint Nice)) { #between-uint-user-uint-system-uint-idle-uint-nice-uint-user-uint-system-uint-idle-uint-nice }
+
+```csharp
+internal static ushort? Between((uint User, uint System, uint Idle, uint Nice) before, (uint User, uint System, uint Idle, uint Nice) after)
+```
+
+Subtracts each 32-bit Mach counter separately so a wrap preserves its delta.
+
+**Parameters**
+
+- `before` - The first reading.
+- `after` - The second reading.
+
+**Returns**
+
+The load or `null` if the counters did not advance.
+
 ### CacheSize(MacOSReader, ulong, int) { #cachesize-macosreader-ulong-int }
 
 ```csharp
@@ -24,10 +41,10 @@ Adds up the caches of one level in bytes. Apple silicon has two kinds of cores, 
 
 The size for one processor, or `null` if there is no such cache.
 
-### Map(MacOSReader, string, ulong, int) { #map-macosreader-string-ulong-int }
+### Map(MacOSReader, string, ulong, int, ushort?) { #map-macosreader-string-ulong-int-ushort }
 
 ```csharp
-private static ProcessorSnapshot Map(MacOSReader reader, string name, ulong packages, int index)
+private static ProcessorSnapshot Map(MacOSReader reader, string name, ulong packages, int index, ushort? load)
 ```
 
 Reads one physical processor.
@@ -38,6 +55,7 @@ Reads one physical processor.
 - `name` - The name of the processor.
 - `packages` - How many physical processors there are.
 - `index` - The number of the processor.
+- `load` - The system-wide processor load.
 
 **Returns**
 

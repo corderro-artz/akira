@@ -58,3 +58,15 @@ Reads a value. It can grow between asking for its size and reading it, such as t
 **Returns**
 
 The bytes, or `null` if the kernel does not have the value.
+
+### ReadProcessorTicks() { #readprocessorticks }
+
+```csharp
+public static (uint User, uint System, uint Idle, uint Nice)? ReadProcessorTicks()
+```
+
+Reads the four counters in Mach's host_cpu_load_info structure.
+
+**Returns**
+
+Ticks by state, or `null` when the host port is unavailable.

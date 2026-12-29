@@ -2,6 +2,11 @@
 
 Earlier versions are described in the [GitHub releases](https://github.com/corderro-artz/akira/releases).
 
+## 1.0.0-beta.3
+
+- Linux and macOS now report system-wide processor load. Each read samples the counters over about 200 milliseconds, as on Windows.
+- CI checks the version format on every build and verifies the release tag against the package version.
+
 ## 1.0.0-beta.2
 
 ### Breaking changes

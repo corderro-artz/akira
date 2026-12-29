@@ -84,8 +84,8 @@ public sealed class ProcessorSnapshot
     public ushort? Level { get; init; }
 
     /// <summary>
-    /// Percentage of the time that the processors were busy, over about a second. If the machine has
-    /// several processors, this is the average of all of them. Only read on Windows.
+    /// Percentage of processor time spent busy over a sample of about 200 milliseconds. Each
+    /// physical processor reports the same system-wide value, or <c>null</c> if unavailable.
     /// </summary>
     public ushort? LoadPercentage { get; init; }
 

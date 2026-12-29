@@ -40,7 +40,14 @@ internal sealed class FakeLinuxSystem : ILinuxSystem, IEnumerable<string>
         return _files.GetValueOrDefault(path);
     }
 
-    public string? ReadText(string path) => ReadBytes(path) is { } bytes ? Encoding.UTF8.GetString(bytes) : null;
+    public Func<string?>? ReadStat { get; set; }
+
+    public string? ReadText(string path)
+    {
+        if (path == "/proc/stat" && ReadStat is not null)
+            return ReadStat();
+        return ReadBytes(path) is { } bytes ? Encoding.UTF8.GetString(bytes) : null;
+    }
 
     public string? ReadUserText(string path) => ReadText(path);
 

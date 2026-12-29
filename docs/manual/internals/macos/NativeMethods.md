@@ -668,6 +668,25 @@ Returns the session of a process.
 
 The session ID, or -1 if it failed.
 
+### host_statistics(uint, int, uint*, ref uint) { #host-statistics-uint-int-uint-ref-uint }
+
+```csharp
+public static int host_statistics(uint host, int flavor, uint* info, ref uint count)
+```
+
+Reads host statistics.
+
+**Parameters**
+
+- `host` - The host port.
+- `flavor` - The statistics to read.
+- `info` - Receives the requested structure.
+- `count` - The capacity and then the result size in 32-bit words.
+
+**Returns**
+
+Zero on success.
+
 ### if_nametoindex(string) { #if-nametoindex-string }
 
 ```csharp
@@ -927,6 +946,35 @@ Connects to a driver.
 **Returns**
 
 0, or an error code.
+
+### mach_host_self() { #mach-host-self }
+
+```csharp
+public static extern uint mach_host_self()
+```
+
+Acquires a send right for the host.
+
+**Returns**
+
+The host port.
+
+### mach_port_deallocate(uint, uint) { #mach-port-deallocate-uint-uint }
+
+```csharp
+public static extern int mach_port_deallocate(uint task, uint port)
+```
+
+Releases a port right.
+
+**Parameters**
+
+- `task` - The task owning the right.
+- `port` - The port name.
+
+**Returns**
+
+Zero on success.
 
 ### mach_task_self() { #mach-task-self }
 

@@ -36,6 +36,9 @@ public sealed unsafe class MacOSSystem : IMacOSSystem
     public byte[]? ReadKernelValue(string name) => Kernel.Read(name);
 
     /// <inheritdoc />
+    public (uint User, uint System, uint Idle, uint Nice)? ReadProcessorTicks() => Kernel.ReadProcessorTicks();
+
+    /// <inheritdoc />
     public IReadOnlyList<RegistryEntry> GetRegistryEntries(string className) => Registry.Find(className);
 
     /// <inheritdoc />

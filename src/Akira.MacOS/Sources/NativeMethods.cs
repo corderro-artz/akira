@@ -92,6 +92,27 @@ internal static unsafe partial class NativeMethods
     [LibraryImport(System)]
     public static partial uint mach_task_self();
 
+    /// <summary>Acquires a send right for the host.</summary>
+    /// <returns>The host port.</returns>
+    [LibraryImport(System)]
+    public static partial uint mach_host_self();
+
+    /// <summary>Releases a port right.</summary>
+    /// <param name="task">The task owning the right.</param>
+    /// <param name="port">The port name.</param>
+    /// <returns>Zero on success.</returns>
+    [LibraryImport(System)]
+    public static partial int mach_port_deallocate(uint task, uint port);
+
+    /// <summary>Reads host statistics.</summary>
+    /// <param name="host">The host port.</param>
+    /// <param name="flavor">The statistics to read.</param>
+    /// <param name="info">Receives the requested structure.</param>
+    /// <param name="count">The capacity and then the result size in 32-bit words.</param>
+    /// <returns>Zero on success.</returns>
+    [LibraryImport(System)]
+    public static partial int host_statistics(uint host, int flavor, uint* info, ref uint count);
+
     /// <summary>Lists the mounted file systems.</summary>
     /// <param name="buffer">Receives the data.</param>
     /// <param name="size">The size of the buffer, in bytes.</param>

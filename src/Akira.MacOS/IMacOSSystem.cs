@@ -40,6 +40,10 @@ public interface IMacOSSystem
     /// <returns>The value as stored by the kernel.</returns>
     byte[]? ReadKernelValue(string name);
 
+    /// <summary>Reads cumulative processor ticks for the whole machine from Mach.</summary>
+    /// <returns>Ticks by state, or <c>null</c> if unavailable.</returns>
+    (uint User, uint System, uint Idle, uint Nice)? ReadProcessorTicks() => null;
+
     /// <summary>Returns the devices and drivers of a class, or of one derived from it.</summary>
     /// <param name="className">Class name, such as <c>IOMedia</c>.</param>
     /// <returns>The entries in the IOKit registry.</returns>
