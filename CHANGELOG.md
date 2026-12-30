@@ -9,6 +9,7 @@ Earlier versions are described in the [GitHub releases](https://github.com/corde
 - Linux uses read-only libdrm scanout timing when available; sysfs advertised resolutions are not evidence of active or preferred modes. macOS reads per-display CoreGraphics modes and bounds without a fixed display count cap.
 - Physical processor package identity is explicit where evidenced; an unknown topology or multi-package macOS global totals are not divided into guessed package statistics. Windows CPU load is unavailable when the GetSystemTimes source cannot cover all processor groups.
 - Linux volumes preserve observed mount aliases without duplicating filesystem capacity. Unexpected multiple WMI singleton rows warn rather than silently claiming complete evidence.
+- The packages name the repository's new home, `vaporsoft-dev/akira`, and new versions go to that organization's feed on GitHub Packages. Nothing changes on NuGet.org.
 
 ## 1.0.0-beta.3
 

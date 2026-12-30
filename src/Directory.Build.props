@@ -6,8 +6,8 @@
     <Authors>Corderro Artz</Authors>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageProjectUrl>https://github.com/corderro-artz/akira</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/corderro-artz/akira</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/vaporsoft-dev/akira</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/vaporsoft-dev/akira</RepositoryUrl>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
