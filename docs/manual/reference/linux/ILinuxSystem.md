@@ -12,6 +12,23 @@ A new version can add members, so an implementation may need changes to update.
 
 ## Methods
 
+### GetDisplayMode(string, uint) { #getdisplaymode-string-uint }
+
+```csharp
+LinuxDisplayMode? GetDisplayMode(string card, uint connectorId)
+```
+
+Reads the active mode of a DRM connector when a primary card node is accessible.
+
+**Parameters**
+
+- `card` - The DRM card name, such as card0.
+- `connectorId` - The kernel connector ID.
+
+**Returns**
+
+Current mode and source, or null when no current mode is evidenced.
+
 ### GetInterfaceAddresses() { #getinterfaceaddresses }
 
 ```csharp

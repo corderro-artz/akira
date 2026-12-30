@@ -442,6 +442,22 @@ Converts a path to a URL.
 
 The URL, to be released, or 0 if it failed.
 
+### CGDisplayBounds(uint) { #cgdisplaybounds-uint }
+
+```csharp
+public static extern NativeMethods.DisplayBounds CGDisplayBounds(uint display)
+```
+
+Returns the bounds in global desktop coordinates.
+
+**Parameters**
+
+- `display` - The display.
+
+**Returns**
+
+The native rectangle.
+
 ### CGDisplayCopyDisplayMode(uint) { #cgdisplaycopydisplaymode-uint }
 
 ```csharp
@@ -458,6 +474,22 @@ Returns the current mode of a display.
 
 The mode, to be released, or 0 if it failed.
 
+### CGDisplayIsActive(uint) { #cgdisplayisactive-uint }
+
+```csharp
+public static extern int CGDisplayIsActive(uint display)
+```
+
+Returns whether an online display is drawable.
+
+**Parameters**
+
+- `display` - The display.
+
+**Returns**
+
+Nonzero when active.
+
 ### CGDisplayIsBuiltin(uint) { #cgdisplayisbuiltin-uint }
 
 ```csharp
@@ -473,6 +505,38 @@ Returns whether a display is part of the computer.
 **Returns**
 
 0 if it is not.
+
+### CGDisplayIsInMirrorSet(uint) { #cgdisplayisinmirrorset-uint }
+
+```csharp
+public static extern int CGDisplayIsInMirrorSet(uint display)
+```
+
+Returns whether a display participates in a mirror set.
+
+**Parameters**
+
+- `display` - The display.
+
+**Returns**
+
+Nonzero when mirrored.
+
+### CGDisplayMirrorsDisplay(uint) { #cgdisplaymirrorsdisplay-uint }
+
+```csharp
+public static extern uint CGDisplayMirrorsDisplay(uint display)
+```
+
+Finds the display mirrored by a target.
+
+**Parameters**
+
+- `display` - The display.
+
+**Returns**
+
+The source display, or zero.
 
 ### CGDisplayModeGetPixelHeight(nint) { #cgdisplaymodegetpixelheight-nint }
 
@@ -549,6 +613,22 @@ Releases a mode.
 **Parameters**
 
 - `mode` - The mode.
+
+### CGDisplayRotation(uint) { #cgdisplayrotation-uint }
+
+```csharp
+public static extern double CGDisplayRotation(uint display)
+```
+
+Returns the display rotation.
+
+**Parameters**
+
+- `display` - The display.
+
+**Returns**
+
+Degrees.
 
 ### CGDisplayVendorNumber(uint) { #cgdisplayvendornumber-uint }
 
@@ -667,6 +747,25 @@ Returns the session of a process.
 **Returns**
 
 The session ID, or -1 if it failed.
+
+### host_statistics(uint, int, uint*, ref uint) { #host-statistics-uint-int-uint-ref-uint }
+
+```csharp
+public static int host_statistics(uint host, int flavor, uint* info, ref uint count)
+```
+
+Reads host statistics.
+
+**Parameters**
+
+- `host` - The host port.
+- `flavor` - The statistics to read.
+- `info` - Receives the requested structure.
+- `count` - The capacity and then the result size in 32-bit words.
+
+**Returns**
+
+Zero on success.
 
 ### if_nametoindex(string) { #if-nametoindex-string }
 
@@ -927,6 +1026,35 @@ Connects to a driver.
 **Returns**
 
 0, or an error code.
+
+### mach_host_self() { #mach-host-self }
+
+```csharp
+public static extern uint mach_host_self()
+```
+
+Acquires a send right for the host.
+
+**Returns**
+
+The host port.
+
+### mach_port_deallocate(uint, uint) { #mach-port-deallocate-uint-uint }
+
+```csharp
+public static extern int mach_port_deallocate(uint task, uint port)
+```
+
+Releases a port right.
+
+**Parameters**
+
+- `task` - The task owning the right.
+- `port` - The port name.
+
+**Returns**
+
+Zero on success.
 
 ### mach_task_self() { #mach-task-self }
 

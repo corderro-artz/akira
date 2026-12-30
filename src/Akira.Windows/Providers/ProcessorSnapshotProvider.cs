@@ -60,6 +60,7 @@ public sealed class ProcessorSnapshotProvider(IWmiQueryExecutor? executor = null
         SecondLevelAddressTranslationExtensions = row.GetBoolean("SecondLevelAddressTranslationExtensions"),
         SerialNumber = row.GetString("SerialNumber"),
         SocketDesignation = row.GetString("SocketDesignation"),
+        PackageId = row.GetString("SocketDesignation"),
         Status = row.GetString("Status"),
         StatusInfo = row.GetEnum<StatusInfo>("StatusInfo"),
         Stepping = row.GetString("Stepping"),

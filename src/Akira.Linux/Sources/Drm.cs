@@ -21,16 +21,28 @@ internal static class Drm
     public static IEnumerable<string> ConnectedMonitors(LinuxReader reader) =>
         reader.List(Path).Where(n => n.Contains('-') && reader.Text($"{Path}/{n}/status") == "connected");
 
-    /// <summary>Returns the preferred resolution of an enabled connector, which is its first mode.</summary>
+    /// <summary>Returns the first advertised resolution of a connector, conventionally its preferred mode. This is never evidence of the current mode.</summary>
     /// <param name="reader">Reads the files of the connector.</param>
     /// <param name="connector">The name of the connector.</param>
-    /// <returns>The resolution in pixels, or <c>null</c> if the connector is not in use.</returns>
+    /// <returns>The advertised resolution in pixels, or null.</returns>
     public static (uint Width, uint Height)? Resolution(LinuxReader reader, string connector)
     {
-        if (reader.Text($"{Path}/{connector}/enabled") != "enabled" ||
-            reader.Lines($"{Path}/{connector}/modes").FirstOrDefault()?.Split('x') is not [var width, var height])
+        if (reader.Lines($"{Path}/{connector}/modes").FirstOrDefault()?.Split('x') is not [var width, var height])
             return null;
 
         return Parse.LeadingNumber(width) is { } w && Parse.LeadingNumber(height) is { } h ? ((uint)w, (uint)h) : null;
     }
+
+    /// <summary>Identifies the DRM adapter associated with a connector name.</summary>
+    /// <param name="connector">The DRM connector.</param>
+    /// <returns>The card name.</returns>
+    public static string Card(string connector) => connector.Split('-', 2)[0];
+
+    /// <summary>Queries the current scanout mode rather than the list of supported modes.</summary>
+    /// <param name="reader">Reads the running system.</param>
+    /// <param name="connector">The DRM connector.</param>
+    /// <returns>The active mode if accessible.</returns>
+    public static LinuxDisplayMode? Current(LinuxReader reader, string connector) =>
+        reader.Number($"{Path}/{connector}/connector_id") is > 0 and <= uint.MaxValue and var id
+            ? reader.System.GetDisplayMode(Card(connector), (uint)id) : null;
 }

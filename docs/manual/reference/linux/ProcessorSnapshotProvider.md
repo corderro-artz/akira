@@ -6,7 +6,7 @@ Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/corderro-artz/a
 public sealed class ProcessorSnapshotProvider : LinuxSnapshotProvider<ProcessorSnapshot[]>, ISnapshotProvider<ProcessorSnapshot[]>
 ```
 
-Reads [`ProcessorSnapshot`](../core/ProcessorSnapshot.md) from /proc/cpuinfo and /sys/devices/system/cpu.
+Reads [`ProcessorSnapshot`](../core/ProcessorSnapshot.md) from /proc/cpuinfo, /proc/stat and /sys/devices/system/cpu.
 
 ## Constructors
 

@@ -43,6 +43,7 @@ Snapshot of a storage volume. Maps to Win32_Volume.
 | `Label` | `string?` | Volume label (user-friendly name). |
 | `LastErrorCode` | `uint?` | Last error code reported by the logical device. |
 | `MaximumFileNameLength` | `uint?` | Maximum length of a file name component supported by the file system. |
+| `MountPoints` | `string[]?` | Observed mount-point aliases when the platform enumerates them; null where unavailable. |
 | `Name` | `string?` | Label by which the volume is known. |
 | `NumberOfBlocks` | `ulong?` | Total number of consecutive blocks that form the storage extent. |
 | `PageFilePresent` | `bool?` | Whether the volume has a paging file. |

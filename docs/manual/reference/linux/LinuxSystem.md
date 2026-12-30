@@ -10,6 +10,23 @@ Default [`ILinuxSystem`](ILinuxSystem.md) implementation that reads the running 
 
 ## Methods
 
+### GetDisplayMode(string, uint) { #getdisplaymode-string-uint }
+
+```csharp
+public LinuxDisplayMode? GetDisplayMode(string card, uint connectorId)
+```
+
+Reads the active mode of a DRM connector when a primary card node is accessible.
+
+**Parameters**
+
+- `card` - The DRM card name, such as card0.
+- `connectorId` - The kernel connector ID.
+
+**Returns**
+
+Current mode and source, or null when no current mode is evidenced.
+
 ### GetInterfaceAddresses() { #getinterfaceaddresses }
 
 ```csharp

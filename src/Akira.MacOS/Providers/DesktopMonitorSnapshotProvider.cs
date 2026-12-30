@@ -17,8 +17,26 @@ public sealed class DesktopMonitorSnapshotProvider(IMacOSSystem? system = null)
             var model = names.GetValueOrDefault((display.Vendor, display.Model));
             var id = $"Display{display.Id}";
             var name = model ?? (display.BuiltIn ? "Built-in display" : id);
+            if (display.Active == true && (display.Width == 0 || display.Height == 0))
+                reader.Warn($"{id}: active pixel mode is unavailable.");
             return new DesktopMonitorSnapshot
             {
+                DisplayId = id,
+                SourceId = $"Display{display.MirrorSource ?? display.Id}",
+                IsConnected = true,
+                IsActive = display.Active,
+                IsPrimary = display.Main,
+                IsMirrored = display.Mirrored,
+                Connector = display.BuiltIn ? "Built-in" : null,
+                ModeSource = display.Width > 0 && display.Height > 0 ? "CoreGraphics" : null,
+                LogicalX = display.X,
+                LogicalY = display.Y,
+                LogicalWidth = display.LogicalWidth,
+                LogicalHeight = display.LogicalHeight,
+                ActivePixelWidth = display.Width > 0 ? display.Width : null,
+                ActivePixelHeight = display.Height > 0 ? display.Height : null,
+                RefreshRateHz = double.IsFinite(display.RefreshRate) && display.RefreshRate > 0 ? display.RefreshRate : null,
+                RotationDegrees = display.Rotation,
                 Caption = name,
                 DeviceId = id,
                 MonitorManufacturer = Edid.Manufacturer((int)display.Vendor),

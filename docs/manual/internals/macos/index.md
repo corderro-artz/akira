@@ -61,6 +61,7 @@ Reads IOKit, `sysctl` and other system libraries.
 | [Mounts](Mounts.md) | Mounted file systems that hold files on a disk or a server. |
 | [NativeMethods](NativeMethods.md) | Functions of the macOS system libraries, named as in their documentation. |
 | [NativeMethods.AudioProperty](NativeMethods.AudioProperty.md) | A property of a sound device (AudioObjectPropertyAddress). |
+| [NativeMethods.DisplayBounds](NativeMethods.DisplayBounds.md) | Native CGRect on supported 64-bit macOS architectures. |
 | [NativeMethods.Password](NativeMethods.Password.md) | A user account (struct passwd). |
 | [NativeMethods.TextRange](NativeMethods.TextRange.md) | A part of a text (CFRange). |
 | [Processes](Processes.md) | Lists processes. |

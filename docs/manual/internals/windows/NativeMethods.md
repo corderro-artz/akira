@@ -10,6 +10,18 @@ Functions of Windows.
 
 ## Methods
 
+### GetActiveProcessorGroupCount() { #getactiveprocessorgroupcount }
+
+```csharp
+public static extern ushort GetActiveProcessorGroupCount()
+```
+
+Counts active processor groups. GetSystemTimes does not aggregate them on large systems.
+
+**Returns**
+
+The number of groups.
+
 ### GetSystemTimes(out long, out long, out long) { #getsystemtimes-out-long-out-long-out-long }
 
 ```csharp

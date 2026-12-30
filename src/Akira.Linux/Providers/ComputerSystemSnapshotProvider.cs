@@ -30,7 +30,7 @@ public sealed class ComputerSystemSnapshotProvider(ILinuxSystem? system = null)
             Model = Dmi.Value(reader, "product_name") ?? reader.Text("/proc/device-tree/model"),
             Name = host,
             NumberOfLogicalProcessors = packages.Count == 0 ? null : (uint)packages.Sum(p => p.Processors.Count),
-            NumberOfProcessors = packages.Count == 0 ? null : (uint)packages.Count,
+            NumberOfProcessors = packages.Count == 0 || packages.Any(package => package.Id == "?") ? null : (uint)packages.Count,
             PCSystemType = SystemType(reader.Number($"{Dmi.Path}/chassis_type")),
             SystemFamily = Dmi.Value(reader, "product_family"),
             SystemSkuNumber = Dmi.Value(reader, "product_sku"),

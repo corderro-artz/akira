@@ -20,6 +20,10 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
+      - name: Check the package version
+        shell: pwsh
+        run: ./.github/check-version.ps1
+
       - name: Restore
         run: dotnet restore
 
@@ -79,16 +83,11 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      - name: Check that the tag matches the package version
+      - name: Check that the tag is valid and matches the package version
         shell: pwsh
         env:
           TAG: ${{ github.event.release.tag_name }}
-        run: |
-          $version = dotnet msbuild src/Akira/Akira.csproj -getProperty:Version
-          if ($env:TAG -ne "v$version") {
-            Write-Error "Release tag '$env:TAG' does not match version '$version' in src/Directory.Build.props."
-            exit 1
-          }
+        run: ./.github/check-version.ps1 -Tag $env:TAG
 
       - name: Build
         run: dotnet build --configuration Release

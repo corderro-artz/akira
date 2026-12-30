@@ -36,6 +36,9 @@ public sealed unsafe class MacOSSystem : IMacOSSystem
     public byte[]? ReadKernelValue(string name) => Kernel.Read(name);
 
     /// <inheritdoc />
+    public (uint User, uint System, uint Idle, uint Nice)? ReadProcessorTicks() => Kernel.ReadProcessorTicks();
+
+    /// <inheritdoc />
     public IReadOnlyList<RegistryEntry> GetRegistryEntries(string className) => Registry.Find(className);
 
     /// <inheritdoc />
@@ -143,24 +146,68 @@ public sealed unsafe class MacOSSystem : IMacOSSystem
     /// <inheritdoc />
     public IReadOnlyList<DisplayInfo> GetDisplays()
     {
-        const int maximum = 32;
-        var ids = stackalloc uint[maximum];
-        if (CGGetOnlineDisplayList(maximum, ids, out var count) != 0)
-            return [];
+        uint[] ids = [];
+        uint count = 0;
+        for (var attempt = 0; attempt < 4; attempt++)
+        {
+            var status = CGGetOnlineDisplayList(0, null, out var capacity);
+            if (status != 0)
+                throw new IOException($"CoreGraphics display count failed ({status}).");
+            if (capacity == 0)
+                return [];
+
+            // Leave room for a display connected between the two calls. A full buffer
+            // may indicate truncation, so repeat rather than report an incomplete inventory.
+            ids = new uint[checked(capacity + 1)];
+            fixed (uint* pointer = ids)
+                status = CGGetOnlineDisplayList((uint)ids.Length, pointer, out count);
+            if (status != 0)
+                throw new IOException($"CoreGraphics display enumeration failed ({status}).");
+            if (count < ids.Length)
+                break;
+            if (attempt == 3)
+                throw new IOException("Display topology changed during enumeration.");
+        }
 
         var displays = new List<DisplayInfo>();
         for (var i = 0; i < count; i++)
         {
             var id = ids[i];
             var mode = CGDisplayCopyDisplayMode(id);
-            displays.Add(new DisplayInfo(
-                id, CGDisplayVendorNumber(id), CGDisplayModelNumber(id),
-                mode == 0 ? 0 : (uint)CGDisplayModeGetPixelWidth(mode),
-                mode == 0 ? 0 : (uint)CGDisplayModeGetPixelHeight(mode),
-                mode == 0 ? 0 : CGDisplayModeGetRefreshRate(mode),
-                CGDisplayIsBuiltin(id) != 0, id == CGMainDisplayID()));
-            CGDisplayModeRelease(mode);
+            try
+            {
+                var bounds = CGDisplayBounds(id);
+                var mirror = CGDisplayMirrorsDisplay(id);
+                var rotation = CGDisplayRotation(id);
+                displays.Add(new DisplayInfo(
+                    id, CGDisplayVendorNumber(id), CGDisplayModelNumber(id),
+                    mode == 0 ? 0 : (uint)CGDisplayModeGetPixelWidth(mode),
+                    mode == 0 ? 0 : (uint)CGDisplayModeGetPixelHeight(mode),
+                    mode == 0 ? 0 : CGDisplayModeGetRefreshRate(mode),
+                    CGDisplayIsBuiltin(id) != 0, id == CGMainDisplayID())
+                {
+                    Active = CGDisplayIsActive(id) != 0,
+                    Mirrored = CGDisplayIsInMirrorSet(id) != 0,
+                    MirrorSource = mirror == 0 ? null : mirror,
+                    X = Coordinate(bounds.X),
+                    Y = Coordinate(bounds.Y),
+                    LogicalWidth = Dimension(bounds.Width),
+                    LogicalHeight = Dimension(bounds.Height),
+                    Rotation = Coordinate(rotation),
+                });
+            }
+            finally
+            {
+                if (mode != 0)
+                    CGDisplayModeRelease(mode);
+            }
         }
+
+        static int? Coordinate(double value) =>
+            double.IsFinite(value) && value >= int.MinValue && value <= int.MaxValue ? (int)Math.Round(value) : null;
+
+        static uint? Dimension(double value) =>
+            double.IsFinite(value) && value > 0 && value <= uint.MaxValue ? (uint)Math.Round(value) : null;
 
         return displays;
     }

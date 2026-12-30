@@ -27,6 +27,19 @@ public class WmiSnapshotProviderBaseTests
     }
 
     [Fact]
+    public async Task Unexpected_multiple_singleton_rows_are_reported_as_partial()
+    {
+        var provider = new BaseBoardSnapshotProvider(new FakeWmiQueryExecutor([
+            new Dictionary<string, object?> { ["Product"] = "First" },
+            new Dictionary<string, object?> { ["Product"] = "Second" },
+        ]));
+        var result = await provider.GetSnapshotAsync();
+        Assert.True(result.Success);
+        Assert.True(result.IsPartial);
+        Assert.Contains("2 Win32_BaseBoard instances", Assert.Single(result.Warnings!));
+    }
+
+    [Fact]
     public async Task GetSnapshotAsync_empty_returns_fail()
     {
         var executor = FakeWmiQueryExecutor.Empty();

@@ -24,6 +24,7 @@ public sealed class VolumeSnapshotProvider(IMacOSSystem? system = null)
                 Access = Mounts.Access(mount),
                 BlockSize = mount.BlockSize,
                 BootVolume = mount.Path == "/",
+                MountPoints = [mount.Path],
                 Capacity = mount.Total,
                 Caption = mount.Path,
                 DeviceId = mount.Device,
@@ -40,6 +41,7 @@ public sealed class VolumeSnapshotProvider(IMacOSSystem? system = null)
                 .Select(volume => new VolumeSnapshot
                 {
                     BootVolume = false,
+                    MountPoints = [],
                     Capacity = volume.Properties.Number("Size"),
                     Caption = Disks.Path(volume),
                     DeviceId = Disks.Path(volume),

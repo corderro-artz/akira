@@ -12,6 +12,9 @@ public sealed class MachineSnapshotCollector(MachineSnapshotOptions? options = n
     /// <summary>Runs the queries of all providers.</summary>
     private readonly IWmiQueryExecutor _executor = executor ?? new WmiQueryExecutor();
 
+    /// <summary>Use native display data only for the actual machine, not an injected WMI fixture.</summary>
+    private readonly bool _nativeDisplay = executor is null;
+
     /// <inheritdoc />
     protected override SnapshotTypes ProtectedTypes => SnapshotTypes.Processes | SnapshotTypes.ThermalZones;
 
@@ -23,7 +26,7 @@ public sealed class MachineSnapshotCollector(MachineSnapshotOptions? options = n
         Batteries = new BatterySnapshotProvider(_executor),
         ComputerSystem = new ComputerSystemSnapshotProvider(_executor),
         ComputerSystemProduct = new ComputerSystemProductSnapshotProvider(_executor),
-        DesktopMonitors = new DesktopMonitorSnapshotProvider(_executor),
+        DesktopMonitors = new DesktopMonitorSnapshotProvider(_nativeDisplay ? null : _executor),
         DiskDrives = new DiskDriveSnapshotProvider(_executor),
         DiskPartitions = new DiskPartitionSnapshotProvider(_executor),
         EnvironmentVariables = new EnvironmentVariableSnapshotProvider(_executor, options.IncludeEnvironmentValues),
@@ -42,7 +45,7 @@ public sealed class MachineSnapshotCollector(MachineSnapshotOptions? options = n
         ThermalZones = new ThermalZoneSnapshotProvider(_executor),
         TimeZone = new TimeZoneSnapshotProvider(_executor),
         UserAccounts = new UserAccountSnapshotProvider(_executor),
-        VideoControllers = new VideoControllerSnapshotProvider(_executor),
+        VideoControllers = new VideoControllerSnapshotProvider(_nativeDisplay ? null : _executor),
         Volumes = new VolumeSnapshotProvider(_executor),
     };
 }

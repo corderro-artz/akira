@@ -2,6 +2,19 @@
 
 Earlier versions are described in the [GitHub releases](https://github.com/corderro-artz/akira/releases).
 
+## 1.0.0-beta.4
+
+- Display snapshots independently enumerate monitor targets. The additive topology fields distinguish an active pixel mode, desktop dimensions, preferred mode, nominal refresh rate, and optional adapter association. The legacy dimension fields remain readable.
+- Windows uses read-only QueryDisplayConfig on the actual desktop; an unavailable native topology is a partial WMI fallback, not confirmed current modes.
+- Linux uses read-only libdrm scanout timing when available; sysfs advertised resolutions are not evidence of active or preferred modes. macOS reads per-display CoreGraphics modes and bounds without a fixed display count cap.
+- Physical processor package identity is explicit where evidenced; an unknown topology or multi-package macOS global totals are not divided into guessed package statistics. Windows CPU load is unavailable when the GetSystemTimes source cannot cover all processor groups.
+- Linux volumes preserve observed mount aliases without duplicating filesystem capacity. Unexpected multiple WMI singleton rows warn rather than silently claiming complete evidence.
+
+## 1.0.0-beta.3
+
+- Linux and macOS now report system-wide processor load. Each read samples the counters over about 200 milliseconds, as on Windows.
+- CI checks the version format on every build and verifies the release tag against the package version.
+
 ## 1.0.0-beta.2
 
 ### Breaking changes

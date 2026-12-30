@@ -21,6 +21,33 @@ internal abstract class FileReader(CancellationToken cancellationToken)
     /// <param name="warning">The text.</param>
     public void Warn(string warning) => _warnings.Add(warning);
 
+    /// <summary>Samples system-wide processor time once for all physical processors.</summary>
+    /// <typeparam name="T">The native counters.</typeparam>
+    /// <param name="source">The source to name in warnings.</param>
+    /// <param name="read">Reads cumulative counters.</param>
+    /// <param name="between">Converts two samples into a percentage.</param>
+    /// <returns>The percentage, or <c>null</c> when the counters are unavailable.</returns>
+    public ushort? MeasureLoad<T>(string source, Func<T?> read, Func<T, T, ushort?> between) where T : struct
+    {
+        try
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (read() is not { } before)
+                return null;
+
+            // Match the Windows sample window. Each poll is independent of earlier calls.
+            if (cancellationToken.WaitHandle.WaitOne(200))
+                cancellationToken.ThrowIfCancellationRequested();
+
+            return read() is { } after ? between(before, after) : null;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            Warn($"{source}: {ex.Message}");
+            return null;
+        }
+    }
+
     /// <summary>Stops with an unsupported result if the system does not have a directory.</summary>
     /// <param name="path">Full path of the directory.</param>
     public void RequireDirectory(string path)
