@@ -1,6 +1,6 @@
 # DisplayInfo
 
-Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.MacOS/IMacOSSystem.cs)
+Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.MacOS/DisplayInfo.cs)
 
 ```csharp
 public sealed record DisplayInfo

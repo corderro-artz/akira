@@ -1,6 +1,6 @@
 # FileSystemSpace
 
-Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Linux/ILinuxSystem.cs)
+Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Linux/FileSystemSpace.cs)
 
 ```csharp
 public readonly record struct FileSystemSpace
