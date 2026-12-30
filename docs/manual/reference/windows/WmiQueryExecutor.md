@@ -1,6 +1,6 @@
 # WmiQueryExecutor
 
-Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Windows/WmiQueryExecutor.cs)
+Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Windows/WmiQueryExecutor.cs)
 
 ```csharp
 public sealed class WmiQueryExecutor : IWmiQueryExecutor

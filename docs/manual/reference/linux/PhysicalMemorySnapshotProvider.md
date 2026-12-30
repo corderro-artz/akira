@@ -1,6 +1,6 @@
 # PhysicalMemorySnapshotProvider
 
-Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Linux/Providers/PhysicalMemorySnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Linux/Providers/PhysicalMemorySnapshotProvider.cs)
 
 ```csharp
 public sealed class PhysicalMemorySnapshotProvider : LinuxSnapshotProvider<PhysicalMemorySnapshot[]>, ISnapshotProvider<PhysicalMemorySnapshot[]>

@@ -5,7 +5,7 @@ hide:
 
 # BatteryChemistry
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/Codes/BatteryChemistry.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/Codes/BatteryChemistry.cs)
 
 ```csharp
 public enum BatteryChemistry

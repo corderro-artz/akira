@@ -1,6 +1,6 @@
 # ComputerSystemProductSnapshotProvider
 
-Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Linux/Providers/ComputerSystemProductSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Linux/Providers/ComputerSystemProductSnapshotProvider.cs)
 
 ```csharp
 public sealed class ComputerSystemProductSnapshotProvider : LinuxSnapshotProvider<ComputerSystemProductSnapshot>, ISnapshotProvider<ComputerSystemProductSnapshot>

@@ -1,6 +1,6 @@
 # NetworkAdapterSnapshotProvider
 
-Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.MacOS/Providers/NetworkAdapterSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.MacOS/Providers/NetworkAdapterSnapshotProvider.cs)
 
 ```csharp
 public sealed class NetworkAdapterSnapshotProvider : MacOSSnapshotProvider<NetworkAdapterSnapshot[]>, ISnapshotProvider<NetworkAdapterSnapshot[]>

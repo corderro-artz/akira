@@ -1,6 +1,6 @@
 # CupsPrinters
 
-Namespace `Vaporsoft.Akira.Shared` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Shared/CupsPrinters.cs)
+Namespace `Vaporsoft.Akira.Shared` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Shared/CupsPrinters.cs)
 
 ```csharp
 internal static class CupsPrinters

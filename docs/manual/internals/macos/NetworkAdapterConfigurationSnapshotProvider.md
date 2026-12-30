@@ -1,6 +1,6 @@
 # NetworkAdapterConfigurationSnapshotProvider
 
-Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.MacOS/Providers/NetworkAdapterConfigurationSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.MacOS/Providers/NetworkAdapterConfigurationSnapshotProvider.cs)
 
 The internal and private members of [`NetworkAdapterConfigurationSnapshotProvider`](../../reference/macos/NetworkAdapterConfigurationSnapshotProvider.md).
 

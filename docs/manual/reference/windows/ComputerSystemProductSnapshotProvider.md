@@ -1,6 +1,6 @@
 # ComputerSystemProductSnapshotProvider
 
-Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Windows/Providers/ComputerSystemProductSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Windows/Providers/ComputerSystemProductSnapshotProvider.cs)
 
 ```csharp
 public sealed class ComputerSystemProductSnapshotProvider : WmiSnapshotProvider<ComputerSystemProductSnapshot>, ISnapshotProvider<ComputerSystemProductSnapshot>

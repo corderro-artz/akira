@@ -1,6 +1,6 @@
 # UserAccountSnapshotProvider
 
-Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.MacOS/Providers/UserAccountSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.MacOS/Providers/UserAccountSnapshotProvider.cs)
 
 The internal and private members of [`UserAccountSnapshotProvider`](../../reference/macos/UserAccountSnapshotProvider.md).
 

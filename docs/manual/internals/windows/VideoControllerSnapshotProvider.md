@@ -1,6 +1,6 @@
 # VideoControllerSnapshotProvider
 
-Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Windows/Providers/VideoControllerSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Windows/Providers/VideoControllerSnapshotProvider.cs)
 
 The internal and private members of [`VideoControllerSnapshotProvider`](../../reference/windows/VideoControllerSnapshotProvider.md).
 

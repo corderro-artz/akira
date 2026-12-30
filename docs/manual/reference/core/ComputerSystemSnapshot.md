@@ -5,7 +5,7 @@ hide:
 
 # ComputerSystemSnapshot
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/Snapshots/ComputerSystemSnapshot.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/Snapshots/ComputerSystemSnapshot.cs)
 
 ```csharp
 public sealed class ComputerSystemSnapshot

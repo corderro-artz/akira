@@ -5,7 +5,7 @@ hide:
 
 # OperatingSystemSnapshot
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/Snapshots/OperatingSystemSnapshot.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/Snapshots/OperatingSystemSnapshot.cs)
 
 ```csharp
 public sealed class OperatingSystemSnapshot

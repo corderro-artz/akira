@@ -1,6 +1,6 @@
 # ProcessorSnapshotProvider
 
-Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.MacOS/Providers/ProcessorSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.MacOS/Providers/ProcessorSnapshotProvider.cs)
 
 ```csharp
 public sealed class ProcessorSnapshotProvider : MacOSSnapshotProvider<ProcessorSnapshot[]>, ISnapshotProvider<ProcessorSnapshot[]>

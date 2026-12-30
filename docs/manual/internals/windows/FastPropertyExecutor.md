@@ -1,6 +1,6 @@
 # FastPropertyExecutor
 
-Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Windows/Sources/FastPropertyExecutor.cs)
+Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Windows/Sources/FastPropertyExecutor.cs)
 
 ```csharp
 internal sealed class FastPropertyExecutor : IWmiQueryExecutor

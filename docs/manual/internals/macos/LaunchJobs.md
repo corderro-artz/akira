@@ -1,6 +1,6 @@
 # LaunchJobs
 
-Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.MacOS/Sources/LaunchJobs.cs)
+Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.MacOS/Sources/LaunchJobs.cs)
 
 ```csharp
 internal static class LaunchJobs

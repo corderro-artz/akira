@@ -1,6 +1,6 @@
 # ElevatedHelper
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/ElevatedHelper.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/ElevatedHelper.cs)
 
 ```csharp
 internal static class ElevatedHelper

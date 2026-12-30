@@ -5,7 +5,7 @@ hide:
 
 # SidType
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/Codes/SidType.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/Codes/SidType.cs)
 
 ```csharp
 public enum SidType

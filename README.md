@@ -1,5 +1,5 @@
-[![Vaporsoft](https://raw.githubusercontent.com/corderro-artz/akira/main/icons/vaporsoft-logo.svg)](https://www.vaporsoft.dev)
-[![Akira](https://raw.githubusercontent.com/corderro-artz/akira/main/icons/akira-icon.svg)](https://github.com/corderro-artz/akira)
+[![Vaporsoft](https://raw.githubusercontent.com/vaporsoft-dev/akira/main/icons/vaporsoft-logo.svg)](https://www.vaporsoft.dev)
+[![Akira](https://raw.githubusercontent.com/vaporsoft-dev/akira/main/icons/akira-icon.svg)](https://github.com/vaporsoft-dev/akira)
 
 # Akira
 
@@ -7,14 +7,14 @@
 
 Akira captures the hardware and software state of a machine on Windows, Linux and macOS: BIOS, processors, memory, disks, network, services, processes and more. You get one immutable, typed object that converts to JSON. Use it for fleet inventory, diagnostics, change detection or telemetry.
 
-[![CI](https://github.com/corderro-artz/akira/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/corderro-artz/akira/actions/workflows/ci.yml)
+[![CI](https://github.com/vaporsoft-dev/akira/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vaporsoft-dev/akira/actions/workflows/ci.yml)
 
-[![Release](https://img.shields.io/github/v/release/corderro-artz/akira?include_prereleases&label=release)](https://github.com/corderro-artz/akira/releases)
-[![License](https://img.shields.io/github/license/corderro-artz/akira)](https://github.com/corderro-artz/akira/blob/main/LICENSE)
+[![Release](https://img.shields.io/github/v/release/vaporsoft-dev/akira?include_prereleases&label=release)](https://github.com/vaporsoft-dev/akira/releases)
+[![License](https://img.shields.io/github/license/vaporsoft-dev/akira)](https://github.com/vaporsoft-dev/akira/blob/main/LICENSE)
 [![NuGet](https://img.shields.io/nuget/vpre/Vaporsoft.Akira?label=nuget)](https://www.nuget.org/packages/Vaporsoft.Akira)
 
 [![.NET 10](https://img.shields.io/badge/.NET-10.0-512bd4)](https://dotnet.microsoft.com/)
-[![Platform](https://img.shields.io/badge/platform-windows%20%7C%20linux%20%7C%20macOS-lightgrey)](https://github.com/corderro-artz/akira)
+[![Platform](https://img.shields.io/badge/platform-windows%20%7C%20linux%20%7C%20macOS-lightgrey)](https://github.com/vaporsoft-dev/akira)
 
 ## Quick start
 
@@ -79,15 +79,15 @@ await foreach (var current in collector.PollAsync(TimeSpan.FromSeconds(2), cance
 | [Reference](https://www.vaporsoft.dev/akira/docs/reference/) | Every public type, property and code |
 | [Internals](https://www.vaporsoft.dev/akira/docs/internals/) | How Akira works inside, for contributors |
 
-The [changelog](https://github.com/corderro-artz/akira/blob/main/CHANGELOG.md) lists what changed in each version.
+The [changelog](https://github.com/vaporsoft-dev/akira/blob/main/CHANGELOG.md) lists what changed in each version.
 
 ## How it works
 
-![An application calls ISnapshotProvider.GetSnapshotAsync, which runs the Windows, Linux or macOS provider. Its result goes into SnapshotResult, MachineSnapshot and AkiraJsonContext.](https://raw.githubusercontent.com/corderro-artz/akira/main/docs/diagrams/data-flow-dark.svg)
+![An application calls ISnapshotProvider.GetSnapshotAsync, which runs the Windows, Linux or macOS provider. Its result goes into SnapshotResult, MachineSnapshot and AkiraJsonContext.](https://raw.githubusercontent.com/vaporsoft-dev/akira/main/docs/diagrams/data-flow-dark.svg)
 
 ## Contributing
 
-Contributions are welcome. See [CONTRIBUTING.md](https://github.com/corderro-artz/akira/blob/main/CONTRIBUTING.md) for how to build, test and submit a change, and [issues](https://github.com/corderro-artz/akira/issues) to report a problem.
+Contributions are welcome. See [CONTRIBUTING.md](https://github.com/vaporsoft-dev/akira/blob/main/CONTRIBUTING.md) for how to build, test and submit a change, and [issues](https://github.com/vaporsoft-dev/akira/issues) to report a problem.
 
 ---
 

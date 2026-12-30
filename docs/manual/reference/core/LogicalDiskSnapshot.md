@@ -5,7 +5,7 @@ hide:
 
 # LogicalDiskSnapshot
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/Snapshots/LogicalDiskSnapshot.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/Snapshots/LogicalDiskSnapshot.cs)
 
 ```csharp
 public sealed class LogicalDiskSnapshot

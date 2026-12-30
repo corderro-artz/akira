@@ -1,6 +1,6 @@
 # NetworkAdapterSnapshotProvider
 
-Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Windows/Providers/NetworkAdapterSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Windows/Providers/NetworkAdapterSnapshotProvider.cs)
 
 ```csharp
 public sealed class NetworkAdapterSnapshotProvider : WmiCollectionSnapshotProvider<NetworkAdapterSnapshot>, ISnapshotProvider<NetworkAdapterSnapshot[]>

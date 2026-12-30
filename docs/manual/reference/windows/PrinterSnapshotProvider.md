@@ -1,6 +1,6 @@
 # PrinterSnapshotProvider
 
-Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Windows/Providers/PrinterSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Windows/Providers/PrinterSnapshotProvider.cs)
 
 ```csharp
 public sealed class PrinterSnapshotProvider : WmiCollectionSnapshotProvider<PrinterSnapshot>, ISnapshotProvider<PrinterSnapshot[]>

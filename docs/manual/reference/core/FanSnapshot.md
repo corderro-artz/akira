@@ -5,7 +5,7 @@ hide:
 
 # FanSnapshot
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/Snapshots/FanSnapshot.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/Snapshots/FanSnapshot.cs)
 
 ```csharp
 public sealed class FanSnapshot

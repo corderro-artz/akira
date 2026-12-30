@@ -1,6 +1,6 @@
 # ProcessSnapshotProvider
 
-Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.MacOS/Providers/ProcessSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.MacOS/Providers/ProcessSnapshotProvider.cs)
 
 The internal and private members of [`ProcessSnapshotProvider`](../../reference/macos/ProcessSnapshotProvider.md).
 

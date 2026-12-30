@@ -1,6 +1,6 @@
 # LinuxSystem
 
-Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Linux/LinuxSystem.cs)
+Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Linux/LinuxSystem.cs)
 
 The internal and private members of [`LinuxSystem`](../../reference/linux/LinuxSystem.md).
 

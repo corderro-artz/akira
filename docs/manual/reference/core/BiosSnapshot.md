@@ -5,7 +5,7 @@ hide:
 
 # BiosSnapshot
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/Snapshots/BiosSnapshot.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/Snapshots/BiosSnapshot.cs)
 
 ```csharp
 public sealed class BiosSnapshot

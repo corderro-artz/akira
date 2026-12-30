@@ -5,7 +5,7 @@ hide:
 
 # DataExecutionPreventionPolicy
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/Codes/DataExecutionPreventionPolicy.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/Codes/DataExecutionPreventionPolicy.cs)
 
 ```csharp
 public enum DataExecutionPreventionPolicy

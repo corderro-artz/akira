@@ -1,6 +1,6 @@
 # LinuxSnapshotProvider&lt;TSnapshot&gt;
 
-Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Linux/LinuxSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Linux/LinuxSnapshotProvider.cs)
 
 ```csharp
 public abstract class LinuxSnapshotProvider<TSnapshot> : ISnapshotProvider<TSnapshot>

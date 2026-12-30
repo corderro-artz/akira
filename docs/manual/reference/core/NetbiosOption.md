@@ -5,7 +5,7 @@ hide:
 
 # NetbiosOption
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/Codes/NetbiosOption.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/Codes/NetbiosOption.cs)
 
 ```csharp
 public enum NetbiosOption

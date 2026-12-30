@@ -1,6 +1,6 @@
 # UserAccountSnapshotProvider
 
-Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Linux/Providers/UserAccountSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Linux/Providers/UserAccountSnapshotProvider.cs)
 
 ```csharp
 public sealed class UserAccountSnapshotProvider : LinuxSnapshotProvider<UserAccountSnapshot[]>, ISnapshotProvider<UserAccountSnapshot[]>

@@ -5,7 +5,7 @@ hide:
 
 # CpuStatus
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/Codes/CpuStatus.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/Codes/CpuStatus.cs)
 
 ```csharp
 public enum CpuStatus

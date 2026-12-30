@@ -1,6 +1,6 @@
 # MacOSReader
 
-Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.MacOS/MacOSReader.cs)
+Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.MacOS/MacOSReader.cs)
 
 ```csharp
 internal sealed class MacOSReader : FileReader

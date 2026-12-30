@@ -1,6 +1,6 @@
 # BiosSnapshotProvider
 
-Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.MacOS/Providers/BiosSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.MacOS/Providers/BiosSnapshotProvider.cs)
 
 ```csharp
 public sealed class BiosSnapshotProvider : MacOSSnapshotProvider<BiosSnapshot>, ISnapshotProvider<BiosSnapshot>

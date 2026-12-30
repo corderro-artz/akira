@@ -5,7 +5,7 @@ hide:
 
 # MachineSnapshotProviders
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/MachineSnapshotProviders.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/MachineSnapshotProviders.cs)
 
 ```csharp
 public sealed class MachineSnapshotProviders

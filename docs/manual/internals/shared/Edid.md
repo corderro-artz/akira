@@ -1,6 +1,6 @@
 # Edid
 
-Namespace `Vaporsoft.Akira.Shared` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Shared/Edid.cs)
+Namespace `Vaporsoft.Akira.Shared` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Shared/Edid.cs)
 
 ```csharp
 internal static class Edid

@@ -1,6 +1,6 @@
 # LaunchJob
 
-Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.MacOS/Sources/LaunchJob.cs)
+Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.MacOS/Sources/LaunchJob.cs)
 
 ```csharp
 internal sealed record LaunchJob

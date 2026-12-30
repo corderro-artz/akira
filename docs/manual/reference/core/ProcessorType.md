@@ -5,7 +5,7 @@ hide:
 
 # ProcessorType
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/Codes/ProcessorType.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/Codes/ProcessorType.cs)
 
 ```csharp
 public enum ProcessorType

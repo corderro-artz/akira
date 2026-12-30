@@ -5,7 +5,7 @@ hide:
 
 # ProcessSnapshot
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/Snapshots/ProcessSnapshot.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/Snapshots/ProcessSnapshot.cs)
 
 ```csharp
 public sealed class ProcessSnapshot

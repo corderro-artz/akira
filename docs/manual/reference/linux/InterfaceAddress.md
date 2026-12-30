@@ -1,6 +1,6 @@
 # InterfaceAddress
 
-Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Linux/InterfaceAddress.cs)
+Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Linux/InterfaceAddress.cs)
 
 ```csharp
 public sealed record InterfaceAddress

@@ -5,7 +5,7 @@ hide:
 
 # DeviceProblem
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/Codes/DeviceProblem.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/Codes/DeviceProblem.cs)
 
 ```csharp
 public enum DeviceProblem

@@ -5,7 +5,7 @@ hide:
 
 # EnvironmentVariableSnapshot
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/Snapshots/EnvironmentVariableSnapshot.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/Snapshots/EnvironmentVariableSnapshot.cs)
 
 ```csharp
 public sealed class EnvironmentVariableSnapshot

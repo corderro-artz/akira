@@ -1,6 +1,6 @@
 # TimeZoneSnapshotProvider
 
-Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Windows/Providers/TimeZoneSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Windows/Providers/TimeZoneSnapshotProvider.cs)
 
 ```csharp
 public sealed class TimeZoneSnapshotProvider : WmiSnapshotProvider<TimeZoneSnapshot>, ISnapshotProvider<TimeZoneSnapshot>

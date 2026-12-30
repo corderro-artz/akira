@@ -5,7 +5,7 @@ hide:
 
 # ThermalZoneSnapshot
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/Snapshots/ThermalZoneSnapshot.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/Snapshots/ThermalZoneSnapshot.cs)
 
 ```csharp
 public sealed class ThermalZoneSnapshot

@@ -5,7 +5,7 @@ hide:
 
 # UserAccountSnapshot
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/Snapshots/UserAccountSnapshot.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/Snapshots/UserAccountSnapshot.cs)
 
 ```csharp
 public sealed class UserAccountSnapshot

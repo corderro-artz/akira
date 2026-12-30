@@ -1,6 +1,6 @@
 # ThermalZoneSnapshotProvider
 
-Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Windows/Providers/ThermalZoneSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Windows/Providers/ThermalZoneSnapshotProvider.cs)
 
 ```csharp
 public sealed class ThermalZoneSnapshotProvider : WmiCollectionSnapshotProvider<ThermalZoneSnapshot>, ISnapshotProvider<ThermalZoneSnapshot[]>

@@ -1,6 +1,6 @@
 # ProcessSnapshotProvider
 
-Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Linux/Providers/ProcessSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Linux/Providers/ProcessSnapshotProvider.cs)
 
 The internal and private members of [`ProcessSnapshotProvider`](../../reference/linux/ProcessSnapshotProvider.md).
 

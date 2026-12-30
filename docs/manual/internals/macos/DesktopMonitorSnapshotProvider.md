@@ -1,6 +1,6 @@
 # DesktopMonitorSnapshotProvider
 
-Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.MacOS/Providers/DesktopMonitorSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.MacOS/Providers/DesktopMonitorSnapshotProvider.cs)
 
 The internal and private members of [`DesktopMonitorSnapshotProvider`](../../reference/macos/DesktopMonitorSnapshotProvider.md).
 

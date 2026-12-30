@@ -1,6 +1,6 @@
 # WmiSnapshotProvider&lt;TSnapshot&gt;
 
-Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Windows/WmiSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Windows/WmiSnapshotProvider.cs)
 
 ```csharp
 public abstract class WmiSnapshotProvider<TSnapshot> : WmiProvider<TSnapshot, TSnapshot>, ISnapshotProvider<TSnapshot>

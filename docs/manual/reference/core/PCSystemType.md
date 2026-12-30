@@ -5,7 +5,7 @@ hide:
 
 # PCSystemType
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/Codes/PCSystemType.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/Codes/PCSystemType.cs)
 
 ```csharp
 public enum PCSystemType

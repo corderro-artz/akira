@@ -1,6 +1,6 @@
 # VolumeSnapshotProvider
 
-Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.MacOS/Providers/VolumeSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.MacOS/Providers/VolumeSnapshotProvider.cs)
 
 The internal and private members of [`VolumeSnapshotProvider`](../../reference/macos/VolumeSnapshotProvider.md).
 

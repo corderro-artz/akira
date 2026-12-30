@@ -1,6 +1,6 @@
 # BaseBoardSnapshotProvider
 
-Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.MacOS/Providers/BaseBoardSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.MacOS/Providers/BaseBoardSnapshotProvider.cs)
 
 ```csharp
 public sealed class BaseBoardSnapshotProvider : MacOSSnapshotProvider<BaseBoardSnapshot>, ISnapshotProvider<BaseBoardSnapshot>

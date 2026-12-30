@@ -1,6 +1,6 @@
 # ComputerSystemProductSnapshotProvider
 
-Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Linux/Providers/ComputerSystemProductSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Linux/Providers/ComputerSystemProductSnapshotProvider.cs)
 
 The internal and private members of [`ComputerSystemProductSnapshotProvider`](../../reference/linux/ComputerSystemProductSnapshotProvider.md).
 

@@ -2,7 +2,7 @@
 
 How Akira works, for contributors. The packages in the menu list the internal and private code with its
 documentation. To change something, read
-[CONTRIBUTING.md](https://github.com/corderro-artz/akira/blob/main/CONTRIBUTING.md) first.
+[CONTRIBUTING.md](https://github.com/vaporsoft-dev/akira/blob/main/CONTRIBUTING.md) first.
 
 ## How a snapshot is made
 

@@ -1,6 +1,6 @@
 # VolumeSnapshotProvider
 
-Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Linux/Providers/VolumeSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Linux/Providers/VolumeSnapshotProvider.cs)
 
 The internal and private members of [`VolumeSnapshotProvider`](../../reference/linux/VolumeSnapshotProvider.md).
 

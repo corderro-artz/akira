@@ -1,6 +1,6 @@
 # NetworkAdapterSnapshotProvider
 
-Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Linux/Providers/NetworkAdapterSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Linux/Providers/NetworkAdapterSnapshotProvider.cs)
 
 ```csharp
 public sealed class NetworkAdapterSnapshotProvider : LinuxSnapshotProvider<NetworkAdapterSnapshot[]>, ISnapshotProvider<NetworkAdapterSnapshot[]>

@@ -1,6 +1,6 @@
 # BatterySnapshotProvider
 
-Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Linux/Providers/BatterySnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Linux/Providers/BatterySnapshotProvider.cs)
 
 ```csharp
 public sealed class BatterySnapshotProvider : LinuxSnapshotProvider<BatterySnapshot[]>, ISnapshotProvider<BatterySnapshot[]>

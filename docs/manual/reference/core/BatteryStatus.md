@@ -5,7 +5,7 @@ hide:
 
 # BatteryStatus
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/Codes/BatteryStatus.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/Codes/BatteryStatus.cs)
 
 ```csharp
 public enum BatteryStatus

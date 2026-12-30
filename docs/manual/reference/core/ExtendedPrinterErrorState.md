@@ -5,7 +5,7 @@ hide:
 
 # ExtendedPrinterErrorState
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/Codes/ExtendedPrinterErrorState.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/Codes/ExtendedPrinterErrorState.cs)
 
 ```csharp
 public enum ExtendedPrinterErrorState

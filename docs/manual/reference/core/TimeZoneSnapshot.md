@@ -5,7 +5,7 @@ hide:
 
 # TimeZoneSnapshot
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/Snapshots/TimeZoneSnapshot.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/Snapshots/TimeZoneSnapshot.cs)
 
 ```csharp
 public sealed class TimeZoneSnapshot
