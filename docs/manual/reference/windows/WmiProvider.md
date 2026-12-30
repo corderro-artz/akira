@@ -44,7 +44,7 @@ The WMI namespace to query (default: `root\CIMV2`).
 ### GetSnapshotAsync(CancellationToken) { #getsnapshotasync-cancellationtoken }
 
 ```csharp
-public Task<SnapshotResult<TResult>> GetSnapshotAsync(CancellationToken cancellationToken = default)
+public virtual Task<SnapshotResult<TResult>> GetSnapshotAsync(CancellationToken cancellationToken = default)
 ```
 
 Collects a snapshot and returns it wrapped in a [`SnapshotResult<T>`](../core/SnapshotResult.md) containing the data, timing, and success/failure metadata.

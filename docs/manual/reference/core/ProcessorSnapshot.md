@@ -43,7 +43,7 @@ Snapshot of a processor. Maps to Win32_Processor.
 | `L3CacheSpeed` | `uint?` | Clock speed of the Level 3 processor cache in MHz. |
 | `LastErrorCode` | `uint?` | Last error code reported by the logical device. |
 | `Level` | `ushort?` | Definition of the processor type based on CPUID. |
-| `LoadPercentage` | `ushort?` | Percentage of the time that the processors were busy, over about a second. If the machine has several processors, this is the average of all of them. Only read on Windows. |
+| `LoadPercentage` | `ushort?` | Percentage of processor time spent busy over a sample of about 200 milliseconds. Each physical processor reports the same system-wide value, or `null` if unavailable. |
 | `Manufacturer` | `string?` | Processor manufacturer. |
 | `MaxClockSpeed` | `uint?` | Maximum speed of the processor in MHz. |
 | `Name` | `string?` | Label by which the processor is known. |
@@ -51,6 +51,7 @@ Snapshot of a processor. Maps to Win32_Processor.
 | `NumberOfEnabledCore` | `uint?` | Number of enabled cores per processor socket. |
 | `NumberOfLogicalProcessors` | `uint?` | Number of logical processors for the current processor. |
 | `OtherFamilyDescription` | `string?` | Processor family type when Family is set to 1 (Other). |
+| `PackageId` | `string?` | Platform-local physical package locator when independently reported. Null if topology is not evidenced. |
 | `PartNumber` | `string?` | Part number assigned by the manufacturer. |
 | `PnpDeviceId` | `string?` | Windows Plug and Play device identifier. |
 | `PowerManagementCapabilities` | [`PowerManagementCapability[]?`](PowerManagementCapability.md) | What the device can do to save power. |

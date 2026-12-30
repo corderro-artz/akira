@@ -9,6 +9,9 @@ public sealed class VideoControllerSnapshotProvider : WmiCollectionSnapshotProvi
     /// <summary>Reads the video memory of a device that WMI cannot report.</summary>
     private readonly Func<string, ulong?> _readMemory;
 
+    /// <summary>Whether to correlate native adapter paths on a real host.</summary>
+    private readonly bool _native;
+
     /// <summary>Initializes the provider.</summary>
     /// <param name="executor">Runs the WMI query, or <c>null</c> for WMI itself.</param>
     public VideoControllerSnapshotProvider(IWmiQueryExecutor? executor = null) : this(executor, VideoMemory.Read) { }
@@ -19,6 +22,7 @@ public sealed class VideoControllerSnapshotProvider : WmiCollectionSnapshotProvi
     internal VideoControllerSnapshotProvider(IWmiQueryExecutor? executor, Func<string, ulong?> readMemory) : base(executor)
     {
         _readMemory = readMemory;
+        _native = executor is null;
     }
 
     /// <inheritdoc />
@@ -28,6 +32,7 @@ public sealed class VideoControllerSnapshotProvider : WmiCollectionSnapshotProvi
     protected override VideoControllerSnapshot Map(WmiRow row) => new()
     {
         AcceleratorCapabilities = row.GetEnumArray<AcceleratorCapability>("AcceleratorCapabilities"),
+        AdapterId = _native ? DisplayConfig.AdapterFor(row.GetString("PNPDeviceID")) : null,
         AdapterCompatibility = row.GetString("AdapterCompatibility"),
         AdapterDacType = row.GetString("AdapterDACType"),
         AdapterRam = (row.GetString("PNPDeviceID") is { } device ? _readMemory(device) : null)

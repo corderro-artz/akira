@@ -166,6 +166,18 @@ Returns a value of the kernel, or `null` if it has none with this name.
 
 The value as stored by the kernel.
 
+### ReadProcessorTicks() { #readprocessorticks }
+
+```csharp
+public (uint User, uint System, uint Idle, uint Nice)? ReadProcessorTicks()
+```
+
+Reads cumulative processor ticks for the whole machine from Mach.
+
+**Returns**
+
+Ticks by state, or `null` if unavailable.
+
 ### ReadPropertyList(string) { #readpropertylist-string }
 
 ```csharp

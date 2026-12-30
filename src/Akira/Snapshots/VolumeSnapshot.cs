@@ -5,6 +5,9 @@ namespace Vaporsoft.Akira;
 /// </summary>
 public sealed class VolumeSnapshot
 {
+    /// <summary>Observed mount-point aliases when the platform enumerates them; null where unavailable.</summary>
+    public string[]? MountPoints { get; init; }
+
     /// <summary>Whether the media can be read and written.</summary>
     public StorageAccess? Access { get; init; }
 

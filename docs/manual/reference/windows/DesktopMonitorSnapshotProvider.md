@@ -6,7 +6,7 @@ Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/corderro-artz
 public sealed class DesktopMonitorSnapshotProvider : WmiCollectionSnapshotProvider<DesktopMonitorSnapshot>, ISnapshotProvider<DesktopMonitorSnapshot[]>
 ```
 
-WMI provider for [`DesktopMonitorSnapshot`](../core/DesktopMonitorSnapshot.md). Queries Win32_DesktopMonitor.
+Display provider for [`DesktopMonitorSnapshot`](../core/DesktopMonitorSnapshot.md). Queries native CCD and retains WMI as a legacy fallback.
 
 ## Constructors
 
@@ -16,9 +16,11 @@ WMI provider for [`DesktopMonitorSnapshot`](../core/DesktopMonitorSnapshot.md). 
 public DesktopMonitorSnapshotProvider(IWmiQueryExecutor? executor = null)
 ```
 
+Creates the monitor provider.
+
 **Parameters**
 
-- `executor` - Runs the WMI query, or `null` for WMI itself.
+- `executor` - An explicit WMI executor for legacy queries, or null to read the native desktop.
 
 ## Properties
 
@@ -31,6 +33,22 @@ protected override string WmiClassName { get; }
 The WMI class to query, such as `Win32_Processor`.
 
 ## Methods
+
+### GetSnapshotAsync(CancellationToken) { #getsnapshotasync-cancellationtoken }
+
+```csharp
+public override Task<SnapshotResult<DesktopMonitorSnapshot[]>> GetSnapshotAsync(CancellationToken cancellationToken = default)
+```
+
+Uses native CCD for the running desktop and preserves WMI as a partial fallback.
+
+**Parameters**
+
+- `cancellationToken` - Cancels the collection.
+
+**Returns**
+
+The display inventory or a partial legacy fallback.
 
 ### Map(WmiRow) { #map-wmirow }
 

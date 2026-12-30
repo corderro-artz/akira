@@ -16,6 +16,22 @@ Graphics cards and their connectors, from /sys/class/drm.
 
 ## Methods
 
+### Card(string) { #card-string }
+
+```csharp
+public static string Card(string connector)
+```
+
+Identifies the DRM adapter associated with a connector name.
+
+**Parameters**
+
+- `connector` - The DRM connector.
+
+**Returns**
+
+The card name.
+
 ### Cards(LinuxReader) { #cards-linuxreader }
 
 ```csharp
@@ -48,13 +64,30 @@ Lists the connectors with a monitor.
 
 The names, such as `card0-HDMI-A-1`.
 
+### Current(LinuxReader, string) { #current-linuxreader-string }
+
+```csharp
+public static LinuxDisplayMode? Current(LinuxReader reader, string connector)
+```
+
+Queries the current scanout mode rather than the list of supported modes.
+
+**Parameters**
+
+- `reader` - Reads the running system.
+- `connector` - The DRM connector.
+
+**Returns**
+
+The active mode if accessible.
+
 ### Resolution(LinuxReader, string) { #resolution-linuxreader-string }
 
 ```csharp
 public static (uint Width, uint Height)? Resolution(LinuxReader reader, string connector)
 ```
 
-Returns the preferred resolution of an enabled connector, which is its first mode.
+Returns the first advertised resolution of a connector, conventionally its preferred mode. This is never evidence of the current mode.
 
 **Parameters**
 
@@ -63,4 +96,4 @@ Returns the preferred resolution of an enabled connector, which is its first mod
 
 **Returns**
 
-The resolution in pixels, or `null` if the connector is not in use.
+The advertised resolution in pixels, or null.

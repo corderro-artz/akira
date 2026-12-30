@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Vaporsoft.Akira.Linux;
 
 /// <summary>The processors, from /proc/cpuinfo.</summary>
@@ -15,8 +17,13 @@ internal static class CpuInfo
             .Select(block => Parse.KeyValues(block.Split('\n'), ':'))
             // ARM kernels end with a block about the board, which has no processor number.
             .Where(entry => entry.ContainsKey("processor"))
-            .GroupBy(entry => entry.Get("physical id")
-                ?? reader.Text($"/sys/devices/system/cpu/cpu{entry["processor"]}/topology/physical_package_id")
-                ?? "0")
+            .GroupBy(entry => Valid(entry.Get("physical id"))
+                ?? Valid(reader.Text($"/sys/devices/system/cpu/cpu{entry["processor"]}/topology/physical_package_id"))
+                ?? "?")
             .Select(group => new CpuPackage(group.Key, [.. group]))];
+    /// <summary>Rejects the kernel's unknown negative package sentinel.</summary>
+    /// <param name="value">Reported package number.</param>
+    /// <returns>A normalized nonnegative ID, or null.</returns>
+    private static string? Valid(string? value) =>
+        uint.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var id) ? id.ToString(CultureInfo.InvariantCulture) : null;
 }

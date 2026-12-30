@@ -21,6 +21,13 @@ internal static partial class Mounts
     /// <param name="reader">Reads the file.</param>
     /// <returns>The mounts, sorted by path.</returns>
     public static IReadOnlyList<Mount> Read(LinuxReader reader) =>
+        [.. All(reader).GroupBy(m => m.Device).Select(group => group.MinBy(m => m.Path.Length)!)
+            .OrderBy(m => m.Path, StringComparer.Ordinal)];
+
+    /// <summary>Lists all observed local and remote filesystem mounts including aliases.</summary>
+    /// <param name="reader">Reads the file.</param>
+    /// <returns>Mounts before collapsing repeated devices.</returns>
+    public static IReadOnlyList<Mount> All(LinuxReader reader) =>
         [.. reader.Lines(Source)
             .Select(line => line.Split(' '))
             .Where(parts => parts.Length >= 4)
@@ -29,8 +36,6 @@ internal static partial class Mounts
                 parts[3].Split(',').Contains("ro"), RemoteTypes.Contains(parts[2])))
             .Where(m => m.Remote || m.FileSystem == "zfs" ||
                 (m.Device.StartsWith("/dev/", StringComparison.Ordinal) && m.FileSystem != "squashfs"))
-            .GroupBy(m => m.Device)
-            .Select(group => group.MinBy(m => m.Path.Length)!)
             .OrderBy(m => m.Path, StringComparer.Ordinal)];
 
     /// <summary>Returns the size of a local mount. An unreachable server would block the call forever.</summary>

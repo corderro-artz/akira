@@ -23,4 +23,5 @@ Initializes the provider with another source for the memory size, for tests.
 
 | Name | Type | Description |
 | --- | --- | --- |
+| `_native` | `bool` | Whether to correlate native adapter paths on a real host. |
 | `_readMemory` | `Func<string, ulong?>` | Reads the video memory of a device that WMI cannot report. |

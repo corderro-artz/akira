@@ -121,6 +121,28 @@ Lists a directory.
 
 The names in it, or `null` if it is missing.
 
+### MeasureLoad&lt;T&gt;(string, Func&lt;T?&gt;, Func&lt;T, T, ushort?&gt;) { #measureload-t-string-func-t-func-t-t-ushort }
+
+```csharp
+public ushort? MeasureLoad<T>(string source, Func<T?> read, Func<T, T, ushort?> between) where T : struct
+```
+
+Samples system-wide processor time once for all physical processors.
+
+**Type parameters**
+
+- `T` - The native counters.
+
+**Parameters**
+
+- `source` - The source to name in warnings.
+- `read` - Reads cumulative counters.
+- `between` - Converts two samples into a percentage.
+
+**Returns**
+
+The percentage, or `null` when the counters are unavailable.
+
 ### ReadFile(string) { #readfile-string }
 
 ```csharp

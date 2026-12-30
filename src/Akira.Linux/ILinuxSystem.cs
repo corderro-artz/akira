@@ -49,6 +49,13 @@ public interface ILinuxSystem
     /// <summary>Returns the IP addresses assigned to the network interfaces.</summary>
     /// <returns>One item for each address.</returns>
     IReadOnlyList<InterfaceAddress> GetInterfaceAddresses();
+
+    /// <summary>Reads the active mode of a DRM connector when a primary card node is accessible.</summary>
+    /// <param name="card">The DRM card name, such as card0.</param>
+    /// <param name="connectorId">The kernel connector ID.</param>
+    /// <returns>Current mode and source, or null when no current mode is evidenced.</returns>
+    LinuxDisplayMode? GetDisplayMode(string card, uint connectorId) => null;
+
 }
 
 /// <summary>Size of a mounted file system in bytes.</summary>
@@ -61,3 +68,19 @@ public readonly record struct FileSystemSpace(ulong Total, ulong Free);
 /// <param name="Address">The address.</param>
 /// <param name="PrefixLength">Length of the network prefix in bits.</param>
 public sealed record InterfaceAddress(string Interface, IPAddress Address, int PrefixLength);
+
+
+/// <summary>An active display signal mode read from DRM, not from the advertised mode list.</summary>
+/// <param name="Width">Signal width.</param>
+/// <param name="Height">Signal height.</param>
+/// <param name="RefreshNumerator">Refresh numerator, if known.</param>
+/// <param name="RefreshDenominator">Refresh denominator, if known.</param>
+/// <param name="CrtcId">Current scanout source ID.</param>
+public sealed record LinuxDisplayMode(uint Width, uint Height, uint? RefreshNumerator, uint? RefreshDenominator, uint CrtcId)
+{
+    /// <summary>Preferred signal width, only when DRM flags the mode as preferred.</summary>
+    public uint? PreferredWidth { get; init; }
+
+    /// <summary>Preferred signal height, only when DRM flags the mode as preferred.</summary>
+    public uint? PreferredHeight { get; init; }
+}

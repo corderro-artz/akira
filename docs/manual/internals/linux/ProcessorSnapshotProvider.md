@@ -12,6 +12,23 @@ The internal and private members of [`ProcessorSnapshotProvider`](../../referenc
 
 ## Methods
 
+### Between((ulong Busy, ulong Idle, ulong Wait), (ulong Busy, ulong Idle, ulong Wait)) { #between-ulong-busy-ulong-idle-ulong-wait-ulong-busy-ulong-idle-ulong-wait }
+
+```csharp
+internal static ushort? Between((ulong Busy, ulong Idle, ulong Wait) before, (ulong Busy, ulong Idle, ulong Wait) after)
+```
+
+Calculates the busy percentage. Linux can revise I/O wait downward.
+
+**Parameters**
+
+- `before` - The first reading.
+- `after` - The second reading.
+
+**Returns**
+
+The load or `null` if counters reset or did not advance.
+
 ### CacheSize(LinuxReader, string[], ulong) { #cachesize-linuxreader-string-ulong }
 
 ```csharp
@@ -30,10 +47,10 @@ Adds up the caches of one level, counting a cache shared by several processors o
 
 The size in bytes, or `null` if there is no such cache.
 
-### Map(LinuxReader, CpuPackage, int) { #map-linuxreader-cpupackage-int }
+### Map(LinuxReader, CpuPackage, int, ushort?) { #map-linuxreader-cpupackage-int-ushort }
 
 ```csharp
-private static ProcessorSnapshot Map(LinuxReader reader, CpuPackage package, int index)
+private static ProcessorSnapshot Map(LinuxReader reader, CpuPackage package, int index, ushort? load)
 ```
 
 Reads one physical processor.
@@ -43,6 +60,7 @@ Reads one physical processor.
 - `reader` - Reads the files.
 - `package` - The processor, from /proc/cpuinfo.
 - `index` - The number of the processor.
+- `load` - The system-wide processor load.
 
 **Returns**
 
@@ -79,6 +97,22 @@ Creates the snapshot.
 **Returns**
 
 The snapshot.
+
+### ReadTicks(LinuxReader) { #readticks-linuxreader }
+
+```csharp
+private static (ulong Busy, ulong Idle, ulong Wait)? ReadTicks(LinuxReader reader)
+```
+
+Reads the aggregate cpu line. Guest times already count toward user and nice.
+
+**Parameters**
+
+- `reader` - Reads the file.
+
+**Returns**
+
+The time counters, or `null` without a valid aggregate.
 
 ### X86Flag(CpuPackage, string, string) { #x86flag-cpupackage-string-string }
 
