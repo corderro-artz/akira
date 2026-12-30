@@ -5,6 +5,69 @@ namespace Vaporsoft.Akira;
 /// </summary>
 public sealed class DesktopMonitorSnapshot
 {
+    /// <summary>Opaque, nonsecret display target key within the current machine session. May change after reconnect or restart.</summary>
+    public string? DisplayId { get; init; }
+
+    /// <summary>Topology-side adapter key when known. Only links to a graphics inventory entry if that entry exposes the same key.</summary>
+    public string? AdapterId { get; init; }
+
+    /// <summary>Desktop source key when known. Multiple mirrored displays can share a source.</summary>
+    public string? SourceId { get; init; }
+
+    /// <summary>Whether a connected display is evidenced by the platform.</summary>
+    public bool? IsConnected { get; init; }
+
+    /// <summary>Whether the display is participating in the applied display topology, not whether its panel is awake.</summary>
+    public bool? IsActive { get; init; }
+
+    /// <summary>Whether the display is on the primary desktop source.</summary>
+    public bool? IsPrimary { get; init; }
+
+    /// <summary>Whether the display shares a mirrored desktop source.</summary>
+    public bool? IsMirrored { get; init; }
+
+    /// <summary>Platform-reported connector or connection technology.</summary>
+    public string? Connector { get; init; }
+
+    /// <summary>Source of the current display-mode evidence. Null when not measured.</summary>
+    public string? ModeSource { get; init; }
+
+    /// <summary>Desktop source left coordinate in the platform's desktop coordinate space.</summary>
+    public int? LogicalX { get; init; }
+
+    /// <summary>Desktop source top coordinate in the platform's desktop coordinate space.</summary>
+    public int? LogicalY { get; init; }
+
+    /// <summary>Width of the desktop source in desktop coordinates, not necessarily signal pixels.</summary>
+    public uint? LogicalWidth { get; init; }
+
+    /// <summary>Height of the desktop source in desktop coordinates, not necessarily signal pixels.</summary>
+    public uint? LogicalHeight { get; init; }
+
+    /// <summary>Width in pixels of the current display signal or platform-reported active pixel mode.</summary>
+    public uint? ActivePixelWidth { get; init; }
+
+    /// <summary>Height in pixels of the current display signal or platform-reported active pixel mode.</summary>
+    public uint? ActivePixelHeight { get; init; }
+
+    /// <summary>Width in pixels of an explicitly reported preferred mode, not a measurement of the current mode.</summary>
+    public uint? PreferredPixelWidth { get; init; }
+
+    /// <summary>Height in pixels of an explicitly reported preferred mode, not a measurement of the current mode.</summary>
+    public uint? PreferredPixelHeight { get; init; }
+
+    /// <summary>Nominal current display-mode refresh in hertz, not an instantaneous variable refresh measurement.</summary>
+    public double? RefreshRateHz { get; init; }
+
+    /// <summary>Numerator of the nominal refresh rate when the platform reports an exact rational.</summary>
+    public uint? RefreshRateNumerator { get; init; }
+
+    /// <summary>Nonzero denominator of the nominal refresh rate when the platform reports an exact rational.</summary>
+    public uint? RefreshRateDenominator { get; init; }
+
+    /// <summary>Platform-reported display rotation in degrees.</summary>
+    public int? RotationDegrees { get; init; }
+
     /// <summary>Whether the device is working and how much power it uses.</summary>
     public Availability? Availability { get; init; }
 
@@ -71,10 +134,10 @@ public sealed class DesktopMonitorSnapshot
     /// <summary>Whether the device can be power-managed.</summary>
     public bool? PowerManagementSupported { get; init; }
 
-    /// <summary>Logical height of the display in screen coordinates.</summary>
+    /// <summary>Legacy provider-reported height. For actual signal pixels or desktop dimensions, use the corresponding explicit mode fields.</summary>
     public uint? ScreenHeight { get; init; }
 
-    /// <summary>Logical width of the display in screen coordinates.</summary>
+    /// <summary>Legacy provider-reported width. For actual signal pixels or desktop dimensions, use the corresponding explicit mode fields.</summary>
     public uint? ScreenWidth { get; init; }
 
     /// <summary>Current status of the object.</summary>

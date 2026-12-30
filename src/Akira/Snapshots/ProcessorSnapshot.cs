@@ -5,6 +5,9 @@ namespace Vaporsoft.Akira;
 /// </summary>
 public sealed class ProcessorSnapshot
 {
+    /// <summary>Platform-local physical package locator when independently reported. Null if topology is not evidenced.</summary>
+    public string? PackageId { get; init; }
+
     /// <summary>On a 32-bit OS the value is 32; on a 64-bit OS it is 64.</summary>
     public ushort? AddressWidth { get; init; }
 
@@ -84,8 +87,8 @@ public sealed class ProcessorSnapshot
     public ushort? Level { get; init; }
 
     /// <summary>
-    /// Percentage of the time that the processors were busy, over about a second. If the machine has
-    /// several processors, this is the average of all of them. Only read on Windows.
+    /// Percentage of processor time spent busy over a sample of about 200 milliseconds. Each
+    /// physical processor reports the same system-wide value, or <c>null</c> if unavailable.
     /// </summary>
     public ushort? LoadPercentage { get; init; }
 

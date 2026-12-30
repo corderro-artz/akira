@@ -46,6 +46,9 @@ public sealed class LinuxSystem : ILinuxSystem
          from unicast in network.GetIPProperties().UnicastAddresses
          select new InterfaceAddress(network.Name, unicast.Address, unicast.PrefixLength)).ToArray();
 
+    /// <inheritdoc />
+    public LinuxDisplayMode? GetDisplayMode(string card, uint connectorId) => DrmMode.Read(card, connectorId);
+
     /// <summary>
     /// Reads a file to its end, because those in /proc and /sys report a size that differs from
     /// their content. The buffer is shared, because a snapshot reads hundreds of small files.

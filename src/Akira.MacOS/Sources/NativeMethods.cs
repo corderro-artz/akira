@@ -92,6 +92,27 @@ internal static unsafe partial class NativeMethods
     [LibraryImport(System)]
     public static partial uint mach_task_self();
 
+    /// <summary>Acquires a send right for the host.</summary>
+    /// <returns>The host port.</returns>
+    [LibraryImport(System)]
+    public static partial uint mach_host_self();
+
+    /// <summary>Releases a port right.</summary>
+    /// <param name="task">The task owning the right.</param>
+    /// <param name="port">The port name.</param>
+    /// <returns>Zero on success.</returns>
+    [LibraryImport(System)]
+    public static partial int mach_port_deallocate(uint task, uint port);
+
+    /// <summary>Reads host statistics.</summary>
+    /// <param name="host">The host port.</param>
+    /// <param name="flavor">The statistics to read.</param>
+    /// <param name="info">Receives the requested structure.</param>
+    /// <param name="count">The capacity and then the result size in 32-bit words.</param>
+    /// <returns>Zero on success.</returns>
+    [LibraryImport(System)]
+    public static partial int host_statistics(uint host, int flavor, uint* info, ref uint count);
+
     /// <summary>Lists the mounted file systems.</summary>
     /// <param name="buffer">Receives the data.</param>
     /// <param name="size">The size of the buffer, in bytes.</param>
@@ -470,6 +491,53 @@ internal static unsafe partial class NativeMethods
     /// <param name="mode">The mode.</param>
     [LibraryImport(CoreGraphics)]
     public static partial void CGDisplayModeRelease(nint mode);
+
+    /// <summary>Returns whether an online display is drawable.</summary>
+    /// <param name="display">The display.</param>
+    /// <returns>Nonzero when active.</returns>
+    [LibraryImport(CoreGraphics)]
+    public static partial int CGDisplayIsActive(uint display);
+
+    /// <summary>Returns whether a display participates in a mirror set.</summary>
+    /// <param name="display">The display.</param>
+    /// <returns>Nonzero when mirrored.</returns>
+    [LibraryImport(CoreGraphics)]
+    public static partial int CGDisplayIsInMirrorSet(uint display);
+
+    /// <summary>Finds the display mirrored by a target.</summary>
+    /// <param name="display">The display.</param>
+    /// <returns>The source display, or zero.</returns>
+    [LibraryImport(CoreGraphics)]
+    public static partial uint CGDisplayMirrorsDisplay(uint display);
+
+    /// <summary>Returns the bounds in global desktop coordinates.</summary>
+    /// <param name="display">The display.</param>
+    /// <returns>The native rectangle.</returns>
+    [LibraryImport(CoreGraphics)]
+    public static partial DisplayBounds CGDisplayBounds(uint display);
+
+    /// <summary>Returns the display rotation.</summary>
+    /// <param name="display">The display.</param>
+    /// <returns>Degrees.</returns>
+    [LibraryImport(CoreGraphics)]
+    public static partial double CGDisplayRotation(uint display);
+
+    /// <summary>Native CGRect on supported 64-bit macOS architectures.</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public struct DisplayBounds
+    {
+        /// <summary>Left.</summary>
+        public double X;
+
+        /// <summary>Top.</summary>
+        public double Y;
+
+        /// <summary>Width.</summary>
+        public double Width;
+
+        /// <summary>Height.</summary>
+        public double Height;
+    }
 
     // Sound.
 

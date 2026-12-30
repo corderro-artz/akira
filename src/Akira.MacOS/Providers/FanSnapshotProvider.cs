@@ -13,9 +13,9 @@ public sealed class FanSnapshotProvider(IMacOSSystem? system = null)
     {
         var sensors = reader.System.ReadSensors('F') ?? throw new SourceMissingException(SourceName);
         // Each fan has keys such as F0Ac for its actual speed. Fans that do not exist have none.
-        return [.. Enumerable.Range(0, 10).Where(n => sensors.ContainsKey($"F{n}Ac")).Select(number =>
+        return [.. sensors.Keys.Where(key => key.Length == 4 && key[0] == 'F' && char.IsAsciiHexDigit(key[1]) && key.EndsWith("Ac", StringComparison.Ordinal)).Select(key => key[1]).Distinct().Order().Select(number =>
         {
-            var name = $"Fan {number}";
+            var name = $"Fan {Convert.ToInt32(number.ToString(), 16)}";
             return new FanSnapshot
             {
                 ActiveCooling = true,

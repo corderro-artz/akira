@@ -26,16 +26,18 @@ public sealed class VideoControllerSnapshotProvider(ILinuxSystem? system = null)
         var driver = reader.LinkName($"{device}/driver");
         var resolution = Drm.ConnectedMonitors(reader)
             .Where(connector => connector.StartsWith(card + "-", StringComparison.Ordinal))
-            .Select(connector => Drm.Resolution(reader, connector))
-            .FirstOrDefault(r => r is not null);
+            .Where(connector => reader.Text($"{Drm.Path}/{connector}/enabled") != "disabled")
+            .Select(connector => Drm.Current(reader, connector)).OfType<LinuxDisplayMode>().ToArray();
+        var mode = resolution.Length == 1 ? resolution[0] : null;
         return new VideoControllerSnapshot
         {
             AdapterCompatibility = vendor,
+            AdapterId = $"drm:{card}",
             // Only amdgpu reports this.
             AdapterRam = reader.Number($"{device}/mem_info_vram_total"),
             Caption = name ?? driver,
-            CurrentHorizontalResolution = resolution?.Width,
-            CurrentVerticalResolution = resolution?.Height,
+            CurrentHorizontalResolution = mode?.Width,
+            CurrentVerticalResolution = mode?.Height,
             DeviceId = card,
             DriverVersion = driver is null ? null : reader.Text($"/sys/module/{driver}/version"),
             InstalledDisplayDrivers = driver,

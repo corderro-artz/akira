@@ -28,7 +28,7 @@ Reads WMI.
 | [BiosSnapshotProvider](BiosSnapshotProvider.md) | WMI provider for [`BiosSnapshot`](../core/BiosSnapshot.md). |
 | [ComputerSystemProductSnapshotProvider](ComputerSystemProductSnapshotProvider.md) | WMI provider for [`ComputerSystemProductSnapshot`](../core/ComputerSystemProductSnapshot.md). |
 | [ComputerSystemSnapshotProvider](ComputerSystemSnapshotProvider.md) | WMI provider for [`ComputerSystemSnapshot`](../core/ComputerSystemSnapshot.md). |
-| [DesktopMonitorSnapshotProvider](DesktopMonitorSnapshotProvider.md) | WMI provider for [`DesktopMonitorSnapshot`](../core/DesktopMonitorSnapshot.md). |
+| [DesktopMonitorSnapshotProvider](DesktopMonitorSnapshotProvider.md) | Display provider for [`DesktopMonitorSnapshot`](../core/DesktopMonitorSnapshot.md). |
 | [DiskDriveSnapshotProvider](DiskDriveSnapshotProvider.md) | WMI provider for [`DiskDriveSnapshot`](../core/DiskDriveSnapshot.md). |
 | [DiskPartitionSnapshotProvider](DiskPartitionSnapshotProvider.md) | WMI provider for [`DiskPartitionSnapshot`](../core/DiskPartitionSnapshot.md). |
 | [EnvironmentVariableSnapshotProvider](EnvironmentVariableSnapshotProvider.md) | WMI provider for [`EnvironmentVariableSnapshot`](../core/EnvironmentVariableSnapshot.md). |

@@ -25,7 +25,7 @@ For a new provider or platform, open an issue first to agree on the approach.
 
    `python -m mkdocs serve` shows the manual at `http://127.0.0.1:8000`.
 5. Add user-visible changes to `CHANGELOG.md` under **Unreleased**.
-6. Open a pull request.
+6. Open a pull request. It is not tested on a Mac: the **macOS** workflow does that after the merge, or by hand on your branch.
 
 ## Conventions
 
@@ -37,5 +37,5 @@ For a new provider or platform, open an issue first to agree on the approach.
 ## Releasing
 
 1. Set `<Version>` in `src/Directory.Build.props`, and rename **Unreleased** in `CHANGELOG.md` to that version.
-2. Merge to `main`.
+2. Merge to `main`, and look at the **macOS** workflow there. Run it again if it got no Mac.
 3. Create a GitHub Release with the tag `v<Version>`. CI stops if the tag and version differ, and otherwise publishes the packages.

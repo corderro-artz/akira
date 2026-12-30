@@ -17,6 +17,22 @@ Mounted file systems that hold files on a disk or a server.
 
 ## Methods
 
+### All(LinuxReader) { #all-linuxreader }
+
+```csharp
+public static IReadOnlyList<Mount> All(LinuxReader reader)
+```
+
+Lists all observed local and remote filesystem mounts including aliases.
+
+**Parameters**
+
+- `reader` - Reads the file.
+
+**Returns**
+
+Mounts before collapsing repeated devices.
+
 ### GetDriveType(LinuxReader, bool, string) { #getdrivetype-linuxreader-bool-string }
 
 ```csharp

@@ -40,6 +40,10 @@ public interface IMacOSSystem
     /// <returns>The value as stored by the kernel.</returns>
     byte[]? ReadKernelValue(string name);
 
+    /// <summary>Reads cumulative processor ticks for the whole machine from Mach.</summary>
+    /// <returns>Ticks by state, or <c>null</c> if unavailable.</returns>
+    (uint User, uint System, uint Idle, uint Nice)? ReadProcessorTicks() => null;
+
     /// <summary>Returns the devices and drivers of a class, or of one derived from it.</summary>
     /// <param name="className">Class name, such as <c>IOMedia</c>.</param>
     /// <returns>The entries in the IOKit registry.</returns>
@@ -220,7 +224,32 @@ public sealed record UserInfo(string Name, uint Id, string FullName, string Home
 /// <param name="BuiltIn">Whether it is part of the machine.</param>
 /// <param name="Main">Whether it shows the menu bar.</param>
 public sealed record DisplayInfo(
-    uint Id, uint Vendor, uint Model, uint Width, uint Height, double RefreshRate, bool BuiltIn, bool Main);
+    uint Id, uint Vendor, uint Model, uint Width, uint Height, double RefreshRate, bool BuiltIn, bool Main)
+{
+    /// <summary>Whether the online display is drawable.</summary>
+    public bool? Active { get; init; }
+
+    /// <summary>Whether the display participates in a mirror set.</summary>
+    public bool? Mirrored { get; init; }
+
+    /// <summary>The mirror source, or null when unknown or not a mirror target.</summary>
+    public uint? MirrorSource { get; init; }
+
+    /// <summary>Desktop bounds left position.</summary>
+    public int? X { get; init; }
+
+    /// <summary>Desktop bounds top position.</summary>
+    public int? Y { get; init; }
+
+    /// <summary>Width in desktop coordinates.</summary>
+    public uint? LogicalWidth { get; init; }
+
+    /// <summary>Height in desktop coordinates.</summary>
+    public uint? LogicalHeight { get; init; }
+
+    /// <summary>Display rotation in degrees.</summary>
+    public int? Rotation { get; init; }
+}
 
 /// <summary>A device that plays or records sound.</summary>
 /// <param name="Id">Identifier that stays the same when the machine restarts.</param>

@@ -1,12 +1,45 @@
+using System.ComponentModel;
+using System.Diagnostics;
+
 namespace Vaporsoft.Akira.Windows;
 
 /// <summary>
-/// WMI provider for <see cref="DesktopMonitorSnapshot"/>. Queries Win32_DesktopMonitor.
+/// Display provider for <see cref="DesktopMonitorSnapshot"/>. Queries native CCD and retains WMI as a legacy fallback.
 /// </summary>
-/// <param name="executor">Runs the WMI query, or <c>null</c> for WMI itself.</param>
-public sealed class DesktopMonitorSnapshotProvider(IWmiQueryExecutor? executor = null)
-    : WmiCollectionSnapshotProvider<DesktopMonitorSnapshot>(executor)
+public sealed class DesktopMonitorSnapshotProvider : WmiCollectionSnapshotProvider<DesktopMonitorSnapshot>
 {
+    /// <summary>Whether the running system rather than a supplied legacy test executor is queried.</summary>
+    private readonly bool _native;
+
+    /// <summary>Creates the monitor provider.</summary>
+    /// <param name="executor">An explicit WMI executor for legacy queries, or null to read the native desktop.</param>
+    public DesktopMonitorSnapshotProvider(IWmiQueryExecutor? executor = null) : base(executor) => _native = executor is null;
+
+    /// <param name="cancellationToken">Cancels the collection.</param>
+    /// <returns>The display inventory or a partial legacy fallback.</returns>
+    /// <summary>Uses native CCD for the running desktop and preserves WMI as a partial fallback.</summary>
+    public override async Task<SnapshotResult<DesktopMonitorSnapshot[]>> GetSnapshotAsync(CancellationToken cancellationToken = default)
+    {
+        if (!_native)
+            return await base.GetSnapshotAsync(cancellationToken).ConfigureAwait(false);
+
+        var watch = Stopwatch.StartNew();
+        try
+        {
+            var (displays, warnings) = DisplayConfig.Read(cancellationToken);
+            return SnapshotResult<DesktopMonitorSnapshot[]>.Ok(displays, "QueryDisplayConfig", watch.Elapsed.TotalMilliseconds, warnings);
+        }
+        catch (Win32Exception error)
+        {
+            var legacy = await base.GetSnapshotAsync(cancellationToken).ConfigureAwait(false);
+            if (!legacy.Success)
+                return SnapshotResult<DesktopMonitorSnapshot[]>.Fail("QueryDisplayConfig / WMI", $"Display topology unavailable ({error.NativeErrorCode}); {legacy.Error}", watch.Elapsed.TotalMilliseconds);
+
+            return SnapshotResult<DesktopMonitorSnapshot[]>.Ok(legacy.Data, "WMI:Win32_DesktopMonitor (legacy)",
+                watch.Elapsed.TotalMilliseconds, [.. legacy.Warnings ?? [], $"Native display topology unavailable ({error.NativeErrorCode}); legacy dimensions are not confirmed current modes."]);
+        }
+    }
+
     /// <inheritdoc />
     protected override string WmiClassName => "Win32_DesktopMonitor";
 

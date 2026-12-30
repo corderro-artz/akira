@@ -1,0 +1,44 @@
+# The tests on a Mac, apart from CI on purpose. GitHub is often short of Macs: a job then waits up to
+# 15 minutes for one and is cancelled, and `timeout-minutes` does not count that wait. So a pull
+# request never waits for this. It runs after a merge to main, or by hand on any branch.
+# A run that never got a Mac shows as cancelled or failed, never as passed: run it again.
+name: macOS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Only the newest commit of a branch matters here.
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build and test (macos-15-intel)
+    # macos-latest is Apple silicon, which GitHub has even fewer free Macs for.
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build
+        run: dotnet build --configuration Release -warnaserror
+
+      # Akira.Tests.Windows needs WMI, so only the other tests run here.
+      - name: Test core
+        run: dotnet test tests/Akira.Tests --configuration Release --no-build
+
+      - name: Test Linux providers
+        run: dotnet test tests/Akira.Tests.Linux --configuration Release --no-build
+
+      - name: Test macOS providers
+        run: dotnet test tests/Akira.Tests.MacOS --configuration Release --no-build

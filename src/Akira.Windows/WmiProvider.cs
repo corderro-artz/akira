@@ -32,7 +32,7 @@ public abstract class WmiProvider<TSnapshot, TResult> : ISnapshotProvider<TResul
     protected virtual string SourceName => $"WMI:{WmiClassName}";
 
     /// <inheritdoc />
-    public Task<SnapshotResult<TResult>> GetSnapshotAsync(CancellationToken cancellationToken = default)
+    public virtual Task<SnapshotResult<TResult>> GetSnapshotAsync(CancellationToken cancellationToken = default)
     {
         if (cancellationToken.IsCancellationRequested)
             return Task.FromCanceled<SnapshotResult<TResult>>(cancellationToken);
@@ -44,6 +44,8 @@ public abstract class WmiProvider<TSnapshot, TResult> : ISnapshotProvider<TResul
             cancellationToken.ThrowIfCancellationRequested();
 
             var warnings = new List<string>();
+            if (typeof(TResult) == typeof(TSnapshot) && rows.Count > 1)
+                warnings.Add($"WMI returned {rows.Count} {WmiClassName} instances; this singleton contract retains only the first.");
             var data = Combine([.. rows.Select((row, index) => Map(new WmiRow(row, index, warnings)))]);
             return Task.FromResult(SnapshotResult<TResult>.Ok(
                 data, SourceName, watch.Elapsed.TotalMilliseconds, warnings));

@@ -361,7 +361,7 @@ public class HardwareProviderTests
                     Entry("disp0", new() { ["DisplayAttributes"] = new Dictionary<string, object?> { ["ProductAttributes"] = product } }),
                 ],
             },
-            Displays = [new(2, 0x10AC, 41_144, 3840, 2160, 60, false, true), new(1, 0x610, 7, 2560, 1600, 0, true, false)],
+            Displays = [new(2, 0x10AC, 41_144, 3840, 2160, 60, false, true) { Active = true, X = 0, Y = 0, LogicalWidth = 1920, LogicalHeight = 1080 }, new(1, 0x610, 7, 2560, 1600, 0, true, false) { Active = true, X = -1280, Y = 0, LogicalWidth = 1280, LogicalHeight = 800 }],
         };
 
         var monitors = await Data(new DesktopMonitorSnapshotProvider(system));
@@ -369,6 +369,13 @@ public class HardwareProviderTests
         Assert.Equal(["DELL U2720Q", "Built-in display"], monitors.Select(m => m.Name));
         Assert.Equal(["DEL", "APP"], monitors.Select(m => m.MonitorManufacturer));
         Assert.Equal((3840u, 2160u), (monitors[0].ScreenWidth, monitors[0].ScreenHeight));
+        Assert.Equal((3840u, 2160u), (monitors[0].ActivePixelWidth, monitors[0].ActivePixelHeight));
+        Assert.Equal((1920u, 1080u), (monitors[0].LogicalWidth, monitors[0].LogicalHeight));
+        Assert.Equal(60d, monitors[0].RefreshRateHz);
+        Assert.True(monitors[0].IsPrimary);
+        Assert.Equal(-1280, monitors[1].LogicalX);
+        Assert.Null(monitors[1].RefreshRateHz);
+        Assert.All(monitors, d => Assert.Null(d.AdapterId));
     }
 
     [Fact]

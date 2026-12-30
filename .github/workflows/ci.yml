@@ -20,6 +20,10 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
+      - name: Check the package version
+        shell: pwsh
+        run: ./.github/check-version.ps1
+
       - name: Restore
         run: dotnet restore
 
@@ -40,13 +44,9 @@ jobs:
           path: TestResults/*.trx
 
   cross-platform:
-    name: Build and test (${{ matrix.os }})
-    strategy:
-      fail-fast: false
-      matrix:
-        # macos-latest is Apple silicon, which GitHub often has no free runner for.
-        os: [ubuntu-latest, macos-15-intel]
-    runs-on: ${{ matrix.os }}
+    # macOS has its own workflow, macos.yml, so that nothing here waits for a Mac.
+    name: Build and test (ubuntu-latest)
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
 
@@ -83,16 +83,11 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      - name: Check that the tag matches the package version
+      - name: Check that the tag is valid and matches the package version
         shell: pwsh
         env:
           TAG: ${{ github.event.release.tag_name }}
-        run: |
-          $version = dotnet msbuild src/Akira/Akira.csproj -getProperty:Version
-          if ($env:TAG -ne "v$version") {
-            Write-Error "Release tag '$env:TAG' does not match version '$version' in src/Directory.Build.props."
-            exit 1
-          }
+        run: ./.github/check-version.ps1 -Tag $env:TAG
 
       - name: Build
         run: dotnet build --configuration Release
@@ -168,3 +163,23 @@ jobs:
       # step: check.mjs imports only node builtins, and verifies the committed
       # SVGs rather than re-rendering them.
       - run: node docs/diagrams/check.mjs
+
+  # The one status check the "Protect main" ruleset requires, so adding a job above means listing it
+  # in `needs` here and nothing in the ruleset changes. A job that fails or is cancelled makes this
+  # fail; `always()` is what lets it report that instead of being skipped itself. Jobs that only run
+  # on a release are left out on purpose: they are skipped on a pull request.
+  ci:
+    if: ${{ always() }}
+    needs:
+      - build-and-test
+      - cross-platform
+      - documentation
+      - diagrams
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail if any job did not pass
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: exit 1
+
+      - name: Every job passed
+        run: echo "All jobs passed."

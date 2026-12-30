@@ -72,6 +72,10 @@ internal sealed class FakeMacOSSystem : IMacOSSystem
         return names.Length == 0 ? null : names;
     }
 
+    public Func<(uint User, uint System, uint Idle, uint Nice)?>? ProcessorTicks { get; set; }
+
+    public (uint User, uint System, uint Idle, uint Nice)? ReadProcessorTicks() => ProcessorTicks?.Invoke();
+
     public byte[]? ReadKernelValue(string name) => Kernel.GetValueOrDefault(name) switch
     {
         null => null,
