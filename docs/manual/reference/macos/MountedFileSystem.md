@@ -1,6 +1,6 @@
 # MountedFileSystem
 
-Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.MacOS/IMacOSSystem.cs)
+Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.MacOS/MountedFileSystem.cs)
 
 ```csharp
 public sealed record MountedFileSystem

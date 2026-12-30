@@ -1,5 +1,3 @@
-using System.Net;
-
 namespace Vaporsoft.Akira.Linux;
 
 /// <summary>
@@ -56,31 +54,4 @@ public interface ILinuxSystem
     /// <returns>Current mode and source, or null when no current mode is evidenced.</returns>
     LinuxDisplayMode? GetDisplayMode(string card, uint connectorId) => null;
 
-}
-
-/// <summary>Size of a mounted file system in bytes.</summary>
-/// <param name="Total">Total size.</param>
-/// <param name="Free">Space available to the current user.</param>
-public readonly record struct FileSystemSpace(ulong Total, ulong Free);
-
-/// <summary>An IP address assigned to a network interface.</summary>
-/// <param name="Interface">Interface name, such as <c>eth0</c>.</param>
-/// <param name="Address">The address.</param>
-/// <param name="PrefixLength">Length of the network prefix in bits.</param>
-public sealed record InterfaceAddress(string Interface, IPAddress Address, int PrefixLength);
-
-
-/// <summary>An active display signal mode read from DRM, not from the advertised mode list.</summary>
-/// <param name="Width">Signal width.</param>
-/// <param name="Height">Signal height.</param>
-/// <param name="RefreshNumerator">Refresh numerator, if known.</param>
-/// <param name="RefreshDenominator">Refresh denominator, if known.</param>
-/// <param name="CrtcId">Current scanout source ID.</param>
-public sealed record LinuxDisplayMode(uint Width, uint Height, uint? RefreshNumerator, uint? RefreshDenominator, uint CrtcId)
-{
-    /// <summary>Preferred signal width, only when DRM flags the mode as preferred.</summary>
-    public uint? PreferredWidth { get; init; }
-
-    /// <summary>Preferred signal height, only when DRM flags the mode as preferred.</summary>
-    public uint? PreferredHeight { get; init; }
 }

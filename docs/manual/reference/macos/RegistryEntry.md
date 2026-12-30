@@ -1,6 +1,6 @@
 # RegistryEntry
 
-Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.MacOS/IMacOSSystem.cs)
+Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.MacOS/RegistryEntry.cs)
 
 ```csharp
 public sealed record RegistryEntry
