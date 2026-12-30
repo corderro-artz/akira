@@ -1,2 +1,2 @@
 # Builds the manual. Pinned to the versions of the other Vaporsoft manuals, so that they look the same.
-mkdocs-material==9.7.7
+mkdocs-material==9.8.3
