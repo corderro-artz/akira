@@ -1,6 +1,6 @@
 # MemInfo
 
-Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Linux/Sources/MemInfo.cs)
+Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Linux/Sources/MemInfo.cs)
 
 ```csharp
 internal static class MemInfo

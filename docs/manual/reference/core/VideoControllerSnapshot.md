@@ -5,7 +5,7 @@ hide:
 
 # VideoControllerSnapshot
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/Snapshots/VideoControllerSnapshot.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/Snapshots/VideoControllerSnapshot.cs)
 
 ```csharp
 public sealed class VideoControllerSnapshot

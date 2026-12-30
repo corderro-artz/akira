@@ -1,6 +1,6 @@
 # LogicalDiskSnapshotProvider
 
-Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Linux/Providers/LogicalDiskSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Linux/Providers/LogicalDiskSnapshotProvider.cs)
 
 ```csharp
 public sealed class LogicalDiskSnapshotProvider : LinuxSnapshotProvider<LogicalDiskSnapshot[]>, ISnapshotProvider<LogicalDiskSnapshot[]>

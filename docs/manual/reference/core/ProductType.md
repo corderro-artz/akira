@@ -5,7 +5,7 @@ hide:
 
 # ProductType
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/Codes/ProductType.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/Codes/ProductType.cs)
 
 ```csharp
 public enum ProductType

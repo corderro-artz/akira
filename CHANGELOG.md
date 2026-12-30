@@ -1,6 +1,6 @@
 # Changelog
 
-Earlier versions are described in the [GitHub releases](https://github.com/corderro-artz/akira/releases).
+Earlier versions are described in the [GitHub releases](https://github.com/vaporsoft-dev/akira/releases).
 
 ## 1.0.0-beta.4
 

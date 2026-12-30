@@ -5,7 +5,7 @@ hide:
 
 # BatterySnapshot
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/Snapshots/BatterySnapshot.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/Snapshots/BatterySnapshot.cs)
 
 ```csharp
 public sealed class BatterySnapshot

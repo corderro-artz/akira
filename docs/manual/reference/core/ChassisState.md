@@ -5,7 +5,7 @@ hide:
 
 # ChassisState
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/Codes/ChassisState.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/Codes/ChassisState.cs)
 
 ```csharp
 public enum ChassisState

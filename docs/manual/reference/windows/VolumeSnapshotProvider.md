@@ -1,6 +1,6 @@
 # VolumeSnapshotProvider
 
-Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Windows/Providers/VolumeSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Windows/Providers/VolumeSnapshotProvider.cs)
 
 ```csharp
 public sealed class VolumeSnapshotProvider : WmiCollectionSnapshotProvider<VolumeSnapshot>, ISnapshotProvider<VolumeSnapshot[]>

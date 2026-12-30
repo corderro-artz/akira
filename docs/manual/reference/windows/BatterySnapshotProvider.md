@@ -1,6 +1,6 @@
 # BatterySnapshotProvider
 
-Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Windows/Providers/BatterySnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Windows/Providers/BatterySnapshotProvider.cs)
 
 ```csharp
 public sealed class BatterySnapshotProvider : WmiCollectionSnapshotProvider<BatterySnapshot>, ISnapshotProvider<BatterySnapshot[]>

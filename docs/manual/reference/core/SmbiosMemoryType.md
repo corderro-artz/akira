@@ -5,7 +5,7 @@ hide:
 
 # SmbiosMemoryType
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/Codes/SmbiosMemoryType.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/Codes/SmbiosMemoryType.cs)
 
 ```csharp
 public enum SmbiosMemoryType

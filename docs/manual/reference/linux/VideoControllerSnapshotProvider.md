@@ -1,6 +1,6 @@
 # VideoControllerSnapshotProvider
 
-Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Linux/Providers/VideoControllerSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Linux/Providers/VideoControllerSnapshotProvider.cs)
 
 ```csharp
 public sealed class VideoControllerSnapshotProvider : LinuxSnapshotProvider<VideoControllerSnapshot[]>, ISnapshotProvider<VideoControllerSnapshot[]>

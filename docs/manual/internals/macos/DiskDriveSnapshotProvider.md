@@ -1,6 +1,6 @@
 # DiskDriveSnapshotProvider
 
-Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.MacOS/Providers/DiskDriveSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.MacOS/Providers/DiskDriveSnapshotProvider.cs)
 
 The internal and private members of [`DiskDriveSnapshotProvider`](../../reference/macos/DiskDriveSnapshotProvider.md).
 

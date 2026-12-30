@@ -1,6 +1,6 @@
 # ProcessorLoad
 
-Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Windows/Sources/ProcessorLoad.cs)
+Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Windows/Sources/ProcessorLoad.cs)
 
 ```csharp
 internal static class ProcessorLoad

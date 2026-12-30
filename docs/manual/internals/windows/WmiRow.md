@@ -1,6 +1,6 @@
 # WmiRow
 
-Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Windows/WmiRow.cs)
+Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Windows/WmiRow.cs)
 
 The internal and private members of [`WmiRow`](../../reference/windows/WmiRow.md).
 

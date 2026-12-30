@@ -1,6 +1,6 @@
 # Dmi
 
-Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Linux/Sources/Dmi.cs)
+Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Linux/Sources/Dmi.cs)
 
 ```csharp
 internal static class Dmi

@@ -1,6 +1,6 @@
 # LogicalDiskSnapshotProvider
 
-Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Windows/Providers/LogicalDiskSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Windows/Providers/LogicalDiskSnapshotProvider.cs)
 
 ```csharp
 public sealed class LogicalDiskSnapshotProvider : WmiCollectionSnapshotProvider<LogicalDiskSnapshot>, ISnapshotProvider<LogicalDiskSnapshot[]>

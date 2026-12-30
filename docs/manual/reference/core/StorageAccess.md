@@ -5,7 +5,7 @@ hide:
 
 # StorageAccess
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/Codes/StorageAccess.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/Codes/StorageAccess.cs)
 
 ```csharp
 public enum StorageAccess

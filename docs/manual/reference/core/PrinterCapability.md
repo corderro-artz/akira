@@ -5,7 +5,7 @@ hide:
 
 # PrinterCapability
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/Codes/PrinterCapability.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/Codes/PrinterCapability.cs)
 
 ```csharp
 public enum PrinterCapability

@@ -2,7 +2,7 @@
 
 Only the latest release receives security fixes.
 
-To report a vulnerability, [open an issue](https://github.com/corderro-artz/akira/issues/new) that asks for a private contact. Do not include details of the vulnerability in the issue.
+To report a vulnerability, [open an issue](https://github.com/vaporsoft-dev/akira/issues/new) that asks for a private contact. Do not include details of the vulnerability in the issue.
 
 ## Sensitive data in snapshots
 

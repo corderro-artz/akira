@@ -155,4 +155,4 @@ All packages share `<Version>` in `src/Directory.Build.props`. CI refuses to pub
 
 `README.md` is also the package page on NuGet.org, which does not render HTML or relative paths. Use only Markdown, with full URLs for images and links.
 
-The website (`corderro-artz.github.io`) clones `main`, builds the manual and publishes it at https://www.vaporsoft.dev/akira/docs/. Do not enable GitHub Pages in this repository, because it would take over www.vaporsoft.dev/akira/.
+The website (`vaporsoft-dev.github.io`) clones `main`, builds the manual and publishes it at https://www.vaporsoft.dev/akira/docs/. Do not enable GitHub Pages in this repository, because it would take over www.vaporsoft.dev/akira/.

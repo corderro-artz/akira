@@ -1,6 +1,6 @@
 # MacOSSnapshotProvider&lt;TSnapshot&gt;
 
-Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.MacOS/MacOSSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.MacOS/MacOSSnapshotProvider.cs)
 
 ```csharp
 public abstract class MacOSSnapshotProvider<TSnapshot> : ISnapshotProvider<TSnapshot>

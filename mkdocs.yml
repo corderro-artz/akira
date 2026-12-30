@@ -9,8 +9,8 @@ site_name: akira
 site_url: https://www.vaporsoft.dev/akira/docs/
 site_description: How to capture the hardware and software state of a machine with .NET, on Windows, Linux and macOS.
 site_author: Vaporsoft
-repo_url: https://github.com/corderro-artz/akira
-repo_name: corderro-artz/akira
+repo_url: https://github.com/vaporsoft-dev/akira
+repo_name: vaporsoft-dev/akira
 
 docs_dir: docs/manual
 site_dir: .mkdocs-site
@@ -73,7 +73,7 @@ extra:
       link: https://www.vaporsoft.dev
       name: Vaporsoft
     - icon: fontawesome/brands/github
-      link: https://github.com/corderro-artz/akira
+      link: https://github.com/vaporsoft-dev/akira
       name: Akira on GitHub
   generator: false
 
@@ -131,4 +131,4 @@ nav:
       - Linux: internals/linux/index.md
       - macOS: internals/macos/index.md
       - Shared: internals/shared/index.md
-  - Changelog: https://github.com/corderro-artz/akira/blob/main/CHANGELOG.md
+  - Changelog: https://github.com/vaporsoft-dev/akira/blob/main/CHANGELOG.md

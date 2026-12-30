@@ -1,6 +1,6 @@
 # MacOSSystem
 
-Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.MacOS/MacOSSystem.cs)
+Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.MacOS/MacOSSystem.cs)
 
 ```csharp
 public sealed class MacOSSystem : IMacOSSystem

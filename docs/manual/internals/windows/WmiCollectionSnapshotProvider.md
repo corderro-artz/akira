@@ -1,6 +1,6 @@
 # WmiCollectionSnapshotProvider&lt;TSnapshot&gt;
 
-Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Windows/WmiCollectionSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Windows/WmiCollectionSnapshotProvider.cs)
 
 The internal and private members of [`WmiCollectionSnapshotProvider<TSnapshot>`](../../reference/windows/WmiCollectionSnapshotProvider.md).
 

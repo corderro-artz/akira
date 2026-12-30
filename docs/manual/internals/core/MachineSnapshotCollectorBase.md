@@ -1,6 +1,6 @@
 # MachineSnapshotCollectorBase
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/MachineSnapshotCollectorBase.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/MachineSnapshotCollectorBase.cs)
 
 The internal and private members of [`MachineSnapshotCollectorBase`](../../reference/core/MachineSnapshotCollectorBase.md).
 

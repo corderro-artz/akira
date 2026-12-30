@@ -1,6 +1,6 @@
 # OperatingSystemSnapshotProvider
 
-Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Linux/Providers/OperatingSystemSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Linux/Providers/OperatingSystemSnapshotProvider.cs)
 
 ```csharp
 public sealed class OperatingSystemSnapshotProvider : LinuxSnapshotProvider<OperatingSystemSnapshot>, ISnapshotProvider<OperatingSystemSnapshot>

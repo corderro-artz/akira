@@ -1,6 +1,6 @@
 # BiosSnapshotProvider
 
-Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Linux/Providers/BiosSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Linux/Providers/BiosSnapshotProvider.cs)
 
 The internal and private members of [`BiosSnapshotProvider`](../../reference/linux/BiosSnapshotProvider.md).
 

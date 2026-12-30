@@ -1,6 +1,6 @@
 # OperatingSystemSnapshotProvider
 
-Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.MacOS/Providers/OperatingSystemSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.MacOS/Providers/OperatingSystemSnapshotProvider.cs)
 
 ```csharp
 public sealed class OperatingSystemSnapshotProvider : MacOSSnapshotProvider<OperatingSystemSnapshot>, ISnapshotProvider<OperatingSystemSnapshot>

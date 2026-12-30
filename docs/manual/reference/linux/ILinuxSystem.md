@@ -1,6 +1,6 @@
 # ILinuxSystem
 
-Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Linux/ILinuxSystem.cs)
+Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Linux/ILinuxSystem.cs)
 
 ```csharp
 public interface ILinuxSystem

@@ -1,6 +1,6 @@
 # MachineSnapshotCollector
 
-Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Windows/MachineSnapshotCollector.cs)
+Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Windows/MachineSnapshotCollector.cs)
 
 ```csharp
 public sealed class MachineSnapshotCollector : MachineSnapshotCollectorBase, IMachineSnapshotCollector

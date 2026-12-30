@@ -1,6 +1,6 @@
 # ProviderRunner
 
-Namespace `Vaporsoft.Akira.Shared` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Shared/ProviderRunner.cs)
+Namespace `Vaporsoft.Akira.Shared` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Shared/ProviderRunner.cs)
 
 ```csharp
 internal static class ProviderRunner

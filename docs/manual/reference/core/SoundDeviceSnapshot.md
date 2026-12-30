@@ -5,7 +5,7 @@ hide:
 
 # SoundDeviceSnapshot
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/Snapshots/SoundDeviceSnapshot.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/Snapshots/SoundDeviceSnapshot.cs)
 
 ```csharp
 public sealed class SoundDeviceSnapshot

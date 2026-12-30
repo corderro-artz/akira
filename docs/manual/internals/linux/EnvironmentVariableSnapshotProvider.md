@@ -1,6 +1,6 @@
 # EnvironmentVariableSnapshotProvider
 
-Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Linux/Providers/EnvironmentVariableSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Linux/Providers/EnvironmentVariableSnapshotProvider.cs)
 
 The internal and private members of [`EnvironmentVariableSnapshotProvider`](../../reference/linux/EnvironmentVariableSnapshotProvider.md).
 

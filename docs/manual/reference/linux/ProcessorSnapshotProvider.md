@@ -1,6 +1,6 @@
 # ProcessorSnapshotProvider
 
-Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Linux/Providers/ProcessorSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Linux/Providers/ProcessorSnapshotProvider.cs)
 
 ```csharp
 public sealed class ProcessorSnapshotProvider : LinuxSnapshotProvider<ProcessorSnapshot[]>, ISnapshotProvider<ProcessorSnapshot[]>

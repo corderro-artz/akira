@@ -5,7 +5,7 @@ hide:
 
 # StatusInfo
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/Codes/StatusInfo.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/Codes/StatusInfo.cs)
 
 ```csharp
 public enum StatusInfo

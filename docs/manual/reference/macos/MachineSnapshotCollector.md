@@ -1,6 +1,6 @@
 # MachineSnapshotCollector
 
-Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.MacOS/MachineSnapshotCollector.cs)
+Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.MacOS/MachineSnapshotCollector.cs)
 
 ```csharp
 public sealed class MachineSnapshotCollector : MachineSnapshotCollectorBase, IMachineSnapshotCollector

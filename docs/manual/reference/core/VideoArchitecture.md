@@ -5,7 +5,7 @@ hide:
 
 # VideoArchitecture
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/Codes/VideoArchitecture.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/Codes/VideoArchitecture.cs)
 
 ```csharp
 public enum VideoArchitecture

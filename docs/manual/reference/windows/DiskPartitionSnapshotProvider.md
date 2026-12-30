@@ -1,6 +1,6 @@
 # DiskPartitionSnapshotProvider
 
-Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Windows/Providers/DiskPartitionSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Windows/Providers/DiskPartitionSnapshotProvider.cs)
 
 ```csharp
 public sealed class DiskPartitionSnapshotProvider : WmiCollectionSnapshotProvider<DiskPartitionSnapshot>, ISnapshotProvider<DiskPartitionSnapshot[]>

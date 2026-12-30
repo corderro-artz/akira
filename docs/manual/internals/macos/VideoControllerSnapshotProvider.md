@@ -1,6 +1,6 @@
 # VideoControllerSnapshotProvider
 
-Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.MacOS/Providers/VideoControllerSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.MacOS/Providers/VideoControllerSnapshotProvider.cs)
 
 The internal and private members of [`VideoControllerSnapshotProvider`](../../reference/macos/VideoControllerSnapshotProvider.md).
 

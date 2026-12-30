@@ -5,7 +5,7 @@ hide:
 
 # MachineSnapshotCollector
 
-Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Linux/MachineSnapshotCollector.cs)
+Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Linux/MachineSnapshotCollector.cs)
 
 The internal and private members of [`MachineSnapshotCollector`](../../reference/linux/MachineSnapshotCollector.md).
 

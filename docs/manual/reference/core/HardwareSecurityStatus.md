@@ -5,7 +5,7 @@ hide:
 
 # HardwareSecurityStatus
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/Codes/HardwareSecurityStatus.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/Codes/HardwareSecurityStatus.cs)
 
 ```csharp
 public enum HardwareSecurityStatus

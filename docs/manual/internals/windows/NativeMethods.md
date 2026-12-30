@@ -1,6 +1,6 @@
 # NativeMethods
 
-Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Windows/Sources/NativeMethods.cs)
+Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Windows/Sources/NativeMethods.cs)
 
 ```csharp
 internal static class NativeMethods

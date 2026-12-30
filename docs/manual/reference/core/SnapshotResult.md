@@ -1,6 +1,6 @@
 # SnapshotResult&lt;T&gt;
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/SnapshotResult.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/SnapshotResult.cs)
 
 ```csharp
 public sealed class SnapshotResult<T>

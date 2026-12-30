@@ -1,6 +1,6 @@
 # FileReader
 
-Namespace `Vaporsoft.Akira.Shared` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Shared/FileReader.cs)
+Namespace `Vaporsoft.Akira.Shared` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Shared/FileReader.cs)
 
 ```csharp
 internal abstract class FileReader

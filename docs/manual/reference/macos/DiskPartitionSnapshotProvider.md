@@ -1,6 +1,6 @@
 # DiskPartitionSnapshotProvider
 
-Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.MacOS/Providers/DiskPartitionSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.MacOS/Providers/DiskPartitionSnapshotProvider.cs)
 
 ```csharp
 public sealed class DiskPartitionSnapshotProvider : MacOSSnapshotProvider<DiskPartitionSnapshot[]>, ISnapshotProvider<DiskPartitionSnapshot[]>

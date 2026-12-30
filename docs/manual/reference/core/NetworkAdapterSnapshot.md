@@ -5,7 +5,7 @@ hide:
 
 # NetworkAdapterSnapshot
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/Snapshots/NetworkAdapterSnapshot.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/Snapshots/NetworkAdapterSnapshot.cs)
 
 ```csharp
 public sealed class NetworkAdapterSnapshot

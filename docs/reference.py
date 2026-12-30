@@ -22,7 +22,7 @@ import yaml
 
 DOCS = Path(__file__).resolve().parent
 DATA = DOCS / 'obj' / 'reference'
-SOURCE = 'https://github.com/corderro-artz/akira/blob/main/'
+SOURCE = 'https://github.com/vaporsoft-dev/akira/blob/main/'
 SECTIONS = {True: 'reference', False: 'internals'}
 
 # Namespace -> folder, and what the package or source folder contains.

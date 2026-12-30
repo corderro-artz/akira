@@ -1,6 +1,6 @@
 # TimeZoneSnapshotProvider
 
-Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.MacOS/Providers/TimeZoneSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.MacOS/Providers/TimeZoneSnapshotProvider.cs)
 
 The internal and private members of [`TimeZoneSnapshotProvider`](../../reference/macos/TimeZoneSnapshotProvider.md).
 

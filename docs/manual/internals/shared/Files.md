@@ -1,6 +1,6 @@
 # Files
 
-Namespace `Vaporsoft.Akira.Shared` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Shared/Files.cs)
+Namespace `Vaporsoft.Akira.Shared` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Shared/Files.cs)
 
 ```csharp
 internal static class Files

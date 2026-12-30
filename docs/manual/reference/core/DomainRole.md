@@ -5,7 +5,7 @@ hide:
 
 # DomainRole
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/Codes/DomainRole.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/Codes/DomainRole.cs)
 
 ```csharp
 public enum DomainRole

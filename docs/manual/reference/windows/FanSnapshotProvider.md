@@ -1,6 +1,6 @@
 # FanSnapshotProvider
 
-Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Windows/Providers/FanSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Windows/Providers/FanSnapshotProvider.cs)
 
 ```csharp
 public sealed class FanSnapshotProvider : WmiCollectionSnapshotProvider<FanSnapshot>, ISnapshotProvider<FanSnapshot[]>

@@ -5,7 +5,7 @@ hide:
 
 # MemoryFormFactor
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/Codes/MemoryFormFactor.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/Codes/MemoryFormFactor.cs)
 
 ```csharp
 public enum MemoryFormFactor

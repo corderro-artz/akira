@@ -5,7 +5,7 @@ hide:
 
 # IgmpLevel
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/Codes/IgmpLevel.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/Codes/IgmpLevel.cs)
 
 ```csharp
 public enum IgmpLevel

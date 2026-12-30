@@ -1,6 +1,6 @@
 # DiskDriveSnapshotProvider
 
-Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Windows/Providers/DiskDriveSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Windows/Providers/DiskDriveSnapshotProvider.cs)
 
 ```csharp
 public sealed class DiskDriveSnapshotProvider : WmiCollectionSnapshotProvider<DiskDriveSnapshot>, ISnapshotProvider<DiskDriveSnapshot[]>

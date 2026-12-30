@@ -1,6 +1,6 @@
 # BaseBoardSnapshotProvider
 
-Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Windows/Providers/BaseBoardSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Windows/Providers/BaseBoardSnapshotProvider.cs)
 
 ```csharp
 public sealed class BaseBoardSnapshotProvider : WmiSnapshotProvider<BaseBoardSnapshot>, ISnapshotProvider<BaseBoardSnapshot>

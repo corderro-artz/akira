@@ -1,6 +1,6 @@
 # BlockDevices
 
-Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Linux/Sources/BlockDevices.cs)
+Namespace `Vaporsoft.Akira.Linux` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Linux/Sources/BlockDevices.cs)
 
 ```csharp
 internal static class BlockDevices

@@ -1,6 +1,6 @@
 # SourceMissingException
 
-Namespace `Vaporsoft.Akira.Shared` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Shared/SourceMissingException.cs)
+Namespace `Vaporsoft.Akira.Shared` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Shared/SourceMissingException.cs)
 
 ```csharp
 internal sealed class SourceMissingException : Exception

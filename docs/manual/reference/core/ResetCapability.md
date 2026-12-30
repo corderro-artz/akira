@@ -5,7 +5,7 @@ hide:
 
 # ResetCapability
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/Codes/ResetCapability.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/Codes/ResetCapability.cs)
 
 ```csharp
 public enum ResetCapability

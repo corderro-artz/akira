@@ -1,6 +1,6 @@
 # TimeZones
 
-Namespace `Vaporsoft.Akira.Shared` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Shared/TimeZones.cs)
+Namespace `Vaporsoft.Akira.Shared` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Shared/TimeZones.cs)
 
 ```csharp
 internal static class TimeZones

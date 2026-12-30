@@ -1,6 +1,6 @@
 # BiosSnapshotProvider
 
-Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Windows/Providers/BiosSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Windows/Providers/BiosSnapshotProvider.cs)
 
 ```csharp
 public sealed class BiosSnapshotProvider : WmiSnapshotProvider<BiosSnapshot>, ISnapshotProvider<BiosSnapshot>

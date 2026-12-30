@@ -5,7 +5,7 @@ hide:
 
 # ScanMode
 
-Namespace `Vaporsoft.Akira` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira/Codes/ScanMode.cs)
+Namespace `Vaporsoft.Akira` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira/Codes/ScanMode.cs)
 
 ```csharp
 public enum ScanMode

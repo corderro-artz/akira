@@ -1,6 +1,6 @@
 # UserAccountSnapshotProvider
 
-Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Windows/Providers/UserAccountSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Windows/Providers/UserAccountSnapshotProvider.cs)
 
 ```csharp
 public sealed class UserAccountSnapshotProvider : WmiCollectionSnapshotProvider<UserAccountSnapshot>, ISnapshotProvider<UserAccountSnapshot[]>

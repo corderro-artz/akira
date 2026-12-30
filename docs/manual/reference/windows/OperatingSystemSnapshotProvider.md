@@ -1,6 +1,6 @@
 # OperatingSystemSnapshotProvider
 
-Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.Windows/Providers/OperatingSystemSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.Windows` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.Windows/Providers/OperatingSystemSnapshotProvider.cs)
 
 ```csharp
 public sealed class OperatingSystemSnapshotProvider : WmiSnapshotProvider<OperatingSystemSnapshot>, ISnapshotProvider<OperatingSystemSnapshot>

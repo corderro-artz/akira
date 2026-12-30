@@ -1,6 +1,6 @@
 # LogicalDiskSnapshotProvider
 
-Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/corderro-artz/akira/blob/main/src/Akira.MacOS/Providers/LogicalDiskSnapshotProvider.cs)
+Namespace `Vaporsoft.Akira.MacOS` · [Source](https://github.com/vaporsoft-dev/akira/blob/main/src/Akira.MacOS/Providers/LogicalDiskSnapshotProvider.cs)
 
 The internal and private members of [`LogicalDiskSnapshotProvider`](../../reference/macos/LogicalDiskSnapshotProvider.md).
 
